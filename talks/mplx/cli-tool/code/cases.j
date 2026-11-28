@@ -1,5 +1,5 @@
 use io;
-import "@mplx/texttransform/" as texttransform;
+import "@skiffyard/texttransform/" as texttransform;
 
 def name as string init "Holiday Photo 01";
 for (def style in ["kebab", "snake", "camel", "pascal", "constant"]) {

@@ -2,7 +2,7 @@
 # TMDB_ACCESS_TOKEN=placeholder-tmdb-token ./run-offline.sh jennifer run tmdb-search.j
 use io;
 
-import "@deckyard/tmdb/" as tmdb;
+import "@skiffyard/tmdb/" as tmdb;
 
 def c as tmdb.Client init tmdb.clientFromEnv();
 def hits as tmdb.MoviePage init tmdb.searchMovies($c, "sine wave", 1);

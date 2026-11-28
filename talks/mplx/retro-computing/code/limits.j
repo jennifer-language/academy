@@ -4,7 +4,7 @@
 
 use io;
 
-import "@deckyard/zmachine/" as zmachine;
+import "@skiffyard/zmachine/" as zmachine;
 
 # a step limit far too small for the game's start: the call throws
 try {

@@ -9,8 +9,8 @@ use strings;
 import "args.j" as args;
 import "ansi.j" as ansi;
 import "log.j" as log;
-import "@mplx/texttransform/" as texttransform;
-import "@mplx/clispinner/" as spinner;
+import "@skiffyard/texttransform/" as texttransform;
+import "@skiffyard/clispinner/" as spinner;
 
 def const OK as int init 0;
 def const FAILED as int init 1;

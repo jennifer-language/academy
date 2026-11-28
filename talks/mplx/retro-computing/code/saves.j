@@ -6,7 +6,7 @@ use io;
 use strings;
 use encoding;
 
-import "@deckyard/zmachine/" as zmachine;
+import "@skiffyard/zmachine/" as zmachine;
 
 func say(m as zmachine.Machine, line as string) {
     def r as zmachine.Machine init zmachine.send($m, $line);

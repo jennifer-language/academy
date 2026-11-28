@@ -1,5 +1,5 @@
 use io;
-import "@deckyard/strider/" as strider;
+import "@skiffyard/strider/" as strider;
 
 func doc(origin as string) {
     return "<frequencies><marker><name>TH01</name>" + $origin + "</marker></frequencies>";

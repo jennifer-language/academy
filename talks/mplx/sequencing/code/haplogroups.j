@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC-BY-4.0
-# A mitoLEAF-shaped phylogeny with @deckyard/mitoleaf: lineages, motifs,
+# A mitoLEAF-shaped phylogeny with @skiffyard/mitoleaf: lineages, motifs,
 # back mutations, and the nearest haplogroup. data/tree.xml is the
 # deck's seven-haplogroup synthetic test tree, not the real phylogeny.
 #
@@ -10,7 +10,7 @@ use fs;
 use io;
 use strings;
 
-import "@deckyard/mitoleaf/" as mitoleaf;
+import "@skiffyard/mitoleaf/" as mitoleaf;
 import "@deckyard/forensicgenetics/lineage.j" as lineage;
 
 def t as mitoleaf.Tree init mitoleaf.parse(fs.readString("data/tree.xml"));

@@ -32,11 +32,11 @@ on the slides is from a real run.
 | --- | --- | --- |
 | `@deckyard/mp3` | MP3 files on disk | nothing |
 | `@deckyard/jellyfin` | your Jellyfin server | user and password, or an API key |
-| `@deckyard/tmdb` | The Movie Database | a read access token |
-| `@deckyard/steam` | the Steam Web API and store | a Web API key |
+| `@skiffyard/tmdb` | The Movie Database | a read access token |
+| `@skiffyard/steam` | the Steam Web API and store | a Web API key |
 
 ```sh
-jvc add @deckyard/mp3        # and jellyfin, tmdb, steam
+jvc add @deckyard/mp3        # and the other three
 jvc install                  # copies them into vendor/
 ```
 
@@ -556,8 +556,8 @@ every request, so you can see nothing went out to the real services.
 - Guard each service, so one failure leaves an answer
 - Decks: [mp3](https://registry.jennifer-lang.dev/deck/deckyard/mp3),
   [jellyfin](https://registry.jennifer-lang.dev/deck/deckyard/jellyfin),
-  [tmdb](https://registry.jennifer-lang.dev/deck/deckyard/tmdb),
-  [steam](https://registry.jennifer-lang.dev/deck/deckyard/steam)
+  [tmdb](https://registry.jennifer-lang.dev/deck/skiffyard/tmdb),
+  [steam](https://registry.jennifer-lang.dev/deck/skiffyard/steam)
 - More: [Homelab automation](https://academy.jennifer-lang.dev/talks/mplx/homelab/)
 
 <!-- notes:

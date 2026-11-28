@@ -6,8 +6,8 @@ this folder.
 ## Setup
 
 ```sh
-jvc update     # reads deck.toml: @deckyard/d64 0.2.0, @deckyard/zmachine 0.1.0 into vendor/
-curl -LO https://raw.githubusercontent.com/deckyard/deck-zmachine/0.1.0/testdata/lantern.z5
+jvc update     # reads deck.toml: @skiffyard/d64 0.4.0, @skiffyard/zmachine 0.4.0 into vendor/
+curl -LO https://raw.githubusercontent.com/skiffyard/deck-zmachine/0.1.0/testdata/lantern.z5
 ```
 
 `lantern.z5` is Lantern, the zmachine deck's own two-room test game (LGPL,
@@ -27,13 +27,3 @@ no capability; the programs only read and write files in this folder.
 `disk.j` writes `demo.d64` (open it in VICE as drive 8, then `LOAD"MAZE",8`
 and `RUN`); `play.j` writes `lantern.z5.qzl` when the game saves. Delete
 them afterwards.
-
-## Known issue: saving needs zmachine 0.2.0
-
-`@deckyard/zmachine` 0.1.0, the release in the registry, passes its
-arguments to `convert.bytesFromString` in the order from before 0.26.0, so
-on Jennifer 0.26.0 the game's `save` command throws
-`bytesFromString: codec "IFZS" is not supported`. The fix is on the deck's
-`main` branch (0.2.0, not yet released). `saves.j` and the save branch of
-`play.j` need that version; `story.j`, `limits.j` and play without saving
-run on 0.1.0.

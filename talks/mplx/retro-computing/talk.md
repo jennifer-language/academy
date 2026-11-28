@@ -9,7 +9,7 @@ transition: slide
 ![Jennifer](jennifer-logo.png)
 
 Commodore™ 1541 disk images and Infocom-style text adventures, byte by byte,
-with the `@deckyard/d64` and `@deckyard/zmachine` decks.
+with the `@skiffyard/d64` and `@skiffyard/zmachine` decks.
 
 November 2026, by [@mplx](https://github.com/mplx).\
 Based on **Jennifer 0.27.0**
@@ -36,8 +36,8 @@ decks' own test game; no copyrighted game or disk is used.
   `jennifer-tiny`, only `open` and `save` touch a file
 
 ```sh
-jvc add @deckyard/d64
-jvc add @deckyard/zmachine
+jvc add @skiffyard/d64
+jvc add @skiffyard/zmachine
 ```
 
 <!-- notes:
@@ -278,7 +278,7 @@ and the image in $img stays as it was because the assignment never happened.
   game runs in a console, a chat bot or a web page
 
 ```jennifer
-import "@deckyard/zmachine/" as zmachine;
+import "@skiffyard/zmachine/" as zmachine;
 ```
 
 <!-- notes:
@@ -461,9 +461,9 @@ which is a one-liner widely published as a program listing.
 
 ## Read more
 
-- [deckyard/deck-d64](https://registry.jennifer-lang.dev/deck/deckyard/d64): formatting,
+- [skiffyard/deck-d64](https://registry.jennifer-lang.dev/deck/skiffyard/d64): formatting,
   BAM, PETSCII, the speeder DOS layouts
-- [deckyard/deck-zmachine](https://registry.jennifer-lang.dev/deck/deckyard/zmachine):
+- [skiffyard/deck-zmachine](https://registry.jennifer-lang.dev/deck/skiffyard/zmachine):
   playing, saving, the screen, what is supported
 - The language: [jennifer-lang.dev](https://jennifer-lang.dev/), more talks
   in the [Jennifer Academy](https://academy.jennifer-lang.dev/)

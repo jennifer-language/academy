@@ -14,7 +14,7 @@ bin-dir = ""
 [engines]
 
 [decks]
-"@deckyard/strider" = "*"
+"@skiffyard/strider" = "*"
 "@deckyard/forensicgenetics" = "*"
 
 [dev-decks]

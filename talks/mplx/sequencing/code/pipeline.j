@@ -16,7 +16,7 @@ import "@deckyard/bioinformatics/" as bioseq;
 import "@deckyard/ngs/fastq.j" as fastq;
 import "@deckyard/ngs/trim.j" as trim;
 import "@deckyard/forensicgenetics/lineage.j" as lineage;
-import "@deckyard/mitoleaf/" as mitoleaf;
+import "@skiffyard/mitoleaf/" as mitoleaf;
 
 def const MIN_Q as int init 20;
 def const WINDOW as int init 10;

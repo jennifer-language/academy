@@ -2,7 +2,7 @@
 # STEAM_API_KEY=PLACEHOLDER-STEAM-KEY ./run-offline.sh jennifer run steam-shame.j
 use io;
 
-import "@deckyard/steam/" as steam;
+import "@skiffyard/steam/" as steam;
 
 def c as steam.Client init steam.clientFromEnv();
 def me as string init steam.resolveAccount($c, "jen");

@@ -28,7 +28,7 @@ a Jennifer function and have used jvc to install somebody else's deck.
 ## What a deck is
 
 - A **library of Jennifer modules** in its own git repository
-- A **scoped name**: `@deckyard/telegram`, `@mplx/clispinner`, `@you/thing`
+- A **scoped name**: `@deckyard/telegram`, `@skiffyard/clispinner`, `@you/thing`
 - Consumers get **only `src/`**, copied into their `vendor/` by `jvc`
 - The **registry indexes** decks; the code stays in git, pinned to a commit
 
@@ -404,8 +404,8 @@ jvc claim mplx         # your GitHub username, or an organisation of yours
 jvc scopes             # who holds what
 ```
 
-- `@jennifer` and `@deckyard` are reserved for the project: only a
-  registry operator grants them
+- `@jennifer`, `@deckyard` and `@skiffyard` are reserved for the project:
+  only a registry operator grants them
 - An organisation scope belongs to the organisation, not to you
 - Co-owners via `jvc owners <scope> <subject>`
 
@@ -415,7 +415,8 @@ matching your username and one for each organisation your login carries. An
 organisation that restricts third-party access must approve the registry's
 application first, then you log in again. Reserved names, the project's own
 included, are granted only by an operator. Official decks are @jennifer,
-community decks maintained in the Deckyard organisation are @deckyard.
+community decks maintained in the Deckyard organisation are @deckyard, and
+smaller ones in its sister organisation Skiffyard are @skiffyard.
 -->
 
 ---

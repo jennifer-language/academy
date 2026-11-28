@@ -10,7 +10,7 @@ for f in 3730.ab1 test.fsa fake.ab1; do
     curl -sfL -o "data/$f" "$bio/$f"
 done
 curl -sfL -o data/tree.xml \
-    https://raw.githubusercontent.com/deckyard/deck-mitoleaf/0.3.0/testdata/tree.xml
+    https://raw.githubusercontent.com/skiffyard/deck-mitoleaf/0.3.0/testdata/tree.xml
 cd data
 sha256sum -c <<'SUMS'
 e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b  3730.ab1

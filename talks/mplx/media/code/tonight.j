@@ -8,8 +8,8 @@ use os;
 use convert;
 
 import "@deckyard/jellyfin/" as jellyfin;
-import "@deckyard/tmdb/" as tmdb;
-import "@deckyard/steam/" as steam;
+import "@skiffyard/tmdb/" as tmdb;
+import "@skiffyard/steam/" as steam;
 
 def struct Choice {
     item as jellyfin.Item,

@@ -9,7 +9,7 @@ transition: slide
 ![Jennifer](jennifer-logo.png)
 
 Sequences, Sanger traces, fragment runs, NGS reads, mtDNA haplogroups and
-study tables with five `@deckyard` decks, and one pipeline that ties them
+study tables with four `@deckyard` decks and one `@skiffyard` deck, and one pipeline that ties them
 together.
 
 November 2026, by [@mplx](https://github.com/mplx).\
@@ -29,13 +29,13 @@ public test files or files the code folder generates.
 
 ## Five decks, and where the data comes from
 
-| `@deckyard/` deck | Reads | Sample here |
+| Deck | Reads | Sample here |
 | --- | --- | --- |
-| `bioinformatics` 0.4.0 | DNA, RNA, protein, FASTA | calls of `3730.ab1` |
-| `abif` 0.1.0 | .ab1, .fsa, .hid | Biopython's test files |
-| `ngs` 0.3.0 | FASTQ, SAM, VCF, BED, GFF | 2000 generated reads |
-| `mitoleaf` 0.3.0 | mitoLEAF tree XML | the deck's test tree |
-| `statfiles` 0.1.0 | Stata™, SPSS™, SAS™ | a generated `.dta` |
+| `@deckyard/bioinformatics` 0.4.0 | DNA, RNA, protein, FASTA | calls of `3730.ab1` |
+| `@deckyard/abif` 0.1.0 | .ab1, .fsa, .hid | Biopython's test files |
+| `@deckyard/ngs` 0.3.0 | FASTQ, SAM, VCF, BED, GFF | 2000 generated reads |
+| `@skiffyard/mitoleaf` 0.5.0 | mitoLEAF tree XML | the deck's test tree |
+| `@deckyard/statfiles` 0.1.0 | Stata™, SPSS™, SAS™ | a generated `.dta` |
 
 `jvc install` brings `forensicgenetics` 0.5.0 along with mitoleaf.
 
@@ -562,7 +562,7 @@ parseFastq: they never hold more than one record, whatever the file size.
 - [deckyard/deck-bioinformatics](https://registry.jennifer-lang.dev/deck/deckyard/bioinformatics),
   [deck-abif](https://registry.jennifer-lang.dev/deck/deckyard/abif),
   [deck-ngs](https://registry.jennifer-lang.dev/deck/deckyard/ngs),
-  [deck-mitoleaf](https://registry.jennifer-lang.dev/deck/deckyard/mitoleaf),
+  [deck-mitoleaf](https://registry.jennifer-lang.dev/deck/skiffyard/mitoleaf),
   [deck-statfiles](https://registry.jennifer-lang.dev/deck/deckyard/statfiles)
 - More genetics: [STR allele frequencies](https://academy.jennifer-lang.dev/talks/mplx/strider/);
   more formats: [Healthcare data](https://academy.jennifer-lang.dev/talks/mplx/healthcare-data/)

@@ -7,7 +7,7 @@ use io;
 use os;
 use fs;
 
-import "@deckyard/zmachine/" as zmachine;
+import "@skiffyard/zmachine/" as zmachine;
 
 def story as string init "lantern.z5";
 if (len(os.ARGS) > 1) {

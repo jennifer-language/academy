@@ -10,7 +10,7 @@ import "@deckyard/abif/" as abif;
 import "@deckyard/bioinformatics/" as bioseq;
 import "@deckyard/ngs/fastq.j" as fastq;
 import "@deckyard/statfiles/" as statfiles;
-import "@deckyard/mitoleaf/" as mitoleaf;
+import "@skiffyard/mitoleaf/" as mitoleaf;
 import "@deckyard/forensicgenetics/lineage.j" as lineage;
 
 # The input and the kind, then the message cut to 64 characters.

@@ -1,6 +1,6 @@
 use io;
 use fs;
-import "@deckyard/strider/" as strider;
+import "@skiffyard/strider/" as strider;
 import "@deckyard/forensicgenetics/" as forensics;
 
 def t as strider.Table init strider.parse(fs.readString("export.xml"));

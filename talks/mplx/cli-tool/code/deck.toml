@@ -15,8 +15,8 @@ bin-dir = ""
 jennifer = ">=0.26.0"
 
 [decks]
-"@mplx/texttransform" = "^0.3.0"
-"@mplx/clispinner" = "^0.2.0"
+"@skiffyard/texttransform" = "^0.5.0"
+"@skiffyard/clispinner" = "^0.4.0"
 
 [dev-decks]
 

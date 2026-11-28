@@ -4,7 +4,7 @@
 
 use io;
 
-import "@deckyard/zmachine/" as zmachine;
+import "@skiffyard/zmachine/" as zmachine;
 
 # Start a story
 def m as zmachine.Machine init zmachine.open("lantern.z5");

@@ -1,6 +1,6 @@
 use io;
 use fs;
-import "@deckyard/strider/" as strider;
+import "@skiffyard/strider/" as strider;
 
 def t as strider.Table init strider.parse(fs.readString("export.xml"));
 io.printf("%s\n", $t.created);

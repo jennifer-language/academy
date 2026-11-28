@@ -1,7 +1,7 @@
 # STRidER frequencies: the code
 
 The programs behind the slides. They use two community decks,
-`@deckyard/strider` (the reader) and `@deckyard/forensicgenetics` (the
+`@skiffyard/strider` (the reader) and `@deckyard/forensicgenetics` (the
 statistics), and run with Jennifer 0.26.0. No server is needed.
 
 Setup, once, from this folder:

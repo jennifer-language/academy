@@ -9,7 +9,7 @@ transition: slide
 ![Jennifer](jennifer-logo.png)
 
 From a STRidER allele-frequency export to a random match probability, with
-the `@deckyard/strider` and `@deckyard/forensicgenetics` decks.
+the `@skiffyard/strider` and `@deckyard/forensicgenetics` decks.
 
 November 2026, by [@mplx](https://github.com/mplx).\
 Based on **Jennifer 0.26.0**
@@ -131,14 +131,14 @@ its D3S1358 block has no allele 14: both happen in real exports.
 ## Two decks, one direction
 
 ```text
-$ jvc add @deckyard/strider && jvc install
+$ jvc add @skiffyard/strider && jvc install
 installed 2 deck(s):
-  ok    @deckyard/strider 0.1.0 -> https://github.com/deckyard/...
+  ok    @skiffyard/strider 0.3.0 -> https://github.com/skiffyard/...
   ok    @deckyard/forensicgenetics 0.5.0 -> https://github.com/deckyard/...
 ```
 
 ```jennifer excerpt
-import "@deckyard/strider/" as strider;
+import "@skiffyard/strider/" as strider;
 import "@deckyard/forensicgenetics/" as forensics;
 ```
 
@@ -486,8 +486,8 @@ software, and both documentations state that limit plainly.
 
 ## Read more
 
-- Reader: [deckyard/deck-strider-frequency-converter](https://registry.jennifer-lang.dev/deck/deckyard/strider),
-  `@deckyard/strider` in the [registry](https://registry.jennifer-lang.dev/)
+- Reader: [skiffyard/deck-strider-frequency-converter](https://registry.jennifer-lang.dev/deck/skiffyard/strider),
+  `@skiffyard/strider` in the [registry](https://registry.jennifer-lang.dev/)
 - Statistics: [deckyard/deck-forensicgenetics](https://registry.jennifer-lang.dev/deck/deckyard/forensicgenetics),
   `@deckyard/forensicgenetics`
 - STRidER itself: strider.online (download, formulae, terms of use)
