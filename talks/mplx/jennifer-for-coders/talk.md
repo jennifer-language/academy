@@ -357,7 +357,7 @@ learning how a parser works, and for tool writers.
 ## Packages with jvc
 
 ```sh
-jvc add "@deckyard/telegram" "^0.4.0"   # a requirement in deck.toml
+jvc add "@deckyard/telegram" "^0.5.0"   # a requirement in deck.toml
 jvc install                             # vendor what camcorder.lock pins
 jvc update                              # move to the newest allowed
 ```

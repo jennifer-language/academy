@@ -12,12 +12,12 @@ A complete interactive bot in one short program: commands, buttons, photos,
 flood control, and a clean stop, with the `@deckyard/telegram` deck.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.28.0**, December 2026
 
 <!-- notes:
-We build a dice bot: it answers /start with buttons, rolls dice on /roll 2d6,
-sends a picture on /logo, and survives Telegram™'s rate limits. The whole
-program is about 170 lines. Every output on these slides is from a real run,
+We build a dice bot: it answers /start with buttons, rolls dice on /roll 2d6
+and in place on a button press, sends a picture on /logo, and survives
+Telegram™'s rate limits. The whole program is about 160 lines. Every output on these slides is from a real run,
 against a fake Bot API server on a loopback port, so it can be repeated on a
 laptop without an account; the last slides show how that works.
 -->
@@ -38,8 +38,8 @@ There are two ways to receive messages. With a webhook, Telegram calls you,
 so you need a public HTTPS server and must check that each request really
 comes from Telegram. With long polling you call Telegram and the request
 simply stays open until something happens or the timeout passes. For a bot
-on a home server, a Raspberry Pi™ or a laptop, that is the simple choice, and
-it is the one the deck supports.
+on a home server, a Raspberry Pi™ or a laptop, that is the simple choice;
+the deck supports both.
 -->
 
 ---
@@ -82,6 +82,9 @@ if ($token == "") {
 def b as telegram.Bot init telegram.bot($token);
 def me as telegram.User init telegram.getMe($b);
 io.printf("running as @%s\n", $me.username);
+telegram.setMyCommands($b, [
+    telegram.botCommand("start", "Show the dice buttons"),
+    telegram.botCommand("roll", "Roll dice, e.g. /roll 2d6"),   # and two more
 ```
 
 ```text
@@ -94,7 +97,9 @@ cheapest call there is and the right first one: it proves the token works and
 tells you the bot's username. A wrong token fails right here with a
 TelegramError, error code 401, before the bot pretends to be running. Exit
 code 2 for a missing setting lets a service manager tell a configuration error
-from a crash.
+from a crash. setMyCommands then fills the menu a user sees after typing a
+slash, the list you would otherwise set by hand in BotFather; botCommand
+checks each entry before anything is sent.
 -->
 
 ---
@@ -103,24 +108,24 @@ from a crash.
 
 ```jennifer excerpt
 try {                                   # in the while loop
-    $updates = telegram.getUpdatesRaw($b, $offset, POLL_SECONDS);
+    $updates = telegram.getUpdates($b, $offset, POLL_SECONDS);
 } catch (e) {
     def why as string init telegram.redactToken($e.message, $token);
     io.printf("poll failed (%s): %s\n", $e.kind, $why);
     time.sleep(time.fromSeconds(5));
 }
-for (def raw in $updates) {
-    $offset = telegram.parseUpdate($raw).updateId + 1;
-    handle($b, $raw);    # try { onUpdate(...) } catch: log, go on
+for (def u in $updates) {
+    $offset = $u.updateId + 1;
+    handle($b, $u);      # try { onUpdate(...) } catch: log, go on
 }
 ```
 
 <!-- notes:
 Every update has an increasing id. Asking with offset = last id + 1 tells
 Telegram that everything before it is done, so it is not delivered again. The
-deck keeps no state; the offset is yours. getUpdatesRaw returns each update as
-JSON, because getUpdates keeps only text messages and we also want button
-presses. A failed poll, a network error or a timeout, is logged and retried
+deck keeps no state; the offset is yours. Each update comes back tagged with
+its kind: a message, an edit, a button press, or something else, so one loop
+sees all of them. A failed poll, a network error or a timeout, is logged and retried
 after five seconds; the offset starts at 0. handle runs one update inside a
 try: a failure is logged and skipped, so one bad message cannot stop the bot.
 -->
@@ -130,10 +135,11 @@ try: a failure is logged and skipped, so one bad message cannot stop the bot.
 ## What Telegram saw
 
 ```text
+tg: setMyCommands, 4 command(s)
 tg: getUpdates offset=0 timeout=25 -> 3 update(s)
 tg: sendMessage chat=42 +keyboard "Hi! Pick a roll:"
 tg: answerCallbackQuery cb2
-tg: sendMessage chat=42 "2d6: 4 + 5 = 9"
+tg: editMessageText chat=42 message=101 +keyboard "2d6: 4 + 5 = 9"
 tg: sendMessage chat=42 "3d20: 13 + 20 + 2 = 35"
 tg: getUpdates offset=4 timeout=25 -> 3 update(s)
 tg: sendMessage chat=42 "1 to 20 dice, 2 to 1000 sides."
@@ -220,23 +226,28 @@ out, from the bot's log and the server's.
 ```
 
 ```jennifer excerpt
-def q as telegram.CallbackQuery init telegram.parseCallbackQuery($raw);
+if ($u.kind == "callback_query") { onButton($b, $u.callbackQuery, $u.updateId); }
+```
+
+```jennifer excerpt
 telegram.answerCallbackQuery($b, $q.id, "");
-# CallbackQuery has no chat id; read it from the raw update
-def chat as int init json.asInt($raw, CHAT_ID);   # its JSON Pointer
-if (strings.startsWith($q.data, "roll:")) {
-    reply($b, $chat, roll($q.data[5..]));
+if (strings.startsWith($q.data, "roll:") and $q.chatId != 0) {
+    # the roll replaces the text above the buttons; the buttons stay
+    telegram.editMessageTextWithKeyboard($b, $q.chatId, $q.messageId,
+        roll($q.data[5..]), keyboard());
 }
 ```
 
 <!-- notes:
 An inline keyboard is a list of rows of buttons, plain values: two callback
 buttons in the first row, a link in the second. A callback button carries up to 64 bytes of data back to the bot when pressed; here the
-data is the roll itself. The press arrives as an update without a message, so
-we read it from the raw JSON with parseCallbackQuery. Always answer it, even
-with an empty text: until you do, the user's client shows a spinner on the
-button. One gap in the deck: the parsed query does not carry the chat id, so
-we read that one field from the JSON ourselves.
+data is the roll itself. The press arrives as an update of kind
+callback_query, which carries the chat and the message the buttons sit
+under. Always answer it, even with an empty text: until you do, the user's
+client shows a spinner on the button. Then the bot edits that message: the
+roll replaces "Pick a roll", and sending the keyboard along keeps the buttons,
+which Telegram would otherwise drop. A press under an inline-mode message has
+no chat, hence the check.
 -->
 
 ---
@@ -275,9 +286,9 @@ has, pass its file id to sendPhoto instead and nothing is uploaded again.
 try {                                 # in reply(), up to three times
     return telegram.sendMessage($b, $chatId, $text);
 } catch (e) {
-    if ($e.kind != "telegram" or $e.retryAfter == 0) { throw $e; }
+    if ($e.kind != "telegram") { throw $e; }
     io.printf("flood control: wait %d s\n", $e.retryAfter);
-    time.sleep(time.fromSeconds($e.retryAfter));
+    if (not telegram.waitForRetry($e, 60)) { throw $e; }
 }
 ```
 
@@ -293,8 +304,10 @@ tg: sendMessage chat=42 "I know /start, /help, /roll 2d6 and /logo."
 <!-- notes:
 Every API error is one struct, kind "telegram", with Telegram's error code and
 its parameters as fields. Under flood control the reply is 429 with
-retry_after, and the right reaction is to wait exactly that long: the reply
-helper does, up to three times, then gives up with kind "limit". Check the
+retry_after, and the right reaction is to wait exactly that long.
+waitForRetry sleeps it and returns true, or returns false at once when the
+error is no flood control or asks for more than 60 seconds; the reply helper
+then rethrows. After three waits it gives up with kind "limit". Check the
 kind before reading a field. Network failures stay net.NetError, kind "net".
 The token is part of every request URL, so the deck strips it from every error
 it throws, and redactToken does the same for your own log lines.
@@ -316,7 +329,7 @@ Restart=on-failure
 ```jennifer excerpt
 os.catchSignal("term");          # before the loop
 if (os.gotSignal("term") or os.gotSignal("int")) { $running = false; }
-telegram.getUpdatesRaw($b, $offset, 0);   # after it, in a try
+telegram.getUpdates($b, $offset, 0);   # after it, in a try
 ```
 
 <!-- notes:
@@ -348,7 +361,7 @@ $ TELEGRAM_BOT_TOKEN=123456:TEST-TOKEN \
 running as @jennifer_dice_bot
 ```
 
-A fake Bot API in 146 lines: `httpd`, scripted updates, one 429.
+A fake Bot API in 158 lines: `httpd`, scripted updates, one 429.
 
 <!-- notes:
 botWith points the bot at any base URL: a self-hosted Bot API server, or a
@@ -361,25 +374,24 @@ The deck's own tests work the same way.
 
 ---
 
-## Webhooks, gaps, and read more
+## Webhooks and read more
 
 - **Webhook instead of polling:** when the bot already sits behind a public HTTPS
-  server or must scale to many messages. The deck does not register webhooks;
-  `telegram.parseUpdate` reads the same JSON in a `web` handler.
-- **Not yet in the deck:** the chat id of a button press, editing a sent
-  message, the sender of a message (all reachable through the raw JSON)
+  server or must scale to many messages. `telegram.setWebhook(b, url, secret)`
+  registers it; in a `web` route, `telegram.webhookUpdate(ctx, secret)` checks
+  the secret token header and returns the same tagged `Update`.
 - The deck: [deckyard/deck-telegram](https://registry.jennifer-lang.dev/deck/deckyard/telegram)
 - The language: [jennifer-lang.dev](https://jennifer-lang.dev/), this talk in
   the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.28.0,
+December 2026.
 
 <!-- notes:
 A webhook removes the polling connection and delivers each update as an HTTPS
 request to you, which pays off for busy bots. It needs a public address with a
-valid certificate, a setWebhook call, which the deck does not wrap, and a
-check of the secret token header Telegram sends. Polling and webhooks are
-exclusive: a bot with a webhook set gets nothing from getUpdates. The gaps
-listed are small; each is one more field or one more call through the deck's
-request core.
+valid certificate and a secret token: Telegram sends it in a header with every
+delivery, and webhookUpdate refuses a request without it, with 401, before it
+reads the body. Polling and webhooks are exclusive: a bot with a webhook set
+gets nothing from getUpdates; deleteWebhook switches back.
 -->

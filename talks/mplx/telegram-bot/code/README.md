@@ -3,7 +3,7 @@
 The dice bot behind the slides and the fake Bot API it was run against. The
 bot uses the `@deckyard/telegram` deck, listed in `deck.toml`, so run
 `jvc install` once in this folder to fill `vendor/`. Run everything from this
-folder with Jennifer 0.27.0.
+folder with Jennifer 0.28.0 (the deck: 0.5.0 or later).
 
 Nothing here talks to the real Telegram: `fake-telegram.j` stands in for the
 Bot API on a loopback port, and the bot is pointed at it with
@@ -11,11 +11,11 @@ Bot API on a loopback port, and the bot is pointed at it with
 accepts; any other token gets a 401.
 
 - `deck.toml`: the jvc manifest with `@deckyard/telegram` ("Set up").
-- `bot.j`: the whole bot. getMe and the token check ("First contact:
-  getMe"), the poll loop and the offset ("The loop and the offset"), the
-  commands ("Commands: match on the first word"), the checked `/roll`
-  ("/roll: never trust the input"), the inline keyboard and button presses
-  ("Buttons and callback queries"), `sendLogo` ("Sending a photo or a
+- `bot.j`: the whole bot. getMe, the token check and the command menu
+  ("First contact: getMe"), the poll loop and the offset ("The loop and the
+  offset"), the commands ("Commands: match on the first word"), the checked
+  `/roll` ("/roll: never trust the input"), the inline keyboard and button
+  presses that edit their message ("Buttons and callback queries"), `sendLogo` ("Sending a photo or a
   file"), `reply` with flood control ("Errors: a struct, flood control, no
   token in logs"), the SIGTERM stop with the final poll ("Run it as a
   service, stop it cleanly") and `TELEGRAM_API` ("Test without Telegram").
@@ -26,8 +26,9 @@ accepts; any other token gets a 401.
 - `fake-telegram.j`: the fake Bot API on `httpd`. It checks the token in
   the path, hands out six scripted updates (`/start`, a press of "Roll 2d6",
   `/roll 3d20`, `/roll 900d6`, `/logo`, `hello`), three per `getUpdates`,
-  logs every call as `tg: ...`, and answers the fifth `sendMessage` with a
-  429 and `retry_after` 2. An empty poll is held 3 seconds instead of the
+  logs every call as `tg: ...` (`setMyCommands` and `editMessageText`
+  included), and answers the fourth `sendMessage` with a 429 and
+  `retry_after` 2. An empty poll is held 3 seconds instead of the
   full timeout ("What Telegram saw", "Test without Telegram").
   Run: `jennifer run fake-telegram.j 28780 &`, then
   `TELEGRAM_BOT_TOKEN=123456:TEST-TOKEN TELEGRAM_API=http://127.0.0.1:28780 jennifer run bot.j`

@@ -2,7 +2,7 @@
 # Run: jennifer run fake-telegram.j 28780
 # It checks the token in the path (FAKE_TOKEN, default 123456:TEST-TOKEN),
 # hands out six scripted updates, three per getUpdates, logs every call
-# and answers the fifth sendMessage with a 429 (retry_after 2).
+# and answers the fourth sendMessage with a 429 (retry_after 2).
 use convert;
 use encoding;
 use httpd;
@@ -19,7 +19,7 @@ import "uri.j" as uri;
 # an empty poll is held this long at most, not the full timeout
 def const HOLD_SECONDS as int init 3;
 def const BATCH as int init 3;
-def const LIMITED_SEND as int init 5;
+def const LIMITED_SEND as int init 4;
 
 def const CHAT as string init '"chat":{"id":42,"type":"private"}';
 def const FROM as string init '"from":{"id":42,"is_bot":false,"first_name":"Ada"}';
@@ -128,6 +128,17 @@ while (true) { # lint-disable: L105
             if (maps.has($form, "reply_markup")) { $kb = " +keyboard"; }
             io.printf("tg: sendMessage chat=%s%s \"%s\"\n", $form["chat_id"], $kb,
                 $form["text"]);
+            ok($req, sentMessage($form["chat_id"], $form["text"]));
+        }
+        when "setMyCommands" {
+            io.printf("tg: setMyCommands, %d command(s)\n", json.length(json.decode($form["commands"]), ""));
+            ok($req, "true");
+        }
+        when "editMessageText" {
+            def kb as string init "";
+            if (maps.has($form, "reply_markup")) { $kb = " +keyboard"; }
+            io.printf("tg: editMessageText chat=%s message=%s%s \"%s\"\n", $form["chat_id"],
+                $form["message_id"], $kb, $form["text"]);
             ok($req, sentMessage($form["chat_id"], $form["text"]));
         }
         when "answerCallbackQuery" {
