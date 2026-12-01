@@ -84,9 +84,8 @@ at sign resolves only under vendor.
 
 <!-- notes:
 A scope tells you who looks after a deck and how much weight it carries. The
-tiers come from three places that say the same thing: the scopes section of
-Jennifer's docs/decks.md, and the CONTRIBUTING files of Deckyard and
-Skiffyard. Tiers two and three are community organisations with their own
+tiers come from the CONTRIBUTING files of Deckyard and Skiffyard, which say
+the same thing. Tiers two and three are community organisations with their own
 maintainers; neither is part of the Jennifer project. Tier four is where every
 deck starts, including the ones that later move up.
 -->
@@ -149,16 +148,17 @@ meeting the bar is not kept for its name.
 | Audience | broad | narrower |
 | Joins by | user base + vote | one maintainer's review |
 | Maintainers | two per deck is the goal | one is enough |
-| Decks | 58 | none yet |
+| Decks (November 2026) | 51 | 11 |
 | Organisation | [github.com/deckyard](https://github.com/deckyard) | [github.com/skiffyard](https://github.com/skiffyard) |
 
 <!-- notes:
 Deckyard holds the major community decks: clients for container hosts and
 code forges, file formats such as EPUB and GPX, the decks that left core. Skiffyard
 is the smaller yard beside it: a skiff is a small, light boat, and smaller
-decks are looked after there. Skiffyard is being set up now: its rules are written, its deck
-list is still empty. Both organisations name each deck's maintainers in
-CODEOWNERS and create its repository as deck-<name> from the template.
+decks are looked after there: retro formats such as D64 and the Z-machine,
+media APIs, small helpers such as a terminal spinner. Both organisations name
+each deck's maintainers in CODEOWNERS and create its repository as
+deck-<name> from the template.
 -->
 
 ---
