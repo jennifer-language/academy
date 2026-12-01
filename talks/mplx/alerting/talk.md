@@ -12,7 +12,7 @@ One alert, four channels: Gotify, Telegram™, Slack™ and Discord™, sent onc
 something breaks and once when it is fixed.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.28.0**, December 2026
 
 <!-- notes:
 This talk builds a small alerting layer: four decks that send messages, one
@@ -51,9 +51,9 @@ opening a dashboard first.
 | Deck | Sends to | The secret | Success |
 | --- | --- | --- | --- |
 | `@deckyard/gotify` 0.4.0 | your Gotify server | app token, a header | `200` |
-| `@deckyard/telegram` 0.4.0 | the Telegram Bot API | bot token, in the URL path | a `Message` |
+| `@deckyard/telegram` 0.5.0 | the Telegram Bot API | bot token, in the URL path | a `Message` |
 | `@deckyard/slack` 0.2.0 | an Incoming Webhook | the webhook URL | `200 ok` |
-| `@deckyard/discord` 0.2.0 | a channel webhook | the webhook URL | `204` |
+| `@deckyard/discord` 0.3.0 | a channel webhook | the webhook URL | `204` |
 
 The bundled modules `gotify.j`, `telegram.j`, `slack.j` and `discord.j` are
 deprecated since 0.26.0 and **removed in 0.28.0**: use the decks.
@@ -152,7 +152,7 @@ telegram.sendMessageWith($c.bot, $c.chatId, $html, "HTML");
 ```
 
 <!-- notes:
-To find a chat id, write to the bot and read the update with getUpdatesRaw;
+To find a chat id, write to the bot and read the update with getUpdates;
 the Telegram bot talk in this academy shows that loop. The deck takes the id
 as an int, so a public channel's @name does not work here, its numeric id
 does. HTML is the easiest parse mode for alerts: only three characters need
@@ -212,7 +212,9 @@ last card, embedFooter and embedAuthor small lines around it. The colour must
 be between zero and 16777215, or embed throws kind discord before anything is
 sent. noMentions sets allowed_mentions to an empty list, which matters as soon
 as any text in the alert comes from a log file or a user. username and avatar
-override how the webhook appears for one message.
+override how the webhook appears for one message. Since 0.3.0 the deck can
+also be a bot that answers slash commands and buttons; an alert only needs
+the webhook.
 -->
 
 ---
@@ -556,21 +558,23 @@ the same way.
 - Every channel in its own `try`; check `$r.status` on the webhook decks
 - Wait as long as a `429` asks; give up after a few tries
 - Secrets in the environment, tests against a loopback mock
-- Decks: [deck-gotify](https://registry.jennifer-lang.dev/deck/jennifer/gotify),
-  [deck-telegram](https://registry.jennifer-lang.dev/deck/jennifer/telegram),
-  [deck-slack](https://registry.jennifer-lang.dev/deck/jennifer/slack),
-  [deck-discord](https://registry.jennifer-lang.dev/deck/jennifer/discord)
+- Decks: [deck-gotify](https://registry.jennifer-lang.dev/deck/deckyard/gotify),
+  [deck-telegram](https://registry.jennifer-lang.dev/deck/deckyard/telegram),
+  [deck-slack](https://registry.jennifer-lang.dev/deck/deckyard/slack),
+  [deck-discord](https://registry.jennifer-lang.dev/deck/deckyard/discord)
 - [The Telegram bot talk](https://academy.jennifer-lang.dev/talks/mplx/telegram-bot/),
   [the registry](https://registry.jennifer-lang.dev/),
   [jennifer-lang.dev](https://jennifer-lang.dev/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.28.0,
+December 2026.
 
 <!-- notes:
 The four decks are small on purpose: they format a message and send it, and
 leave the policy to you. The policy is what this talk was about: who hears
 it, how loud, how often, and what happens when the alerting path itself
 fails. If you need a two-way conversation, buttons or commands, the Telegram
-bot talk builds that with the same deck. Remember that the bundled modules
-disappear in Jennifer 0.28.0, so move the imports to the decks now.
+bot talk builds that with the same deck, and the Discord deck answers slash
+commands too. The bundled modules are gone since Jennifer 0.28.0; the decks
+are the only way.
 -->
