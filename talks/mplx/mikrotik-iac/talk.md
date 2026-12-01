@@ -12,10 +12,10 @@ Scripting the setup of new MikroTik™ devices with the RouterOS™ deck: desire
 state in a file, a plan, a dry run, backup, apply, verify, roll back.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.28.0**, December 2026
 
 <!-- notes:
-This talk builds one program, about four hundred lines of Jennifer, that
+This talk builds one program, under two hundred lines of Jennifer, that
 configures a fleet of small routers from files in a repository. Every piece of
 code on the slides comes from that program, and every output block is what it
 printed. The routers in the demo are a fake RouterOS API service on loopback
@@ -49,7 +49,7 @@ it on a schedule or from CI.
 
 | Deck | What it is |
 | --- | --- |
-| `@deckyard/routeros` | the thick layer: typed verbs for 56 topics, input validated before sending |
+| `@deckyard/routeros` | the thick layer: typed verbs for 57 topics, input validated before sending, `plan` and `apply` |
 | `@deckyard/mikrotik` | the wire client: sessions, sentences, tags, `/listen` streams |
 
 ```sh
@@ -62,13 +62,12 @@ import "@deckyard/routeros/" as mt;
 
 <!-- notes:
 Two decks are involved. The routeros deck from Deckyard is the one to program
-against: about 460 verbs such as setIdentity, setDnsServers, addBridge, plus
-generic getAll, add, set and remove for any menu path. It validates input
-locally, so a typo fails before anything is sent. Underneath it speaks the
-binary API through the mikrotik client. In 0.27.0 that client is still the
-bundled module, which is deprecated; the routeros deck moves to the
-@deckyard/mikrotik deck before 0.28.0 removes the bundled copy. Your code does
-not change: you import routeros either way.
+against: about 470 verbs such as setIdentity, setDnsServers, addBridge, plus
+generic getAll, add, set and remove for any menu path, and since 0.7.0 a
+desired-state layer, plan and apply, which this talk is built on. It validates
+input locally, so a typo fails before anything is sent. Underneath it speaks
+the binary API through the @deckyard/mikrotik deck, which jvc vendors with it;
+Jennifer 0.28.0 no longer bundles that client. You import routeros only.
 -->
 
 ---
@@ -84,7 +83,7 @@ identity = "branch-07"
 dns = "9.9.9.9,149.112.112.112"
 [[item]]
 path = "/ip/address"
-comment = "iac:lan"
+comment = "lan"
 address = "10.7.0.1/24"
 interface = "bridge"
 ```
@@ -93,11 +92,12 @@ interface = "bridge"
 The file says what the router should look like, not how to get there. Two
 settings, identity and DNS, plus a list of items, each under a RouterOS menu
 path with its attributes under their RouterOS names. The comment is the handle:
-RouterOS ids change when an item is re-created, comments do not. Everything
-whose comment starts with "iac:" belongs to this program; everything else on
-the router, the factory defaults included, is left alone. The demo files
-point host and port at the local fake router and turn TLS off; otherwise they
-are the same. Note what is not in the file: no user, no password.
+RouterOS ids change when an item is re-created, comments do not. The deck
+stores it behind the prefix "iac:", and everything whose comment starts with
+that prefix belongs to this program; everything else on the router, the
+factory defaults included, is left alone. The demo files point host and port
+at the local fake router, turn TLS off and allow the plain login; otherwise
+they are the same. Note what is not in the file: no user, no password.
 -->
 
 ---
@@ -105,30 +105,30 @@ are the same. Note what is not in the file: no user, no password.
 ## Loading it
 
 ```jennifer excerpt
-def doc as toml.Value init toml.decode(fs.readString($file));
+$d.state[] = mt.Desired{menu: mt.singleMenu(mt.DNS_PATH),
+    rows: [{"servers": toml.asString($doc, "/dns")}]};
 for (def i in 0..toml.length($doc, "/item")) {
     def at as string init "/item/{$i}";
-    def it as Item init Item{
-        path: toml.asString($doc, $at + "/path"),
-        comment: toml.asString($doc, $at + "/comment"),
-        attrs: {}
-    };
+    def p as string init toml.asString($doc, $at + "/path");
+    def row as map of string to string;
     for (def k in toml.keys($doc, $at)) {
-        if ($k != "path") {
-            $it.attrs[$k] = toml.asString($doc, $at + "/" + $k);
-        }
+        if ($k != "path") { $row[$k] = toml.asString($doc, $at + "/" + $k); }
     }
+```
+
+```jennifer excerpt
+    $d.state[] = mt.Desired{menu: mt.menu($p, "comment"), rows: $rows[$p]};
 ```
 
 <!-- notes:
 TOML is Jennifer's config format and the toml library reads it with JSON
-Pointer paths. The top-level keys go into a Desired struct the same way; this
-is the loop over the items, which copies every key but the path into the
-item's attribute map. The loader is strict: a missing key or a number where a string
-belongs throws, and an item whose comment does not start with "iac:" is
-refused, because the program would otherwise never find it again. Port and TLS
-default to api-ssl on 8729. Everything lands in a plain struct, so the rest of
-the program never touches TOML.
+Pointer paths. The loader turns the file into the deck's desired state: one
+mt.Desired per menu. Identity and DNS are single-row menus, one row each. The
+items are grouped by path, every key but the path becomes a property, and each
+path becomes a menu keyed by comment. The loader is strict: a missing key or a
+number where a string belongs throws. Port and TLS default to api-ssl on 8729.
+Everything lands in a plain struct, so the rest of the program never touches
+TOML.
 -->
 
 ---
@@ -137,23 +137,25 @@ the program never touches TOML.
 
 ```jennifer excerpt
 def c as mt.Client init mt.connectWith(
-    $want.host,
-    $want.port,
+    $d.host,
+    $d.port,
     os.getEnv("MT_USER"),
     os.getEnv("MT_PASSWORD"),
-    $want.tls);
+    $d.tls,
+    $d.allowInsecureAuth);
 defer mt.disconnect($c);
 ```
 
 - `mt.connectTLS(host, user, password)`: api-ssl on 8729, certificate verified
-- `mt.connect(...)`: plain API on 8728, the login in clear text: lab only
+- plain API on 8728 only with `allowInsecureAuth`: the login in clear text, lab only
 - a dedicated RouterOS user for the program, its password never in the repository
 
 <!-- notes:
 The credentials come from the environment: a CI secret, a systemd credential,
 or a password manager that exports them. They are never in the device file, so
 the repository can be read by everyone who reviews changes. Use api-ssl: the
-plain API port sends the password in the clear on current RouterOS. Give the
+plain API port sends the password in the clear on current RouterOS, and the
+deck refuses it unless the last argument opts in. Give the
 program its own RouterOS user, so you can see its changes in the router's log
 and revoke it alone. The defer closes the session however the function exits.
 -->
@@ -162,28 +164,23 @@ and revoke it alone. The defer closes the session however the function exits.
 
 ## Read, then compute the difference
 
-```jennifer
-func changed(want as map of string to string, row as map of string to string) {
-    def out as map of string to string;
-    for (def k in $want) {
-        if (not maps.has($row, $k) or $row[$k] != $want[$k]) {
-            $out[$k] = $want[$k];
-        }
-    }
-    return $out;
-}
+```jennifer excerpt
+def p as mt.Plan init mt.plan($c, OWNER, $d.state);
+if (len($p.changes) == 0 and len($p.conflicts) == 0) { return ["in sync"]; }
 ```
 
-Per path: wanted but missing gives **add**, present but different gives **set**
-(only the changed attributes), owned (`iac:`) but no longer wanted gives **remove**.
+Per menu: wanted but missing gives **add**, present but different gives **set**
+(only the changed properties), owned (`iac:`) but no longer wanted gives
+**remove**. A wanted key held by a row we do not own is a **conflict**.
 
 <!-- notes:
-The program reads the current state with the deck: mt.identity, mt.dnsSettings
-and mt.getAll for each path the file mentions. Then a pure function compares.
-For one item it is this small: the attributes whose value differs. Around it,
-the plan function walks every path and produces a list of changes, each with
-the old values as well, which we need for the undo later. Because the plan is
-pure, it is easy to test without a router.
+mt.plan reads every menu of the desired state once and compares. Only rows
+whose comment starts with the owner prefix count, so a hand-made rule is never
+touched, and only the properties the file names are compared, so defaults and
+counters are not drift. Each change carries the old values as well, which the
+undo needs later. If the file wants a key that a row we do not own already
+has, the plan lists a conflict and apply will refuse it, rather than take the
+row over silently.
 -->
 
 ---
@@ -192,55 +189,50 @@ pure, it is easy to test without a router.
 
 ```text
 $ jennifer run converge.j --dry-run
-branch-07  ~ identity MikroTik -> branch-07
-branch-07  ~ dns 8.8.8.8 -> 9.9.9.9,149.112.112.112
-branch-07  ~ /ip/address iac:lan address=10.7.0.1/24
-branch-07  + /ip/firewall/address-list iac:mgmt list=mgmt address=10.0.0.0/24
-branch-07  - /ip/firewall/address-list iac:old-office
+branch-07  + /ip/firewall/address-list [mgmt] address=10.0.0.0/24 comment=iac:mgmt list=mgmt
+branch-07  ~ /system/identity name=branch-07 (was MikroTik)
+branch-07  ~ /ip/dns servers=9.9.9.9,149.112.112.112 (was 8.8.8.8)
+branch-07  ~ /ip/address [lan] address=10.7.0.1/24 (was 10.7.0.1/16)
+branch-07  - /ip/firewall/address-list [old-office]
 branch-08  in sync
-branch-09  ~ identity MikroTik -> branch-09
-branch-09  + /ip/address iac:lan address=10.9.0.1/24 interface=ether9
+branch-09  + /ip/address [lan] address=10.9.0.1/24 comment=iac:lan interface=ether9
 branch-10  unreachable: refused
 ```
 
 <!-- notes:
-This is the output of the real run against the fake routers, two lines of
-branch-09 cut for space. Branch-07 has drifted: a wrong prefix on its LAN
-address and an old address-list entry that was removed from the file. Branch-08
-already matches. Branch-09 is new and needs everything. Branch-10 does not
-answer. The dry run connects and reads, but never writes. Put this output in
-the merge request, and let a reviewer approve exactly these lines.
+This is the output of the real run against the fake routers, three lines of
+branch-09 cut for space. The lines are the deck's formatPlan: plus for an add,
+tilde for a set with the old value, minus for a remove, secrets redacted.
+Branch-07 has drifted: a wrong prefix on its LAN address and an old
+address-list entry that was removed from the file. Branch-08 already matches.
+Branch-09 is new and needs everything. Branch-10 does not answer. The dry run
+connects and reads, but never writes. Put this output in the merge request,
+and let a reviewer approve exactly these lines.
 -->
 
 ---
 
-## Apply: backup first, keep an undo list
+## Apply: backup first, undo on failure
 
 ```jennifer excerpt
-def pw as string init os.getEnv("MT_BACKUP_PASSWORD");
-mt.saveBackupWith($c, "iac-" + $stamp, $pw);
-apply($c, $changes);
-if (len(plan($want, readState($c, $want))) > 0) {
+mt.saveBackupWith($c, "iac-" + $stamp, os.getEnv("MT_BACKUP_PASSWORD"));
+mt.apply($c, $p);                       # undoes and rethrows on a failure
+if (len(mt.plan($c, OWNER, $d.state).changes) > 0) {
     throw Error{kind: "value", message: "not converged"};
 }
 ```
 
-```jennifer excerpt
-try {                                   # in apply()
-    for (def ch in $changes) { $undo[] = applyOne($c, $ch); }
-} catch (e) {
-    for (def u in lists.reverse($undo)) { applyOne($c, $u); }
-    throw $e;
-}
-```
+- order: adds, sets, moves, then removes (a remove cannot be undone)
+- on a failure: an add is removed, a set gets its old values back, in reverse
+- the original error goes on unchanged; `mt.applyReport` returns it instead
 
 <!-- notes:
 Before the first write, an encrypted backup on the router; the deck checks that
-the file appeared. Then each change is applied, and applying returns the change
-that undoes it: an add returns a remove of the new id, a set returns a set with
-the old values. If anything fails, the undo list runs backwards and the error
-goes on to the caller. Last, verify: read again and plan again. An empty plan
-is the proof that the router now matches the file.
+the file appeared. Then mt.apply sends the plan. It keeps what it applied, and
+if a step fails it undoes those steps backwards and rethrows the router's
+error unchanged, so the caller still sees a MikrotikError. Removes go last
+because a removed row cannot be put back exactly. Last, verify: plan again. An
+empty plan is the proof that the router now matches the file.
 -->
 
 ---
@@ -249,23 +241,22 @@ is the proof that the router now matches the file.
 
 ```text
 $ MT_VERBOSE=1 jennifer run converge.j devices/branch-09.toml
-mt> /system/backup/save name=iac-20261116-225017 password=<redacted>
-mt> /file/print
+mt> /system/backup/save name=iac-20261201-202120 password=<redacted>
+mt> /file/print .proplist=.id,name ?name=iac-20261201-202120.backup
 mt< 1 row
-mt> /system/identity/set name=branch-09
-mt> /ip/dns/set servers=9.9.9.9,149.112.112.112
+mt> /ip/firewall/address-list/add comment=iac:mgmt list=mgmt address=10.0.0.0/24
 mt> /ip/address/add comment=iac:lan address=10.9.0.1/24 interface=ether9
-mt> /ip/dns/set servers=8.8.8.8
-mt> /system/identity/set name=MikroTik
+mt> /ip/firewall/address-list/remove .id=*3
 branch-09  refused, rolled back: input does not match any value of interface
 ```
 
 <!-- notes:
 Branch-09's file names ether9, which that router does not have. With
 MT_VERBOSE the deck prints every command before sending it, with passwords
-redacted; the four reads before the backup are cut here. The backup is saved and checked, identity and DNS are set, the
-address is refused, and the two changes are undone in reverse order. The
-router is back where it was. The backup file is the last resort for what an
+redacted; the four reads of the plan are cut here. The backup is saved and
+checked, the address-list entry is added, the address is refused, and the
+entry is removed again. Identity and DNS were never set: sets come after the
+adds. The router is back where it was. The backup file is the last resort for what an
 undo list cannot cover: restoring it reboots the router, so the deck leaves
 that to the console.
 -->
@@ -340,7 +331,7 @@ workers and prints the reports sorted by device name.
 
 ```text
 $ jennifer run converge.j; echo "exit $?"
-branch-07  ~ /ip/address iac:lan address=10.7.0.1/24
+branch-07  ~ /ip/address [lan] address=10.7.0.1/24 (was 10.7.0.1/16)
 branch-07  applied 5 change(s), verified
 branch-08  in sync
 branch-09  refused, rolled back: input does not match any value of interface
@@ -372,13 +363,15 @@ them too. The second run's lines for those two are cut from the slide.
 - The language: [jennifer-lang.dev](https://jennifer-lang.dev/), this talk in
   the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.28.0,
+December 2026.
 
 <!-- notes:
-The routeros deck itself has no plan or diff step and does not detect drift;
-it applies what a script says. This talk added that layer in about four
-hundred lines, on top of the deck's generic getAll, add, set and remove. The
-deck's guides cover the typed verbs for bridges, VLANs, the firewall, DHCP and
-WireGuard™, which make good next items for the device files. Test against a
+The plan, the apply with undo and the drift check come from the routeros
+deck; this program adds the device files, the fleet and the reports. The
+deck's guide on infrastructure as code covers what the talk leaves out:
+ordered menus such as the firewall, where the plan also moves rules, and
+single-row menus. Its other guides cover the typed verbs for bridges, VLANs,
+DHCP and WireGuard™, which make good next items for the device files. Test against a
 lab router first: this program changes live network equipment.
 -->

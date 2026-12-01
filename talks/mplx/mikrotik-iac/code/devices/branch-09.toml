@@ -3,15 +3,16 @@ name = "branch-09"
 host = "127.0.0.1"
 port = 18709
 tls = false
+allowInsecureAuth = true
 identity = "branch-09"
 dns = "9.9.9.9,149.112.112.112"
 [[item]]
-path = "/ip/address"
-comment = "iac:lan"
-address = "10.9.0.1/24"
-interface = "ether9"
-[[item]]
 path = "/ip/firewall/address-list"
-comment = "iac:mgmt"
+comment = "mgmt"
 list = "mgmt"
 address = "10.0.0.0/24"
+[[item]]
+path = "/ip/address"
+comment = "lan"
+address = "10.9.0.1/24"
+interface = "ether9"

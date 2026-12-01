@@ -12,10 +12,10 @@ bin-dir = ""
 [package.urls]
 
 [engines]
-jennifer = ">=0.27.0"
+jennifer = ">=0.28.0"
 
 [decks]
-"@deckyard/routeros" = "0.3.0"
+"@deckyard/routeros" = "0.7.0"
 
 [dev-decks]
 
