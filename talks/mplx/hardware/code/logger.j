@@ -7,7 +7,7 @@ use convert;
 use strings;
 use binary;
 use encoding;
-import "gpio.j" as gpio;
+import "@skiffyard/gpiosysfs/" as gpio;
 
 def const LED as int init 17;
 def const LIMIT as float init 22.0;

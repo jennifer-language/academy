@@ -12,7 +12,7 @@ Blink an LED, read a button, a sensor, an ADC and a microcontroller from a
 Raspberry Pi™, and test all of it on a laptop.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 This talk is for people who have a Raspberry Pi or a similar Linux™ board in a
@@ -53,7 +53,7 @@ an I2C and an SPI version; take I2C unless you need the speed.
 
 | Name | Kind | Runs on |
 | --- | --- | --- |
-| `import "gpio.j" as gpio;` | module, sysfs `/sys/class/gpio` | both binaries |
+| `import "@skiffyard/gpiosysfs/" as gpio;` | deck, sysfs `/sys/class/gpio` | both binaries |
 | `use gpio;` | library, `/dev/gpiochipN` | `jennifer` on Linux |
 | `use i2c;` `use spi;` `use serial;` | libraries, `/dev` + ioctl | `jennifer` on Linux |
 
@@ -63,13 +63,14 @@ an I2C and an SPI version; take I2C unless you need the speed.
 - Blocking calls: put a long read in a `spawn`ed task
 
 <!-- notes:
-The GPIO module is plain Jennifer that writes files under /sys/class/gpio, so
-it runs on the small TinyGo build too. The four libraries use ioctls through
+The gpiosysfs deck, the GPIO module Jennifer bundled up to 0.28.0, is plain
+Jennifer that writes files under /sys/class/gpio, so it runs on the small
+TinyGo build too. The four libraries use ioctls through
 Go's unix package, which the tiny build does not carry, so there they are stubs
 that throw a clear message. If you deploy jennifer-tiny on a board to save
-space, use the GPIO module and nothing else. The library and the module share
-one shape, setup, read, write and release, so a script moves between them by
-changing its first line.
+space, use the deck and nothing else. The library and the deck share one
+shape, setup, read, write and release; the library takes a gpio.Chip from
+gpio.open as the first argument of each.
 -->
 
 ---
@@ -103,7 +104,7 @@ names the file, so ls -l on it tells you which group you are missing.
 
 ```jennifer
 use time;
-import "gpio.j" as gpio;
+import "@skiffyard/gpiosysfs/" as gpio;
 
 def const LED as int init 17; # BCM 17 = header pin 11
 
@@ -122,7 +123,7 @@ Wire the LED's long leg through a 330 ohm resistor to header pin 11 and its
 short leg to ground. setup exports the pin and makes it an output, write sets
 it, and defer releases it however the script ends. The range 0..3 runs three
 times, because the end is exclusive. On a laptop the same file runs against a
-mock tree, which the next slide shows: the module only writes files, so a
+mock tree, which the next slide shows: the deck only writes files, so a
 directory can stand in for sysfs.
 -->
 
@@ -131,25 +132,29 @@ directory can stand in for sysfs.
 ## Pin numbers, and the run without a Pi
 
 ```text
-$ mkdir mock; JENNIFER_GPIO_BASE=$PWD/mock jennifer run blink.j
-$ grep -r . mock
+$ sh mock.sh; JENNIFER_GPIO_BASE=$PWD/mock jennifer run blink.j
+$ grep -r . mock | sort
 mock/export:17
 mock/gpio17/direction:out
 mock/gpio17/value:0
+mock/gpiochip0/base:0
+mock/gpiochip0/label:pinctrl-bcm2711
+mock/gpiochip0/ngpio:58
 mock/unexport:17
 ```
 
 - 17 is the **BCM** number, not the header pin
-- sysfs on recent kernels: number = chip base + 17
-  (`cat /sys/class/gpio/gpiochip*/base`)
-- `use gpio;` takes the line offset (17) on `gpio.chip(path)`
+- sysfs on recent kernels: number = chip base + 17; the deck adds
+  the header chip's base (`cat /sys/class/gpio/gpiochip*/base`)
+- `use gpio;` takes the line offset (17) on a chip from `gpio.open(path)`
 
 <!-- notes:
-The output is a real run: JENNIFER_GPIO_BASE points the module at an empty
-directory, and afterwards the files show what it would have written to sysfs.
-Pin numbers trip everyone once. The module passes the number straight to
-sysfs, and recent Raspberry Pi kernels give the GPIO chip a base such as 512,
-so check the base file on your board. The library speaks to a gpiochip device
+The output is a real run: JENNIFER_GPIO_BASE points the deck at a directory
+that mock.sh fills with one chip, the header chip at base 0, and afterwards the
+files show what the deck would have written to sysfs. Pin numbers trip
+everyone once. Recent Raspberry Pi kernels give the GPIO chip a base such as
+512; the deck finds the header chip by its label and adds its base, so 17
+becomes 529 there. The library speaks to a gpiochip device
 and takes the plain line offset; gpioinfo lists the chips and their lines.
 -->
 
@@ -174,7 +179,7 @@ while ($presses < 3) {
 ```
 
 <!-- notes:
-Neither the module nor the library offers edge events in 0.26.0, so a button
+Neither the deck nor the library offers edge events, so a button
 is polled; fifty reads a second is plenty for a finger. A mechanical contact
 bounces for a few milliseconds, so a change only counts if a second read 20 ms
 later agrees. The button goes from the pin to ground, and the pin needs a
@@ -187,7 +192,7 @@ neither GPIO API sets the internal pulls.
 ## Pressing a button made of files
 
 ```sh
-mkdir -p mock/gpio27; echo 1 > mock/gpio27/value
+sh mock.sh; mkdir -p mock/gpio27; echo 1 > mock/gpio27/value
 sh press.sh &   # writes 0, then 1, three times, 0.3 s apart
 JENNIFER_GPIO_BASE=$PWD/mock jennifer run button.j
 ```
@@ -321,8 +326,8 @@ seven.
 ## SPI: read the channels
 
 ```jennifer excerpt
-def dev as spi.Device init spi.open("/dev/spidev0.0"); # CE0
-spi.configure($dev, 0, 1000000); # mode 0, 1 MHz
+def dev as spi.Device init spi.openWith("/dev/spidev0.0", # CE0
+    spi.Options{mode: 0, speedHz: 1000000}); # mode 0, 1 MHz
 defer spi.close($dev);
 for (def ch in 0..2) {
     def raw as int init adc.read($dev, $ch); # spi.transfer
@@ -339,8 +344,8 @@ ch1 1023  3.30 V
 <!-- notes:
 The output is illustrative, not measured: it is what this script prints for an
 MCP3008 on spidev0.0, powered and referenced at 3.3 V, with a potentiometer at
-half travel on channel 0 and channel 1 tied to 3.3 V. Without a Pi, spi.open
-fails with "no such file or directory". Mode 0 and 1 MHz are inside the chip's
+half travel on channel 0 and channel 1 tied to 3.3 V. Without a Pi,
+spi.openWith fails with "no such file or directory". Mode 0 and 1 MHz are inside the chip's
 limits at 3.3 V. Power the chip from 3.3 V, not 5 V: its MISO line then never
 drives more than the Pi can take.
 -->
@@ -561,11 +566,11 @@ neither variable set. The program was stopped after a few seconds.
 
 ## Take-aways and read more
 
-- GPIO module for pins (both binaries); `i2c`, `spi`, `serial` libraries
+- gpiosysfs deck for pins (both binaries); `i2c`, `spi`, `serial` libraries
   need `jennifer` on Linux
 - Groups, not root; 3.3 V, not 5 V; resistors, not hope
 - Thin bus code, decoders as functions, tests with mocks and a pty
-- Docs: [gpio module](https://docs.jennifer-lang.dev/modules/gpio.html),
+- Docs: [gpiosysfs deck](https://registry.jennifer-lang.dev/deck/skiffyard/gpiosysfs),
   [gpio](https://docs.jennifer-lang.dev/libraries/gpio.html),
   [i2c](https://docs.jennifer-lang.dev/libraries/i2c.html),
   [spi](https://docs.jennifer-lang.dev/libraries/spi.html),
@@ -576,7 +581,7 @@ neither variable set. The program was stopped after a few seconds.
 Start with the LED: once one blinks, the permissions and pin numbers are
 right, and everything else builds on that. Then add one device at a time, each
 with its decoder tested on a laptop before it meets the hardware. The
-documentation pages list every call with its errors; the GPIO module page
-explains the mock tree, and the serial page shows the deadline pattern used
+documentation pages list every call with its errors; the gpiosysfs deck's
+page explains the mock tree, and the serial page shows the deadline pattern used
 here.
 -->

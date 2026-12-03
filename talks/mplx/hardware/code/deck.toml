@@ -1,0 +1,25 @@
+[package]
+name = "hardwaretalk"
+version = "0.1.0"
+description = ""
+license = ""
+authors = []
+keywords = []
+capabilities = []
+bin = ""
+bin-dir = ""
+
+[package.urls]
+
+[engines]
+
+[decks]
+"@skiffyard/gpiosysfs" = "*"
+
+[dev-decks]
+
+[conflicts]
+
+[sources]
+
+[registries]

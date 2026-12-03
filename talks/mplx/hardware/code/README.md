@@ -1,25 +1,29 @@
 # GPIO, I2C, SPI and serial: the code
 
-The programs behind the slides, for Jennifer 0.27.0. On a Raspberry Pi they
+The programs behind the slides, for Jennifer 0.29.0. On a Raspberry Pi they
 talk to real pins and buses (see "Switch it on, then get permission" for the
-setup). Without a Pi, the GPIO module and the serial programs run against
+setup). Without a Pi, the GPIO programs and the serial programs run against
 stand-ins: a directory of files instead of `/sys/class/gpio`, and a Python
 fake microcontroller on a pseudo-terminal. The I2C and SPI programs need the
 real devices; their decoders are tested without hardware. Run everything from
-this folder. No decks, no docker.
+this folder. The GPIO programs use the `@skiffyard/gpiosysfs` deck listed in
+`deck.toml`, so run `jvc install` once in this folder to fill `vendor/`. No
+docker.
 
-- `blink.j`: blink an LED on BCM 17 with the `gpio.j` module ("Blink an LED",
+- `blink.j`: blink an LED on BCM 17 with the `gpiosysfs` deck ("Blink an LED",
   "Pin numbers, and the run without a Pi").
   On a Pi: `jennifer run blink.j`.
-  Without one: `mkdir mock; JENNIFER_GPIO_BASE=$PWD/mock jennifer run blink.j`,
+  Without one: `sh mock.sh; JENNIFER_GPIO_BASE=$PWD/mock jennifer run blink.j`,
   then `grep -r . mock`.
+- `mock.sh`: makes the mock sysfs tree in `mock/` that the GPIO programs use
+  without a Pi: one chip with the Raspberry Pi header label at base 0.
 - `button.j` and `press.sh`: poll and debounce a button on BCM 27, count three
   presses; `press.sh` presses the file button ("Read a button: poll and
   debounce", "Pressing a button made of files").
-  Run: `mkdir -p mock/gpio27; echo 1 > mock/gpio27/value; sh press.sh &`
+  Run: `sh mock.sh; mkdir -p mock/gpio27; echo 1 > mock/gpio27/value; sh press.sh &`
   then `JENNIFER_GPIO_BASE=$PWD/mock jennifer run button.j`
-- `gpiolib.j`: the same pin through the `gpio` library on the default GPIO chip
-  instead of the module ("What Jennifer gives you"). Needs a Linux board
+- `gpiolib.j`: the same pin through the `gpio` library on `/dev/gpiochip0`
+  instead of the deck ("What Jennifer gives you"). Needs a Linux board
   with a GPIO chip. Run: `jennifer run gpiolib.j`
 - `missing.j`: what opening an absent or wrong I2C or SPI device throws
   ("Switch it on, then get permission", "I2C: one bus, many addresses").
@@ -50,7 +54,7 @@ this folder. No decks, no docker.
   each second, switch the LED above 22.0 C, append to `temps.csv`, survive
   timeouts ("Project: a temperature logger", "Project: the loop", "Project:
   a run"). Stop it with Ctrl-C.
-  Run: `mkdir -p mock; python3 fakemcu.py $PWD/ttyMCU 4 &`
+  Run: `sh mock.sh; python3 fakemcu.py $PWD/ttyMCU 4 &`
   then `MCU_TTY=$PWD/ttyMCU JENNIFER_GPIO_BASE=$PWD/mock jennifer run logger.j`
 
 Stop the fake afterwards with `kill %1` (or `pkill -f fakemcu.py`).

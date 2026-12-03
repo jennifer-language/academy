@@ -1,5 +1,5 @@
 use time;
-import "gpio.j" as gpio;
+import "@skiffyard/gpiosysfs/" as gpio;
 
 def const LED as int init 17; # BCM 17 = header pin 11
 

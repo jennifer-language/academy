@@ -1,6 +1,6 @@
 use io;
 use time;
-import "gpio.j" as gpio;
+import "@skiffyard/gpiosysfs/" as gpio;
 
 def const BUTTON as int init 27; # to GND, pull-up: pressed reads 0
 
