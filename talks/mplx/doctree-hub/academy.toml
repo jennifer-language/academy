@@ -1,0 +1,9 @@
+title = "One tree between formats: doctree as a conversion hub"
+description = "Why Jennifer's document tools share one format-neutral tree: the node model and its content rules, validation as a contract, the versioned JSON form, reasoning about loss and round trips, and writing your own readers and writers, with @deckyard/docs and @deckyard/sheets."
+author = "mplx"
+license = "CC-BY-4.0"
+lang = "en"
+jennifer = "0.29.0"
+date = "2026-12"
+level = "advanced"
+tags = ["documentation", "jennifer-inside", "decks", "json", "markdown", "errors", "limits", "parsing"]

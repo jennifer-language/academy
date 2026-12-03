@@ -1,0 +1,26 @@
+[package]
+name = "doctree-hub"
+version = "0.1.0"
+description = ""
+license = ""
+authors = []
+keywords = []
+capabilities = []
+bin = ""
+bin-dir = ""
+
+[package.urls]
+
+[engines]
+
+[decks]
+"@deckyard/docs" = "*"
+"@deckyard/sheets" = "*"
+
+[dev-decks]
+
+[conflicts]
+
+[sources]
+
+[registries]
