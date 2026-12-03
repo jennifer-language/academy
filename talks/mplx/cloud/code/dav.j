@@ -15,5 +15,5 @@ webdav.move($c, "/Backups/copy.txt", "/Backups/old.txt", false);
 for (def r in webdav.readDir($c, "/Backups")) {          # PROPFIND
     io.printf("%s %t %d %s\n", $r.path, $r.isDir, $r.size, $r.etag);
 }
-def back as bytes init webdav.get($c, "/Backups/2026/11/notes.txt", 0);
+def back as bytes init webdav.get($c, "/Backups/2026/11/notes.txt");
 io.printf("get: %s", encoding.decode("utf-8", $back));

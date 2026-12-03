@@ -78,14 +78,14 @@ func readRemote(t as Target) {
     if (not webdav.exists($t.dav, "/" + MANIFEST)) {
         return {};
     }
-    def b as bytes init webdav.get($t.dav, "/" + MANIFEST, 0);
+    def b as bytes init webdav.get($t.dav, "/" + MANIFEST);
     return parse(encoding.decode("utf-8", $b));
 }
 
 func upload(t as Target, rel as string, data as bytes) {
     if ($t.name == "s3") {
-        checked(s3.putBytesWith($t.s3c, $t.bucket, $rel, $data, "",
-            {"sha256": sha256($data)}));
+        checked(s3.putBytesWith($t.s3c, $t.bucket, $rel, $data,
+            s3.PutOptions{metadata: {"sha256": sha256($data)}}));
         return;
     }
     def dir as string init path.dir("/" + $rel);

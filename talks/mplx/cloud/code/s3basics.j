@@ -11,7 +11,8 @@ def r as http.Response init s3.put($c, BUCKET, "notes/todo.txt",
     "buy milk\n");
 io.printf("put %d, ETag %s\n", $r.status, http.header($r, "ETag"));
 $r = s3.putWith($c, BUCKET, "photos/2026/cat.txt", "meow\n",
-    "text/plain", {"owner": "alice", "source": "phone"});
+    s3.PutOptions{contentType: "text/plain",
+        metadata: {"owner": "alice", "source": "phone"}});
 $r = s3.put($c, BUCKET, "photos/2026/dog.txt", "woof\n");
 $r = s3.head($c, BUCKET, "photos/2026/cat.txt");
 io.printf("head %d %s owner=%s\n", $r.status,

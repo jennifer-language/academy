@@ -12,7 +12,7 @@ Object storage, a file protocol and two file-sync services from one
 Jennifer program, and a backup job that mirrors a folder to two of them.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 This talk puts files into four kinds of cloud storage from Jennifer: an S3
@@ -86,7 +86,8 @@ placeholder.
 def r as http.Response init s3.put($c, BUCKET, "notes/todo.txt",
     "buy milk\n");
 $r = s3.putWith($c, BUCKET, "photos/2026/cat.txt", "meow\n",
-    "text/plain", {"owner": "alice", "source": "phone"});
+    s3.PutOptions{contentType: "text/plain",
+        metadata: {"owner": "alice", "source": "phone"}});
 $r = s3.head($c, BUCKET, "photos/2026/cat.txt");
 for (def k in s3.objectKeys(s3.listObjects($c, BUCKET).body)) {
     if (strings.startsWith($k, "photos/")) {       # no prefix param
@@ -516,7 +517,7 @@ would.
 | | Download cap | Large uploads |
 | --- | --- | --- |
 | S3 | none | multipart, 5 MiB parts |
-| WebDAV | `get(c, p, maxBytes)`: 0 means 64 MiB | one PUT from `bytes` |
+| WebDAV | `get(c, p)`: 64 MiB; `getWith` sets `maxBytes` | one PUT from `bytes` |
 | Koofr | `get(..., maxBytes)`: 0 means 64 MiB | one POST from `bytes` |
 | Seafile | `get(..., maxBytes)`: 0 means 64 MiB | `putResumable`, 8 MiB chunks |
 
@@ -528,8 +529,8 @@ would.
 <!-- notes:
 Every body is held in memory, so the decks and the webdav module cap a
 download at 64 MiB unless you pass maxBytes, and a bigger file is an error of
-kind limit, not an out-of-memory crash. A negative maxBytes lifts the cap;
-do that only for files you trust. The first line asked for at most 1 MiB of a
+kind limit, not an out-of-memory crash. A negative maxBytes lifts a deck's
+cap, math.MAX_INT the webdav module's; do that only for files you trust. The first line asked for at most 1 MiB of a
 12 MiB file; the second is putResumable sending it to Seafile in 4 MiB chunks. putResumable sends a file in chunks with Content-Range and can
 resume after a broken connection; S3 reaches the same with multipart.
 -->
@@ -626,7 +627,7 @@ s3: 1 sent, 1 removed, 1 unchanged
 webdav: 1 sent, 1 removed, 1 unchanged
 $ jennifer run backup.j docs          # the WebDAV server is stopped
 s3: 1 sent, 0 removed, 1 unchanged
-webdav: [net] net.connect: 127.0.0.1:18081: dial tcp 127.0.0.1:18081:
+webdav: [net] net.connectWith: 127.0.0.1:18081: dial tcp 127.0.0.1:18081:
   connect: connection refused
 exit 1
 ```
@@ -657,7 +658,8 @@ exit status of the successful runs were added and left out for the slide.
 - [The alerting talk](https://academy.jennifer-lang.dev/talks/mplx/alerting/),
   [the registry](https://registry.jennifer-lang.dev/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+December 2026.
 
 <!-- notes:
 The four backends look different but fail alike, which is why one backup job

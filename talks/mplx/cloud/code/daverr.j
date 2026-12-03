@@ -18,7 +18,7 @@ func attempt(c as webdav.Client, what as string) {
                 $o.onlyIfNew = true;
                 webdav.putWith($c, FILE, $data, $o);
             }
-            when "missing" { webdav.get($c, "/nope.txt", 0); }
+            when "missing" { webdav.get($c, "/nope.txt"); }
             when "parent" { webdav.put($c, "/no/dir/a.txt", $data); }
             when "mkdir" { webdav.mkdir($c, "/Backups"); }
             else { webdav.readDir($c, "/"); }
