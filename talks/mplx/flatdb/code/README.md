@@ -2,7 +2,7 @@
 
 The programs behind the slides. They use the bundled `flatdb` module
 (`import "flatdb.j"`), need no server and no decks, and run with Jennifer
-0.26.0. Run them from this folder: each one creates or rewrites its JSON
+0.29.0. Run them from this folder: each one creates or rewrites its JSON
 files (`notes.json`, `t.json`, `bookmarks.json`, ...) in the current
 directory, so run them from a copy if you want to keep this folder clean.
 

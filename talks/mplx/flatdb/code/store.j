@@ -43,7 +43,7 @@ try { flatdb.save($ro); } catch (e) { io.printf("%s: %s\n", $e.kind, $e.message)
 
 # size cap
 fs.writeString("big.json", "[" + "1,1,1,1,1,1,1,1,1," + "1]");
-try { flatdb.openWith("big.json", 10); } catch (e) { io.printf("%s: %s\n", $e.kind, $e.message); }
+try { flatdb.openWith("big.json", flatdb.Options{maxBytes: 10}); } catch (e) { io.printf("%s: %s\n", $e.kind, $e.message); }
 
 # backup + pretty
 def opts as flatdb.SaveOptions init flatdb.saveDefaults();
