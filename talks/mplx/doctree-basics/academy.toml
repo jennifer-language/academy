@@ -1,0 +1,9 @@
+title = "A basic introduction to doctree"
+description = "Treat a document as a tree of nodes: parse Markdown, walk and search the tree, build and change one by hand, then render it to HTML, terminal text and PDF and save it as JSON."
+author = "mplx"
+license = "CC-BY-4.0"
+lang = "en"
+jennifer = "0.29.0"
+date = "2026-12"
+level = "beginner"
+tags = ["documentation", "markdown", "pdf", "json", "parsing", "stdlib", "modules"]
