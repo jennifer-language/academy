@@ -13,7 +13,7 @@ addresses and subnets, domain names, interface counters, clocks and
 directories.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 This talk walks through five modules that ship with the interpreter: ipnet,
@@ -216,7 +216,7 @@ refuse invisible characters; the next release rejects both.
 
 ```jennifer excerpt
 def c as snmp.Client init snmp.clientWith("127.0.0.1:16161", "public",
-    snmp.VERSION2C, 2000, 1);
+    snmp.Options{timeoutMs: 2000, attempts: 2});
 def v as list of snmp.Varbind init snmp.get($c, ["1.3.6.1.2.1.1.3.0",
     "1.3.6.1.2.1.31.1.1.1.6.2"]);
 io.printf("up %d ticks, %s [%s] %d\n", $v[0].number, $v[1].oid,
@@ -345,7 +345,7 @@ believe a number.
 
 ```jennifer excerpt
 func checkNtp(server as string) {
-    def r as ntp.Result init ntp.queryWith($server, 2000);
+    def r as ntp.Result init ntp.queryWith($server, ntp.Options{timeoutMs: 2000});
     def ms as int init time.milliseconds($r.offset);
     def rtt as int init time.milliseconds($r.delay);
     def level as string init "ok  ";
@@ -377,9 +377,9 @@ def s as ldap.Conn init ldap.connect(HOST + ":10389",
     transport.Security.Starttls);
 def o as net.TLSOptions;
 $o.caCert = fs.readBytes("lab-ca.pem");
-def t as ldap.Conn init ldap.Conn{timeoutMs: 5000,
-    handle: net.connectTLS(HOST + ":10636", $o, 5000)};
+def t as ldap.Conn init ldap.connectWith(HOST + ":10636", LDAPS, $o);
 def p as ldap.Conn init ldap.connect(HOST + ":10389", PLAIN);
+$p.allowInsecureAuth = true; # only to show what the server does
 def codes as list of int;
 for (def c in [$s, $t, $p]) {
     $codes[] = ldap.bind($c, $dn, $pw).code;
@@ -393,11 +393,12 @@ StartTLS, LDAPS, plain: [0, 0, 13]
 
 <!-- notes:
 A simple bind sends the password as it is, so only bind over StartTLS or
-LDAPS. The 0.26.0 client binds over plain TCP without complaint; here the
-OpenLDAP server refused with code 13, confidentialityRequired, but only after the password had crossed
-the wire. Our lab uses its own CA. ldap.connect verifies against the system
-roots, so for StartTLS the CA went into SSL_CERT_FILE; for LDAPS, a Conn built
-from net.connectTLS takes the CA directly.
+LDAPS. Since 0.27.0 the client refuses a password bind over plain TCP before
+anything is sent, an LdapError; allowInsecureAuth on the Conn forces it, here
+only to show what happens then: the OpenLDAP server refused with code 13,
+confidentialityRequired, but only after the password had crossed the wire. Our lab uses its own CA. ldap.connect verifies
+against the system roots, so for StartTLS the CA went into SSL_CERT_FILE; for
+LDAPS, ldap.connectWith takes the CA directly.
 -->
 
 ---
@@ -433,13 +434,12 @@ whose member is alice's full DN, built with allOf and equals.
 ## LDAP: check a password with bind
 
 ```jennifer excerpt
-export func passwordOk(addr as string, sec as transport.Security,
-    dn as string, password as string) {
+export func passwordOk(c as ldap.Conn, dn as string,
+    password as string) {
+    defer ldap.close($c);
     if ($dn == "" or $password == "") {
         return false;
     }
-    def c as ldap.Conn init ldap.connect($addr, $sec);
-    defer ldap.close($c);
     return ldap.bind($c, $dn, $password).code == ldap.SUCCESS;
 }
 ```
@@ -453,8 +453,9 @@ eve: ''
 
 <!-- notes:
 The way to check a password is to let the directory do it: find the user's DN
-with the service account, then bind as that DN on a fresh connection. A wrong
-password is not an exception; bind returns code 49 in the Result. The empty
+with the service account, then bind as that DN on a fresh connection, which
+passwordOk takes and closes, because after the bind it carries that user's
+rights. A wrong password is not an exception; bind returns code 49 in the Result. The empty
 password check comes first because an empty password is an unauthenticated
 bind that many servers accept; the module refuses it too. userDn returns ""
 unless exactly one entry matches, so eve gets nothing.
@@ -499,10 +500,10 @@ func testLoginAndGroups() {
     defer net.close($l);
     spawn { ldap.serveOn(fixture(), $l); };
     def a as string init net.address($l);
-    def c as ldap.Conn init ldap.connect($a, PLAIN);
+    def c as ldap.Conn init local($a);
     def dn as string init dirauth.userDn($c, BASE, "alice");
-    testing.assertTrue(dirauth.passwordOk($a, PLAIN, $dn, "s3cret"));
-    testing.assertFalse(dirauth.passwordOk($a, PLAIN, $dn, "guess"));
+    testing.assertTrue(dirauth.passwordOk(local($a), $dn, "s3cret"));
+    testing.assertFalse(dirauth.passwordOk(local($a), $dn, "guess"));
     testing.assertEqual(dirauth.groupsOf($c, BASE, $dn), ["netops"]);
 }
 ```
@@ -515,7 +516,9 @@ PASS testLoginAndGroups (59 ms)
 fixture builds an in-memory directory with ldap.entry, ldap.group and a
 PBKDF2 password from ldap.password. The server listens on a free loopback
 port and stops when the listener closes, so the test needs no container and
-runs in CI. Plain TCP is fine on loopback. Keep this server for tests: in
+runs in CI. Plain TCP is fine on loopback, but the client refuses a password
+bind over it unless the Conn opts in: local, a short helper in the test
+file, connects and sets allowInsecureAuth. Keep this server for tests: in
 0.26.0 its search filters can probe userPassword, and it drops write requests
 instead of answering them.
 -->
@@ -613,7 +616,8 @@ code makes the run fail for cron, systemd or CI.
 - More: [Errors](https://academy.jennifer-lang.dev/talks/mplx/errors/),
   [MikroTik™ as code](https://academy.jennifer-lang.dev/talks/mplx/mikrotik-iac/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+December 2026.
 
 <!-- notes:
 Five modules, no external tools, and each is small enough to read: ldap.j is

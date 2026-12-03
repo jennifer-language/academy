@@ -11,7 +11,8 @@ def c as ldap.Conn init ldap.connect(ADDR, TLS);
 ldap.bind($c, "cn=reader," + BASE, os.getEnv("LDAP_PW"));
 def dn as string init dirauth.userDn($c, BASE, "alice");
 for (def pw in ["alice-pw-2026", "guess", ""]) {
-    def ok as bool init dirauth.passwordOk(ADDR, TLS, $dn, $pw);
+    def ok as bool init dirauth.passwordOk(ldap.connect(ADDR, TLS), $dn,
+        $pw);
     io.printf("'%s': %v\n", $pw, $ok);
 }
 io.printf("eve: '%s'\n", dirauth.userDn($c, BASE, "eve"));

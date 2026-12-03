@@ -1,6 +1,6 @@
 # Network tools: the code
 
-The programs behind the slides, for Jennifer 0.27.0. `ipnet`, `idna`,
+The programs behind the slides, for Jennifer 0.29.0. `ipnet`, `idna`,
 `snmp`, `ntp` and `ldap` are bundled modules, so no `jvc install` is needed.
 Run everything from this folder. The ipnet, idna and LDAP test programs need
 nothing else; the others talk to throwaway containers bound to localhost
@@ -60,8 +60,9 @@ checks StartTLS against the system roots, so set both:
 - `ntp_query.j`: one SNTP query to `pool.ntp.org`; needs Internet access
   ("NTP: ask a server for the time"). Run: `jennifer run ntp_query.j`
 - `ldap_tls.j`: the same bind over StartTLS, LDAPS (with `lab-ca.pem`) and
-  plain TCP, which the server refuses with code 13 ("LDAP: never bind in plain
-  text"). Needs `nt-ldap`. Run: `jennifer run ldap_tls.j`
+  plain TCP, which the client refuses unless the connection opts in with
+  `allowInsecureAuth`, and the server then refuses with code 13 ("LDAP:
+  never bind in plain text"). Needs `nt-ldap`. Run: `jennifer run ldap_tls.j`
 - `dirauth.j`: the helpers `userDn`, `passwordOk` and `groupsOf`, imported by
   the next three programs ("LDAP: users and groups", "LDAP: check a password
   with bind").

@@ -40,7 +40,7 @@ func inMgmt(ip as string) {
 }
 
 func checkNtp(server as string) {
-    def r as ntp.Result init ntp.queryWith($server, 2000);
+    def r as ntp.Result init ntp.queryWith($server, ntp.Options{timeoutMs: 2000});
     def ms as int init time.milliseconds($r.offset);
     def rtt as int init time.milliseconds($r.delay);
     def level as string init "ok  ";
@@ -63,7 +63,7 @@ func checkSnmp(addr as string, ifIndex as string) {
         return ["WARN snmp {$addr}: not a management address, skipped"];
     }
     def c as snmp.Client init snmp.clientWith($addr,
-        os.getEnv("SNMP_COMMUNITY"), snmp.VERSION2C, 1000, 1);
+        os.getEnv("SNMP_COMMUNITY"), snmp.Options{timeoutMs: 1000, attempts: 2});
     def a as list of snmp.Varbind init sample($c, $ifIndex);
     time.sleep(time.fromSeconds(2));
     def b as list of snmp.Varbind init sample($c, $ifIndex);

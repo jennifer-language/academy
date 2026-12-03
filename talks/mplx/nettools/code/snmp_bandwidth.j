@@ -19,7 +19,7 @@ func sample(c as snmp.Client, i as string) {
 }
 
 def c as snmp.Client init snmp.clientWith("127.0.0.1:16161", "public",
-    snmp.VERSION2C, 2000, 1);
+    snmp.Options{timeoutMs: 2000, attempts: 2});
 def a as list of snmp.Varbind init sample($c, "2");
 time.sleep(time.fromSeconds(5));
 def b as list of snmp.Varbind init sample($c, "2");

@@ -1,5 +1,4 @@
 import "ldap.j" as ldap;
-import "transport.j" as transport;
 use asn1;
 
 export func userDn(c as ldap.Conn, base as string, uid as string) {
@@ -14,13 +13,12 @@ export func userDn(c as ldap.Conn, base as string, uid as string) {
     return $hits[0].dn;
 }
 
-export func passwordOk(addr as string, sec as transport.Security,
-    dn as string, password as string) {
+export func passwordOk(c as ldap.Conn, dn as string,
+    password as string) {
+    defer ldap.close($c);
     if ($dn == "" or $password == "") {
         return false;
     }
-    def c as ldap.Conn init ldap.connect($addr, $sec);
-    defer ldap.close($c);
     return ldap.bind($c, $dn, $password).code == ldap.SUCCESS;
 }
 
