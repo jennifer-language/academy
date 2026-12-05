@@ -1,0 +1,9 @@
+title = "Lists, maps, heaps and friends: choosing a collection"
+description = "Which box for which data: lists, maps, sets, structs, enums, heaps, ring buffers, channels, strings and bytes in Jennifer, with a small program for each and what each is good and bad at."
+author = "mplx"
+license = "CC-BY-4.0"
+lang = "en"
+jennifer = "0.29.0"
+date = "2026-12"
+level = "beginner"
+tags = ["basics", "stdlib", "concurrency", "collections"]
