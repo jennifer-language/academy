@@ -632,7 +632,7 @@ want the tree kept in memory rather than reloaded.
 
 ## Next, and read more
 
-- Planned for 0.30.0 (M33, not promised): JSON version 2, metadata on the
+- Planned for 0.30.0 (M31, not promised): JSON version 2, metadata on the
   root, `math` and `underline` kinds, source positions, Markdown / rST / MyST
   writers that refuse, loss reports, `transform` and `normalize`, an HTML reader
 - Module docs: `doctree.md`, `markdown.md`, `rst.md`, `myst.md` in
@@ -643,7 +643,7 @@ want the tree kept in memory rather than reloaded.
 - Every program from these slides: the talk's `code/` folder
 
 <!-- notes:
-The roadmap entry M33 for 0.30.0 lists the gaps this talk ran into: writers back
+The roadmap entry M31 for 0.30.0 lists the gaps this talk ran into: writers back
 to text formats that refuse what they cannot express, capability tables and
 loss reports, a normal form, metadata and maths in the tree, and an HTML reader.
 The writer and the rewrite function in the code folder are sketches of two of
