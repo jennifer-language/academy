@@ -113,7 +113,7 @@ def struct Post {
     return Post{
         slug: path.stem($file)[11..],
         title: toml.asString($meta, "/title"),
-        date: toml.asDatetime($meta, "/date"),
+        date: postDate($meta),
         summary: toml.asString($meta, "/summary"),
         body: markdown.toHtml($text[$stop + 5..])
     };
@@ -122,9 +122,12 @@ def struct Post {
 <!-- notes:
 A struct groups the five things we need about a post. path.stem gives the
 file name without the .md, and slicing from eleven drops the date and its
-hyphen, so the slug is tea-and-templates. Each asString or asDatetime reads one
-key and throws if it is missing or has the wrong type, so a typo in a post
-stops the build with a message. Everything after the closing line is the body.
+hyphen, so the slug is tea-and-templates. Each asString reads one key and
+throws if it is missing or has the wrong type, so a typo in a post stops the
+build with a message. The date is a plain day with no time zone, so TOML
+calls it a local date: postDate reads it with asLocal and makes it midnight
+UTC, because toml.asDatetime only takes a full date and time with an offset.
+Everything after the closing line is the body.
 -->
 
 ---
@@ -382,6 +385,7 @@ for (def p in $posts) {
 }
 def f as feed.Feed init feed.feed($title, $url);
 $f = feed.feedUpdated($f, $posts[0].date);
+$f = feed.feedAuthor($f, $author);
 return feed.addAll($f, $entries);
 ```
 

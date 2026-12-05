@@ -15,8 +15,11 @@ import "ical.j" as ical;
 import "vcard.j" as vcard;
 
 def struct Post {
-    slug as string, title as string, date as time.Time,
-    summary as string, body as string
+    slug as string,
+    title as string,
+    date as time.Time,
+    summary as string,
+    body as string
 };
 
 func readSite(file as string) {
@@ -26,6 +29,17 @@ func readSite(file as string) {
         $site[$key] = toml.asString($conf, "/" + $key);
     }
     return $site;
+}
+
+func postDate(meta as toml.Value) {
+    # a date-only value names no instant: the post goes out at midnight UTC
+    def d as toml.Local init toml.asLocal($meta, "/date");
+    def day as string init io.sprintf(
+        "%d|pad=4|fill=0-%d|pad=2|fill=0-%d|pad=2|fill=0",
+        $d.year,
+        $d.month,
+        $d.day);
+    return time.fromIso($day + "T00:00:00Z");
 }
 
 func readPost(file as string) {
@@ -41,7 +55,7 @@ func readPost(file as string) {
     return Post{
         slug: path.stem($file)[11..],
         title: toml.asString($meta, "/title"),
-        date: toml.asDatetime($meta, "/date"),
+        date: postDate($meta),
         summary: toml.asString($meta, "/summary"),
         body: markdown.toHtml($text[$stop + 5..])
     };
@@ -116,7 +130,7 @@ func writeFile(file as string, content as string) {
     io.printf("wrote %s\n", $file);
 }
 
-func buildFeed(posts as list of Post, title as string, url as string) {
+func buildFeed(posts as list of Post, title as string, url as string, author as string) {
     def entries as list of feed.Entry init [];
     for (def p in $posts) {
         def link as string init "{$url}/posts/{$p.slug}/";
@@ -128,6 +142,7 @@ func buildFeed(posts as list of Post, title as string, url as string) {
     }
     def f as feed.Feed init feed.feed($title, $url);
     $f = feed.feedUpdated($f, $posts[0].date);
+    $f = feed.feedAuthor($f, $author);
     return feed.addAll($f, $entries);
 }
 
@@ -160,8 +175,7 @@ func main() {
     $home = json.set($home, "/posts", json.list($cards));
     $home = json.set($home, "/events", eventList($events));
     writeFile("public/index.html", renderPage("index.tmpl", $home));
-    def f as feed.Feed init buildFeed(
-        $posts, $site["title"], $site["url"]);
+    def f as feed.Feed init buildFeed($posts, $site["title"], $site["url"], $site["author"]);
     writeFile("public/feed.xml", feed.build("rss", $f));
     writeFile("public/atom.xml", feed.build("atom", $f));
     def cal as ical.Calendar init ical.calendar();
