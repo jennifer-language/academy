@@ -1,4 +1,5 @@
 use io;
+use json;
 import "markdown.j" as markdown;
 import "doctree.j" as doctree;
 
@@ -25,7 +26,7 @@ try {
 
 # 4. fromJson checks the shape: a list holds items only.
 try {
-    doctree.fromJson('{"doctree":1,"root":{"kind":"list","children":[{"kind":"paragraph"}]}}');
+    doctree.fromJson(json.decode('{"doctree":1,"root":{"kind":"list","children":[{"kind":"paragraph"}]}}'));
 } catch (e) {
     io.printf("[%s] %s\n", $e.kind, $e.message);
 }

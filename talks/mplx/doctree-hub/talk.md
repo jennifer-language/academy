@@ -62,11 +62,11 @@ func read(fmt as string, src as string) as doctree.Node {
         when "md" { return markdown.parse($src); }
         when "rst" { return rst.parse($src); }
         when "myst" { return myst.parse($src); }
-        when "json" { return doctree.fromJson($src); }
+        when "json" { return doctree.fromJson(json.decode($src)); }
     }
     throw Error{kind: "value", message: "no reader: " + $fmt};
 }
-# write($fmt, $tree): the same match over render and toJson
+# write($fmt, $tree): the same match over render and json.encode(toJson)
 ```
 
 ```text
@@ -252,9 +252,9 @@ there a tree nests at most 32 nodes in JSON.
 ## Strict in practice: answer each kind
 
 ```jennifer excerpt
-} catch (e) {   # around doctree.fromJson($s)
+} catch (e) {   # around doctree.fromJson(json.decode($s))
     if ($e.kind == "limit") { return "413 " + $e.message; }
-    if ($e.kind == "doctree") { return "422 " + $e.message; }
+    if ($e.kind == "doctree" or $e.kind == "json") { return "422 " + $e.message; }
     throw $e;
 }
 ```
@@ -264,7 +264,7 @@ ok, hi
 413 doctree: tree nests deeper than 200 nodes
 422 doctree JSON: /root: unknown member "color"
 422 doctree JSON: /doctree: format version must be 1
-422 doctree JSON: json.decode: unterminated object at line 1, column 39
+422 json.decode: unterminated object at line 1, column 39
 ```
 
 <!-- notes:
@@ -273,8 +273,8 @@ load function reads a tree with fromJson and, on success, returns its text. It
 matches the error kind, never the message, and gives each kind its own answer;
 anything else is rethrown. The inputs are a valid paragraph, 205 nested quotes,
 a node with a member Node does not have, a future format version and truncated
-JSON. Note that broken JSON is kind doctree too, not json: fromJson reports in
-its own terms. There is no lenient mode that would accept the unknown member
+JSON. Broken JSON is kind json: json.decode refuses it before fromJson sees a
+tree, so the service answers both kinds 422. There is no lenient mode that would accept the unknown member
 and drop it; a typo in a producer surfaces at once.
 -->
 
@@ -319,8 +319,8 @@ $ jennifer run save.j | jq -c '[.. | .kind? // empty]'
 
 ```jennifer excerpt
 def line as string init io.readLine();
-def tree as doctree.Node init doctree.fromJson($line);   # checked here
-io.printf("same text again: %v\n", doctree.toJson($tree) == $line);
+def tree as doctree.Node init doctree.fromJson(json.decode($line));   # checked here
+io.printf("same text again: %v\n", json.encode(doctree.toJson($tree)) == $line);
 ```
 
 <!-- notes:

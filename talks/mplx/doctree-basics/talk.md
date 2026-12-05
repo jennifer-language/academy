@@ -400,9 +400,9 @@ module page explains how to embed a TrueType font for other scripts.
 
 ```jennifer excerpt
 def doc as doctree.Node init markdown.parse("# Hi\n\nText.\n");
-fs.writeString("doc.json", doctree.toJson($doc));
+fs.writeString("doc.json", json.encode(doctree.toJson($doc)));
 def saved as string init fs.readString("doc.json");
-def back as doctree.Node init doctree.fromJson($saved);
+def back as doctree.Node init doctree.fromJson(json.decode($saved));
 io.printf("same tree: %v\n", $back == $doc);
 io.printf("%s\n", $saved);
 ```
@@ -415,9 +415,9 @@ same tree: true
 ```
 
 <!-- notes:
-toJson turns a tree into one line of JSON, which save.j writes to doc.json
-and prints; the slide breaks that line in three. fromJson reads it back, and the two
-trees compare equal. Why not save Markdown instead? A changed or hand-built
+toJson turns a tree into a JSON value, and json.encode makes that one line of
+text, which save.j writes to doc.json and prints; the slide breaks that line in
+three. json.decode and fromJson read it back, and the two trees compare equal. Why not save Markdown instead? A changed or hand-built
 tree can hold things Markdown cannot say, such as ids on any node, page breaks
 or table cells that span columns. JSON keeps every field. Use it to cache a
 parsed document or to hand a tree to another program.
