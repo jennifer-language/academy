@@ -215,8 +215,8 @@ refuse invisible characters; the next release rejects both.
 ## SNMP: get and walk
 
 ```jennifer excerpt
-def c as snmp.Client init snmp.clientWith("127.0.0.1:16161", "public",
-    snmp.Options{timeoutMs: 2000, attempts: 2});
+def c as snmp.Client init snmp.clientWith("127.0.0.1", "public",
+    snmp.Options{port: 16161, timeoutMs: 2000, attempts: 2});
 def v as list of snmp.Varbind init snmp.get($c, ["1.3.6.1.2.1.1.3.0",
     "1.3.6.1.2.1.31.1.1.1.6.2"]);
 io.printf("up %d ticks, %s [%s] %d\n", $v[0].number, $v[1].oid,
@@ -234,7 +234,7 @@ up 93657 ticks, 1.3.6.1.2.1.31.1.1.1.6.2 [counter64] 19062460
 
 <!-- notes:
 The agent here is net-snmp's snmpd in a container, port 161 mapped to 16161 on
-loopback. get asks for exact OIDs: sysUpTime in hundredths of a second, and
+loopback, so the client takes the host and Options.port. get asks for exact OIDs: sysUpTime in hundredths of a second, and
 ifHCInOctets for interface 2, the bytes it received as a 64-bit counter. walk
 follows GETNEXT through a subtree, here ifDescr, the interface names. Every
 Varbind has the type, a string value and an int number. There is no MIB compiler, so OIDs
@@ -344,8 +344,9 @@ believe a number.
 ## NTP: a drift check that warns
 
 ```jennifer excerpt
-func checkNtp(server as string) {
-    def r as ntp.Result init ntp.queryWith($server, ntp.Options{timeoutMs: 2000});
+func checkNtp(host as string, port as int) {
+    def server as string init "{$host}:{$port}";
+    def r as ntp.Result init ntp.queryWith($host, ntp.Options{port: $port, timeoutMs: 2000});
     def ms as int init time.milliseconds($r.offset);
     def rtt as int init time.milliseconds($r.delay);
     def level as string init "ok  ";

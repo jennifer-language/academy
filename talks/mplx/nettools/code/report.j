@@ -20,7 +20,7 @@ def const OPER as string init "1.3.6.1.2.1.2.2.1.8.";
 def const IN as string init "1.3.6.1.2.1.2.2.1.10.";
 def const OUT as string init "1.3.6.1.2.1.2.2.1.16.";
 
-def struct Check { kind as string, target as string, arg as string };
+def struct Check { kind as string, host as string, port as int, arg as string };
 
 func delta32(prev as int, cur as int) {
     if ($cur >= $prev) {
@@ -39,8 +39,9 @@ func inMgmt(ip as string) {
     return false;
 }
 
-func checkNtp(server as string) {
-    def r as ntp.Result init ntp.queryWith($server, ntp.Options{timeoutMs: 2000});
+func checkNtp(host as string, port as int) {
+    def server as string init "{$host}:{$port}";
+    def r as ntp.Result init ntp.queryWith($host, ntp.Options{port: $port, timeoutMs: 2000});
     def ms as int init time.milliseconds($r.offset);
     def rtt as int init time.milliseconds($r.delay);
     def level as string init "ok  ";
@@ -58,12 +59,13 @@ func mbit(octets as int, ticks as int) {
     return io.sprintf("%f|prec=2", $rate);
 }
 
-func checkSnmp(addr as string, ifIndex as string) {
-    if (not inMgmt(strings.split($addr, ":")[0])) {
+func checkSnmp(host as string, port as int, ifIndex as string) {
+    def addr as string init "{$host}:{$port}";
+    if (not inMgmt($host)) {
         return ["WARN snmp {$addr}: not a management address, skipped"];
     }
-    def c as snmp.Client init snmp.clientWith($addr,
-        os.getEnv("SNMP_COMMUNITY"), snmp.Options{timeoutMs: 1000, attempts: 2});
+    def c as snmp.Client init snmp.clientWith($host, os.getEnv("SNMP_COMMUNITY"),
+        snmp.Options{port: $port, timeoutMs: 1000, attempts: 2});
     def a as list of snmp.Varbind init sample($c, $ifIndex);
     time.sleep(time.fromSeconds(2));
     def b as list of snmp.Varbind init sample($c, $ifIndex);
@@ -111,22 +113,22 @@ func checkLdap(addr as string, base as string) {
 func guarded(ch as Check) {
     try {
         match ($ch.kind) {
-            when "ntp" { return checkNtp($ch.target); }
-            when "snmp" { return checkSnmp($ch.target, $ch.arg); }
-            else { return checkLdap($ch.target, $ch.arg); }
+            when "ntp" { return checkNtp($ch.host, $ch.port); }
+            when "snmp" { return checkSnmp($ch.host, $ch.port, $ch.arg); }
+            else { return checkLdap("{$ch.host}:{$ch.port}", $ch.arg); }
         }
     } catch (e) {
-        return ["FAIL {$ch.kind} {$ch.target} ({$e.kind}): " +
+        return ["FAIL {$ch.kind} {$ch.host}:{$ch.port} ({$e.kind}): " +
             $e.message];
     }
 }
 
 def checks as list of Check init [
-    Check{kind: "ntp", target: "127.0.0.1:10123", arg: ""},
-    Check{kind: "snmp", target: "127.0.0.1:16161", arg: "2"},
-    Check{kind: "snmp", target: "127.0.0.1:16171", arg: "2"},
-    Check{kind: "snmp", target: "203.0.113.9:161", arg: "1"},
-    Check{kind: "ldap", target: "localhost:10389",
+    Check{kind: "ntp", host: "127.0.0.1", port: 10123, arg: ""},
+    Check{kind: "snmp", host: "127.0.0.1", port: 16161, arg: "2"},
+    Check{kind: "snmp", host: "127.0.0.1", port: 16171, arg: "2"},
+    Check{kind: "snmp", host: "203.0.113.9", port: 161, arg: "1"},
+    Check{kind: "ldap", host: "localhost", port: 10389,
         arg: "dc=example,dc=org"}
 ];
 def tasks as list of task of list of string;
