@@ -242,8 +242,14 @@ export def const ISO_CODES as list of string init [
 /** The one licence a talk is published under (the contributor declaration's). */
 export def const LICENSE as string init "CC-BY-4.0";
 
-/** The levels a talk is written for, easiest first. */
-export def const LEVELS as list of string init ["beginner", "intermediate", "advanced"];
+/**
+ * The levels a talk can have: the skill levels, easiest first, then
+ * "jennifer" for a talk about a Jennifer release itself.
+ */
+export def const LEVELS as list of string init ["beginner", "intermediate", "advanced", "jennifer"];
+
+/** The levels that say who a talk is written for; the front page's level boxes show these. */
+export def const SKILL_LEVELS as list of string init ["beginner", "intermediate", "advanced"];
 
 export def const MAX_TITLE as int init 80;
 export def const MIN_DESCRIPTION as int init 50;
@@ -422,7 +428,7 @@ func valueProblems(m as Meta, user as string) {
         $out[] = "updated ({$m.updated}) is before date ({$m.date})";
     }
     if (not lists.contains(LEVELS, $m.level)) {
-        $out[] = "level must be beginner, intermediate or advanced, got \"{$m.level}\"";
+        $out[] = "level must be beginner, intermediate, advanced or jennifer, got \"{$m.level}\"";
     }
     return $out;
 }

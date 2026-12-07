@@ -56,6 +56,7 @@ def const STYLE as string init ':root {
   --beginner: #23784a; --beginner-bg: #e3f3e9;
   --intermediate: #1d65a6; --intermediate-bg: #e2edf8;
   --advanced: #8a3aa3; --advanced-bg: #f2e6f6;
+  --jennifer: #a14d00; --jennifer-bg: #fbeadb;
   --syn-comment: #6b6f76; --syn-keyword: #a626a4; --syn-type: #0172a3;
   --syn-literal: #8a5a00; --syn-string: #3b7d3a; --syn-variable: #c4372b;
   --syn-builtin: #8a5d00; --syn-title: #2c5fd6;
@@ -67,6 +68,7 @@ def const STYLE as string init ':root {
     --beginner: #6fd09a; --beginner-bg: #1d3328;
     --intermediate: #72b4f0; --intermediate-bg: #1c2c3f;
     --advanced: #cf93ea; --advanced-bg: #33223d;
+    --jennifer: #f0a868; --jennifer-bg: #3a2718;
     --syn-comment: #959ba5; --syn-keyword: #d18ce6; --syn-type: #5ec4d0;
     --syn-literal: #dba574; --syn-string: #a3cd85; --syn-variable: #ec7b84;
     --syn-builtin: #e8c785; --syn-title: #74b9f2;
@@ -148,6 +150,7 @@ h1 { font-size: 1.25rem; margin: 2rem 0 1rem; }
 .talk.beginner { --level: var(--beginner); --level-bg: var(--beginner-bg); }
 .talk.intermediate { --level: var(--intermediate); --level-bg: var(--intermediate-bg); }
 .talk.advanced { --level: var(--advanced); --level-bg: var(--advanced-bg); }
+.talk.jennifer { --level: var(--jennifer); --level-bg: var(--jennifer-bg); }
 .talk[hidden] { display: none; }
 .level { align-self: flex-start; text-decoration: none; font-size: 0.72rem; font-weight: 700;
   letter-spacing: 0.04em; text-transform: uppercase; padding: 0.1rem 0.5rem; border-radius: 999px;
@@ -679,7 +682,9 @@ export func jsonLd(talks as list of Talk) {
         $doc = json.set($doc, "/keywords", strings.join($m.tags, ", "));
         $doc = json.set($doc, "/datePublished", $m.date);
         $doc = json.set($doc, "/dateModified", modifiedOf($t));
-        $doc = json.set($doc, "/educationalLevel", $m.level);
+        if (lists.contains(meta.SKILL_LEVELS, $m.level)) {
+            $doc = json.set($doc, "/educationalLevel", $m.level);
+        }
         def person as json.Value init json.map({});
         $person = json.set($person, "/@type", "Person");
         $person = json.set($person, "/name", authorName($m));
@@ -846,6 +851,9 @@ func levelIntro(level as string) {
     if ($level == "intermediate") {
         return "Talks for people who write Jennifer and want to build real programs with it.";
     }
+    if ($level == "jennifer") {
+        return "Talks about the Jennifer releases: what is new, deprecated and breaking.";
+    }
     return "Talks that go deep: the language's corners, its runtime and larger systems.";
 }
 
@@ -858,12 +866,16 @@ func talksCount(n as int) {
 }
 
 /**
- * The front page's level boxes beside the intro: each level in use, coloured
- * like its cards, with its number of talks and who it is for, linking its page.
+ * The front page's level boxes beside the intro: each skill level in use,
+ * coloured like its cards, with its number of talks and who it is for, linking
+ * its page. The "jennifer" level is in the filter, not here.
  */
 func levelBoxes(talks as list of Talk) {
     def out as string init "<nav class=\"bylevel\" aria-label=\"Talks by level\">";
     for (def level in levelsOf($talks)) {
+        if (not lists.contains(meta.SKILL_LEVELS, $level)) {
+            continue;
+        }
         def l as string init esc($level);
         $out = $out + "<a class=\"" + $l + "\" href=\"levels/" + $l + "/\"><strong>" +
             esc(levelName($level)) + "</strong><span class=\"n\">" +

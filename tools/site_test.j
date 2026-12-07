@@ -277,6 +277,25 @@ func testCardsGoByLevelThenTitle() {
     testing.assertContains($page, "data-month=\"2026-11\"");
 }
 
+/** A release talk ("jennifer") is in the level filter and has a page, but no box. */
+func testJenniferLevelIsFilterOnly() {
+    def all as list of Talk init mixed();
+    $all[2].meta.level = "jennifer";
+    $all = sorted($all);
+    def index as string init indexPage($all);
+    testing.assertEqual(levelsOf($all), ["beginner", "intermediate", "advanced", "jennifer"]);
+    testing.assertContains($index, "<option value=\"jennifer\">Jennifer (1)</option>");
+    testing.assertContains($index, "<li class=\"talk jennifer\"");
+    testing.assertContains($index, "<a class=\"level\" href=\"levels/jennifer/\">Jennifer</a>");
+    testing.assertFalse(strings.contains(
+        $index,
+        "<a class=\"jennifer\" href=\"levels/jennifer/\">"));
+    testing.assertContains($index, "<a class=\"advanced\" href=\"levels/advanced/\">");
+    testing.assertContains(levelPage($all, "jennifer"), "<h1>Jennifer talks</h1>");
+    testing.assertFalse(strings.contains($index, "\"educationalLevel\":\"jennifer\""));
+    testing.assertContains($index, "\"educationalLevel\":\"advanced\"");
+}
+
 func testSearchAndLevelRoutes() {
     def all as list of Talk init sorted(mixed());
     def index as string init indexPage($all);
