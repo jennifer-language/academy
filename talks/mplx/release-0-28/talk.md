@@ -466,8 +466,7 @@ spawn groups.
 
 ## Read more
 
-- Changes: [CHANGELOG.md](https://github.com/jennifer-language/jennifer/blob/main/CHANGELOG.md)
-  and [Jennifer 0.28.0](https://github.com/jennifer-language/jennifer/releases/tag/0.28.0)
+- Changes: the [Jennifer 0.28.0 release notes](https://github.com/jennifer-language/jennifer/releases/tag/0.28.0)
 - Milestone M29: [milestones.md](https://github.com/jennifer-language/jennifer/blob/main/docs/milestones.md)
 - Documentation: [docs.jennifer-lang.dev](https://docs.jennifer-lang.dev/)
 - Decks: [deckyard](https://github.com/deckyard)
@@ -476,7 +475,7 @@ spawn groups.
 Based on Jennifer 0.28.0, November 2026.
 
 <!-- notes:
-The changelog has the complete list, with the milestone entry behind each
+The release notes have the complete list, with the milestone entry behind each
 change. This talk picked what most programs meet. It describes 0.28.0 and is
 not updated for later releases: each release gets its own talk, so read them
 in order when you skip a version, starting with the 0.27 talk.

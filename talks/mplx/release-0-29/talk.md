@@ -447,8 +447,7 @@ the code still loads. A module that declares a return type cannot be parsed by
 
 ## Read more
 
-- Changes: [CHANGELOG.md](https://github.com/jennifer-language/jennifer/blob/main/CHANGELOG.md)
-  and [Jennifer 0.29.0](https://github.com/jennifer-language/jennifer/releases/tag/0.29.0)
+- Changes: the [Jennifer 0.29.0 release notes](https://github.com/jennifer-language/jennifer/releases/tag/0.29.0)
 - Milestone M30: [milestones.md](https://github.com/jennifer-language/jennifer/blob/main/docs/milestones.md)
 - Documentation: [docs.jennifer-lang.dev](https://docs.jennifer-lang.dev/)
 - Post-quantum: [the talk](https://academy.jennifer-lang.dev/talks/mplx/post-quantum/)
@@ -457,7 +456,7 @@ the code still loads. A module that declares a return type cannot be parsed by
 Based on Jennifer 0.29.0, December 2026.
 
 <!-- notes:
-The changelog has the complete list, with the milestone entry behind each
+The release notes have the complete list, with the milestone entry behind each
 change. This talk picked what most programs meet. It describes 0.29.0 and is
 not updated for later releases: each release gets its own talk, so read them
 in order when you skip a version, starting with the 0.27 talk.
