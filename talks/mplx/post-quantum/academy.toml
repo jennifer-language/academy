@@ -1,9 +1,9 @@
-title = "Post-quantum cryptography with Jennifer"
-description = "What a quantum computer breaks and what it does not, harvest now decrypt later, ML-KEM, hybrid HPKE against a hand-rolled hybrid, ML-DSA and its sizes, post-quantum TLS by default, the symmetric side with @deckyard/sealbox, and a migration checklist."
+title = "Post-quantum cryptography (PQC) with Jennifer"
+description = "Post-quantum cryptography (PQC) with Jennifer: Shor, Q-Day and harvest now decrypt later, quantum-safe ML-KEM (Kyber), hybrid HPKE, ML-DSA (Dilithium), X25519MLKEM768 TLS by default, NIST IR 8547 deadlines, crypto-agility and a migration checklist from RSA and ECC."
 author = "mplx"
 license = "CC-BY-4.0"
 lang = "en"
 jennifer = "0.29.0"
 date = "2026-12"
 level = "advanced"
-tags = ["security", "crypto", "tls", "decks", "errors"]
+tags = ["post-quantum", "pqc", "quantum-safe", "ml-kem", "ml-dsa", "crypto", "security", "tls"]

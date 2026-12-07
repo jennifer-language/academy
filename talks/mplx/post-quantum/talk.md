@@ -5,19 +5,22 @@ ratio: 16:9
 transition: slide
 ---
 
-# Post-quantum cryptography with Jennifer
+# Post-quantum cryptography (PQC) with Jennifer
 
 ![Jennifer](jennifer-logo.png)
 
-What a quantum computer breaks, ML-KEM, hybrid HPKE, ML-DSA, TLS that
-needs no change, and a migration checklist.
+What a quantum computer breaks, what you use today and what replaces it:
+ML-KEM (Kyber), hybrid HPKE, ML-DSA (Dilithium), quantum-safe TLS, and a
+migration checklist.
 
 December 2026, by [@mplx](https://github.com/mplx).\
 Based on **Jennifer 0.29.0**
 
 <!-- notes:
 This talk is for people who already use the crypto library and want to know
-what changes when quantum computers enter the threat model. It covers the
+what changes when quantum computers enter the threat model. The classical
+side, hashes, passwords, JWT and certificates, is the talk Crypto, tokens
+and certificates with Jennifer; this one builds on it. It covers the
 threat, the new primitives in 0.29.0 (ML-KEM-1024, hybrid HPKE, ML-DSA), what
 TLS does for you without a code change, and what to migrate first. 0.29.0 is
 the next release and not tagged yet: every output on these slides comes from
@@ -46,9 +49,10 @@ and on elliptic curves alike, in polynomial time, so a bigger key only buys a
 bigger quantum computer. Grover's algorithm speeds up unstructured search by a
 square root: AES-256 keeps about 128 bits of security, which is plenty.
 Grover also parallelises badly, so even the 64 bits of AES-128 are a
-theoretical figure, not an attack. No quantum computer that can run Shor
-against real key sizes exists today; nobody can give you a reliable date, and
-this talk does not try.
+theoretical figure, not an attack. No cryptographically relevant quantum
+computer, one that can run Shor against real key sizes, exists today. The day
+one does is often called Q-Day; nobody can give you a reliable date, and this
+talk does not try.
 -->
 
 ---
@@ -86,18 +90,41 @@ the planning tool: estimate x and y for your data; z is the unknown.
 | FIPS 204 (August 2024) | ML-DSA, formerly Dilithium | `"mldsa44"`, `"mldsa65"`, `"mldsa87"` |
 | FIPS 205 (August 2024) | SLH-DSA, formerly SPHINCS+ | not offered |
 | RFC 9180 + draft-ietf-hpke-pq | HPKE with the MLKEM768-X25519 KEM | `"hpke-mlkem768x25519"` |
-| NIST IR 8547 (draft) | RSA and ECC deprecated after 2030, disallowed after 2035 | the timeline |
-| CNSA 2.0 (NSA) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384 | `"mlkem1024"`, `"mldsa87"` |
+| NIST IR 8547 (October 2026) | RSA and ECC deprecated after 2030, disallowed after 2035 | the timeline |
+| CNSA 2.0 (NSA) | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384 | `"mlkem1024"`, `"hpke-mlkem1024p384"`, `"mldsa87"` |
 
 <!-- notes:
 NIST published the first three post-quantum standards together in August
 2024. ML-KEM and ML-DSA are lattice schemes; SLH-DSA is hash-based. HPKE is
 the general public-key encryption framework of RFC 9180, and the IETF draft
 on post-quantum HPKE adds the hybrid KEM Jennifer uses. NIST IR 8547 is the
-transition plan; it was published as a draft, so check its current state
-before you quote it to an auditor. CNSA 2.0 is the NSA suite for national
+transition plan: the draft of November 2024 became final in October 2026,
+with high-risk systems expected to move well before 2035. CNSA 2.0 is the NSA suite for national
 security systems and asks for the largest parameter sets, which is why
 0.29.0 added ML-KEM-1024 next to ML-KEM-768.
+-->
+
+---
+
+## Today and tomorrow, call by call
+
+| You use today | Quantum-safe replacement |
+| --- | --- |
+| `crypto.wrap("nacl-sealedbox", ...)`, `"rsa-oaep-sha256"` | `crypto.wrap("hpke-mlkem768x25519", ...)` |
+| `crypto.keypair("x25519")`, `"rsa3072"` | `crypto.keypair("mlkem768x25519")` |
+| `crypto.agree("x25519", ...)` + HKDF | HPKE, or `encapsulate("mlkem768")` + HKDF + AEAD |
+| `crypto.sign("ed25519" / "ecdsa-sha256" / "rsa-pss-sha256")` | `crypto.sign("mldsa65", ...)`, dual-signed at first |
+| TLS with X25519 | X25519MLKEM768: upgrade the interpreter |
+| AES-256, ChaCha20, SHA-256, HMAC, argon2id | unchanged |
+
+<!-- notes:
+This is the whole migration on one slide, and the rest of the talk shows each
+row working. Everything that rests on factoring or on elliptic curves moves:
+encryption to a public key, key agreement and signatures. The calls keep
+their shape, so the change is mostly a new algorithm name and bigger keys.
+Key agreement is the exception, because no post-quantum algorithm agrees on
+a key the way X25519 does; it becomes a KEM, and HPKE hides that. The
+symmetric row stays as it is, given 256-bit keys.
 -->
 
 ---
@@ -120,7 +147,8 @@ sender can produce a ciphertext, the recipient turns it back into the same
 secret, and there is no post-quantum drop-in for X25519 agree. You still need
 a key derivation and an authenticated cipher on top, which is exactly what
 HPKE standardises. In practice you almost never call the KEM yourself:
-TLS does it for you, and wrap does it for data you store or send.
+TLS does it for you, and wrap does it for data you store or send. The
+crypto talk introduced agree, wrap and AEAD encryption with classical keys.
 -->
 
 ---
@@ -435,7 +463,10 @@ client that offers it, here curl on OpenSSL™ 4.1, and plain X25519 with one
 that does not. Jennifer's own tests fail if a change ever pins the groups
 without the hybrid. The certificate is still ECDSA: the handshake is
 authenticated classically, which is fine, because forging it needs a
-quantum computer during the connection. The curl lines are wrapped.
+quantum computer during the connection. For a handshake that is
+post-quantum end to end, crypto.privateKeyPem and crypto.csr make an ML-DSA
+key and certificate request; httpd serves the certificate a CA signs, and
+curl then reports id-ml-dsa-65. The curl lines are wrapped.
 -->
 
 ---
@@ -499,7 +530,7 @@ RSA or X25519 is only as safe as that exchange. Rewrap such keys with HPKE.
 | Falcon / FN-DSA | not in Go's standard library |
 | ML-KEM-512 | not in Go's `crypto/mlkem`; below the recommended set |
 | HashML-DSA, contexts, HPKE auth / PSK modes, `info` | one fixed, interoperable form each |
-| Post-quantum JWT, COSE, X.509 CSR | JOSE / COSE specs were drafts when 0.29.0 was planned; `csr` takes RSA and EC |
+| Post-quantum JWT, COSE | JOSE / COSE specs were drafts when 0.29.0 was planned |
 | Any of it on `jennifer-tiny` | the algorithm name is an error |
 
 <!-- notes:
@@ -511,6 +542,59 @@ post-quantum algorithm because the JOSE registrations were still drafts
 when this release was planned. If you need one of these, you are probably
 implementing a protocol that fixes it; that is the time to ask for it on
 the roadmap.
+-->
+
+---
+
+## What comes next
+
+| Status | What | Why it matters |
+| --- | --- | --- |
+| final, October 2026 | NIST IR 8547 | quantum-vulnerable public keys deprecated after 2030, disallowed after 2035 |
+| draft | FIPS 206, FN-DSA (Falcon) | lattice signatures roughly a quarter the size of ML-DSA's |
+| being standardised | HQC | a second KEM on other math, a backup for ML-KEM |
+| IETF drafts | composite ML-DSA certificates, post-quantum JOSE / COSE | post-quantum PKI, JWT and CBOR tokens |
+| in use | X25519MLKEM768 in TLS 1.3 | browsers, CDNs and Jennifer already negotiate it |
+
+<!-- notes:
+Post-quantum cryptography is moving fast and is heavily marketed, so it helps
+to separate what is final from what is a draft. ML-KEM, ML-DSA and SLH-DSA
+are final standards; NIST's transition plan is final; FN-DSA and HQC are on
+their way, and the certificate and token formats are still IETF drafts.
+Jennifer follows its usual rule: an algorithm arrives when Go's standard
+library implements it, in a standardised form. Until then the names on the
+previous slides are the quantum-safe choice.
+-->
+
+---
+
+## Crypto-agility: one place to change
+
+```jennifer excerpt
+# TODAY: "x25519", "nacl-sealedbox", "ed25519"
+def const NEXT as Suite init Suite{
+    name: "next", boxKeys: "mlkem768x25519",
+    box: "hpke-mlkem768x25519", sign: "mldsa65"
+};
+func sealFor(s as Suite, msg as bytes, pub as bytes) as bytes {
+    return crypto.wrap($s.box, $msg, $pub);
+}
+```
+
+```text
+suite  box key  box   sign key  signature  ok
+today       32    68        32         64  true
+next      1216  1156      1952       3309  true
+```
+
+<!-- notes:
+Crypto-agility means that changing an algorithm is a configuration change,
+not a search through the code. In agile.j one struct names the algorithms,
+TODAY with the sealed box and Ed25519, NEXT with HPKE and ML-DSA-65, and the
+program only calls small wrappers such as sealFor and signWith. Switching
+the whole program to post-quantum is one value. The output shows the price
+of the switch: about a kilobyte per box and three per signature. Start with
+a cryptographic inventory, a list of every place that calls these functions.
 -->
 
 ---
@@ -532,8 +616,9 @@ because recorded traffic and stored ciphertexts are exposed retroactively.
 Most of TLS is done by upgrading. Data you encrypted to a public key with
 the classical sealed box should be rewrapped, which only needs the private
 key and a new public key. Signatures follow, starting with keys that live
-longest. Keep crypto behind your own small functions, so the next algorithm
-change is one place in your code, not every call site.
+longest. Keep crypto behind your own small functions, the crypto-agility of
+the previous slide, so the next algorithm change, FN-DSA or HQC perhaps, is
+one place in your code, not every call site.
 -->
 
 ---

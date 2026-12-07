@@ -584,6 +584,7 @@ where a key lives. Those are the places where real systems break.
   [registry](https://registry.jennifer-lang.dev/)
 - Companions: [Jennifer facing hostile input](https://academy.jennifer-lang.dev/talks/mplx/security/)
   and [A web app from scratch](https://academy.jennifer-lang.dev/talks/mplx/web-app/)
+- Next: [Post-quantum cryptography (PQC) with Jennifer](https://academy.jennifer-lang.dev/talks/mplx/post-quantum/)
 
 Based on Jennifer 0.27.0, November 2026.
 
@@ -592,5 +593,6 @@ The crypto page lists every algorithm with its key sizes and limits, and
 explains nonces, key agreement and ML-KEM, which this talk left out. Each
 module page has the full API and its error struct. The security talk covers
 caps, parsing and the trust model; the web app talk shows argon2id logins,
-sessions and CSRF in a complete application.
+sessions and CSRF in a complete application. The post-quantum talk, on
+Jennifer 0.29.0, picks up ML-KEM and the rest of the quantum-safe algorithms.
 -->

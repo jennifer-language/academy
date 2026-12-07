@@ -1,4 +1,4 @@
-# Post-quantum cryptography with Jennifer: the code
+# Post-quantum cryptography (PQC) with Jennifer: the code
 
 The programs behind the slides, for Jennifer 0.29.0. Everything post-quantum
 is in the default `jennifer` binary only; `jennifer-tiny` refuses the
@@ -22,6 +22,10 @@ are generated fresh on every run; the secrets are placeholders.
 - `mldsa.j`: Ed25519 and ML-DSA-44 / 65 / 87 key and signature sizes, hedged
   signing, a short signature and a short key ("ML-DSA: sign and verify",
   "The price: sizes"). Run: `jennifer run mldsa.j`
+- `agile.j`: crypto-agility, one `Suite` value naming the algorithms behind
+  small wrappers, run once with the classical suite (sealed box, Ed25519) and
+  once with the post-quantum one (HPKE, ML-DSA-65), with the sizes of each
+  ("Crypto-agility: one place to change"). Run: `jennifer run agile.j`
 - `make-cert.sh`: writes a throwaway self-signed certificate for 127.0.0.1,
   `cert.pem` and `key.pem`, with OpenSSL. Run it once before the TLS demos:
   `./make-cert.sh`
