@@ -1,0 +1,9 @@
+title = "Debugging with jennifer debug"
+description = "jennifer debug from the prompt up: breakpoints by line and function, step, next and finish, print, locals and the stack, a stopped spawned task, catch on thrown errors, scripted sessions, and when the profiler or the tests serve better. Based on Jennifer 0.29.0."
+author = "mplx"
+license = "CC-BY-4.0"
+lang = "en"
+jennifer = "0.29.0"
+date = "2026-12"
+level = "intermediate"
+tags = ["debugging", "tooling", "errors", "concurrency"]

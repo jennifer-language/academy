@@ -1,0 +1,5 @@
+# stop where convert.toInt throws, show the field
+catch convert
+continue
+print $field
+print $ports
