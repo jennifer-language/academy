@@ -5,13 +5,19 @@
 use sql;
 use os;
 use io;
+import "args.j" as args;
 import "sqlmigrate.j" as mig;
 import "./src/store.j" as store;
+
+def p as args.Parser init args.parser("migrate", "bring the schema up to date");
+$p = args.boolFlag($p, "status", "", "list the migrations, apply none");
+def a as args.Result init args.parse($p, os.ARGS);
+if ($a.done) { io.printf("%s\n", $a.helpText); exit 0; }
 
 def conn as sql.Connection init sql.open("postgres", os.getEnv("SHOP_DB_DSN"));
 defer sql.close($conn);
 
-if (os.hasFlag("--status")) {
+if (args.asBool($a, "status")) {
     for (def m in mig.migrationStatus($conn, store.MIGRATIONS)) {
         def mark as string init "pending";
         if ($m.applied) {
@@ -22,12 +28,7 @@ if (os.hasFlag("--status")) {
     exit 0;
 }
 
-# sqlmigrate 0.26.0 takes no lock: hold one ourselves, so two deploys that
-# start together run each migration once. The lock lives as long as `lock`.
-def lock as sql.Tx init sql.begin($conn);
-defer sql.rollback($lock);
-sql.closeRows(sql.query($lock,
-    "SELECT pg_advisory_xact_lock(hashtext('shop.migrate'))"));
-io.printf("lock held, migrating\n");
+# migrate holds a per-database advisory lock for the whole run, so two
+# deploys that start together run each migration once; the second waits.
 def n as int init mig.migrate($conn, store.MIGRATIONS);
 io.printf("applied %d migration(s)\n", $n);

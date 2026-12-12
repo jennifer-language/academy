@@ -14,6 +14,7 @@ use testing;
 import "http.j" as http;
 
 def const BASE as string init "http://127.0.0.1:18481";
+def const LIMITS as http.Options init http.Options{timeoutMs: 5000, maxBytes: 65536};
 
 def struct Fixture {
     admin as sql.Connection,
@@ -34,12 +35,13 @@ func fresh() {
     testing.assertEqual(os.run(["jennifer", "run", "migrate.j"]).exitCode, 0);
     os.run(["jennifer", "run", "adduser.j", "clerk", "orders:read orders:write"],
         "Test-Password-123\n");
-    def app as os.Process init os.spawn(["jennifer", "run", "app.j"],
-        {"stdout": "discard", "stderr": "discard"});
+    def app as os.Process init os.spawnWith(["jennifer", "run", "app.j"],
+        os.SpawnOptions{stdout: "discard", stderr: "discard"});
     def f as Fixture init Fixture{admin: $admin, name: $name, app: $app};
     for (def i in 0..50) {          # up to 5 s for the app to listen
         try {
-            http.requestWith("GET", BASE + "/healthz", {}, "", 500, 4096);
+            http.send("GET", BASE + "/healthz", {}, "",
+                http.Options{timeoutMs: 500, maxBytes: 4096});
             return $f;
         } catch (e) {
             time.sleep(time.fromMilliseconds(100));
@@ -57,9 +59,9 @@ func dispose(f as Fixture) {
 }
 
 func token() {
-    def r as http.Response init http.requestWith("POST", BASE + "/v1/tokens",
+    def r as http.Response init http.send("POST", BASE + "/v1/tokens",
         {"Content-Type": "application/json"},
-        '{"name": "clerk", "password": "Test-Password-123"}', 5000, 65536);
+        '{"name": "clerk", "password": "Test-Password-123"}', LIMITS);
     testing.assertEqual($r.status, 201);
     return json.asString(json.decode($r.body), "/token");
 }
@@ -71,7 +73,7 @@ func call(method as string, path as string, tok as string, key as string,
     if ($key != "") {
         $h["Idempotency-Key"] = $key;
     }
-    return http.requestWith($method, BASE + $path, $h, $body, 5000, 65536);
+    return http.send($method, BASE + $path, $h, $body, LIMITS);
 }
 
 def const ORDER as string init
@@ -108,8 +110,8 @@ func testUnsignedPaymentIsRefused() {
     if (os.getEnv("SHOP_TEST_DSN") == "") { return; }   # skip
     def f as Fixture init fresh();
     defer dispose($f);
-    def r as http.Response init http.requestWith("POST",
+    def r as http.Response init http.send("POST",
         BASE + "/v1/hooks/payments", {"Payment-Signature": "t=1,v1=00"},
-        '{"order": 1}', 5000, 65536);
+        '{"order": 1}', LIMITS);
     testing.assertEqual($r.status, 401);
 }

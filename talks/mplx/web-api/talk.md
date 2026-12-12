@@ -12,7 +12,7 @@ Versioned routes, migrations, contracts, idempotency, a lifecycle,
 signed webhooks, logs and end-to-end tests.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 This talk builds the order API of a small shop, the kind of service other
@@ -158,10 +158,9 @@ A migration is a version, a description and lists of statements. Write them
 out, or use orm's DDL helpers like createIndex, but never build an old
 migration from the live orm schema: when the schema grows a column,
 migration 002 would silently change. On PostgreSQL DDL is transactional, so a
-failed step rolls back completely. On MariaDB™ each CREATE commits on its own
-and the docs' claim that a step rolls back is false in 0.26.0: keep one
-statement per migration there. The fix and a doc correction are in the next
-release.
+failed step rolls back completely. On MariaDB™ each CREATE commits on its own,
+so a step that fails halfway keeps what already ran and stays unrecorded: keep
+one statement per migration there.
 -->
 
 ---
@@ -169,18 +168,15 @@ release.
 ## Migrating at deploy: once, under a lock
 
 ```jennifer excerpt
-# migrate.j: sqlmigrate 0.26.0 takes no lock, so hold one
-def lock as sql.Tx init sql.begin($conn);
-defer sql.rollback($lock);
-sql.closeRows(sql.query($lock,
-    "SELECT pg_advisory_xact_lock(hashtext('shop.migrate'))"));
+# migrate.j: migrate holds a per-database advisory lock
 def n as int init mig.migrate($conn, store.MIGRATIONS);
+io.printf("applied %d migration(s)\n", $n);
 ```
 
 ```text
 $ jennifer run migrate.j & jennifer run migrate.j
-lock held, migrating / applied 3 migration(s)
-lock held, migrating / applied 0 migration(s)
+applied 3 migration(s)
+applied 0 migration(s)
 $ jennifer run app.j        # on a database nobody migrated
 level=fatal msg="schema out of date: run migrate.j first" pending=3
 ```
@@ -189,9 +185,9 @@ level=fatal msg="schema out of date: run migrate.j first" pending=3
 Migrate as a step of the deploy, before the new version starts: a job, an
 init container, a compose service the app depends on. The app only checks
 migrationStatus and refuses to start. Two deploys at once must not both
-migrate; in 0.26.0 sqlmigrate has no lock of its own, so migrate.j holds a
-PostgreSQL advisory lock in a transaction while sqlmigrate works on other
-connections of the pool. The second run waited, then found nothing to do.
+migrate: sqlmigrate holds a PostgreSQL advisory lock for the whole run
+(GET_LOCK on MariaDB) and gives up with kind timeout after 60 seconds. The
+second run waited, then found nothing to do.
 Keep each step backwards compatible, so the old version still runs on the
 new schema while the deploy rolls.
 -->
@@ -223,10 +219,9 @@ Each builder returns a new Query; toSql renders it with placeholders in the
 schema's dialect, and values only travel as parameters. The count reuses the
 same filter with orm.count over an empty projection. orm.all returns rows as
 maps of strings. Identifiers and operators are checked against allowlists,
-again at render time. Two holes in 0.26.0, closed in the next release: a
-hand-built Query struct can carry any connector text, and a negative limit or
-offset is rendered unchecked. Build queries only through the functions and
-the first goes away; webapi.page never hands out a negative number.
+again at render time, so a hand-built Query struct with a connector other
+than AND or OR, or a negative limit or offset, is refused too. Build queries
+only through the functions; webapi.page never hands out a negative number.
 -->
 
 ---
@@ -253,9 +248,8 @@ Link: <http://127.0.0.1:18480/v1/orders?state=new&offset=2&limit=2>; rel="next"
 
 <!-- notes:
 page reads offset and limit from the query and caps limit at the maximum, so
-nobody pages through the table a million rows at a time. In 0.26.0 a
-malformed value such as limit=abc or offset=-4 silently becomes the default
-instead of an error; the next release answers 400. The next link is built
+nobody pages through the table a million rows at a time. A malformed value
+such as limit=abc or offset=-4 is answered with 400. The next link is built
 from the validated query map with uri.buildQuery, which form-encodes every
 value, and link resolves it against the public base URL with uri.resolve.
 The Location header of a new order is built the same way.
@@ -284,9 +278,9 @@ adduser: too short (minimum 12); needs at least 1 uppercase; needs at
 
 <!-- notes:
 The password module checks a policy and can generate passwords; it does not
-store them. Storing is crypto.hashPassword with argon2id, which writes salt
-and parameters into one string, and crypto.verifyPassword checks it in
-constant time. Scopes are a space-separated list on the user; the API turns
+store them. Storing is crypto.hashPassword with argon2id over the password's
+UTF-8 bytes, which writes salt and parameters into one string, and
+crypto.verifyPassword checks it in constant time. Scopes are a space-separated list on the user; the API turns
 them into the identity's scopes. API users are created by an operator, not
 by a sign-up route, so the password never travels through a request log or
 the shell history. The error line is wrapped here.
@@ -299,7 +293,7 @@ the shell history. The error line is wrapped here.
 ```jennifer excerpt
 # login(): an unknown name costs one argon2id check too
 if (not sql.next($rows)) {
-    crypto.verifyPassword($pw, DUMMY_HASH);
+    crypto.verifyPassword(encoding.encode("utf-8", $pw), DUMMY_HASH);
     return 0;
 }
 # newToken(): the client sees the token, the table its SHA-256
@@ -357,7 +351,7 @@ schema is shortened here; it is in the code folder.
 ```jennifer excerpt
 def r as jsonschema.Result init jsonschema.validate(ORDER_SCHEMA, $doc);
 if (not $r.valid) {
-    webapi.failWith($ctx, 422, "invalid order", schemaFailures($r));
+    webapi.failFields($ctx, 422, "invalid order", schemaFailures($r));
 ```
 
 ```text
@@ -372,7 +366,8 @@ POST /v1/orders {"customer":"ada@","lines":[{"sku":"tea","qty":0,
 
 <!-- notes:
 schemaFailures turns each Issue into a validate.Failure: the JSON Pointer
-becomes the field, the keyword the rule. So a client sees the same envelope
+becomes the field, the keyword the rule, and failFields sends them as the
+failures list. So a client sees the same envelope
 whether the guard refused a query parameter or the schema refused the body,
 and it gets every failure at once, not just the first. A body that is not
 JSON at all is a 400 before this. The body is capped by the server at 64 KiB
@@ -524,9 +519,9 @@ A client that needs two fields of a large order asks for them with an RFC
 9535 query. The route's rules check it first: at most 200 characters and
 valid, with validate.custom over jsonpath.isValid. A query cannot read files
 or the network, only cost time, so the work budget is lowered from a million
-nodes to ten thousand; past it the deck throws kind limit. In 0.26.0 a custom
-predicate that throws counts as a failed rule and the error is lost; isValid
-never throws, so that does not bite here.
+nodes to ten thousand; past it the deck throws kind limit. A custom predicate
+that throws fails the rule, except kind runtime and the generic kinds, which
+are passed on; isValid never throws, so that does not bite here.
 -->
 
 ---
@@ -541,7 +536,7 @@ def headers as map of string to string init {
     "Content-Type": "application/json",
     "Shop-Signature": webhook.stripeSign($hookSecret, $body, $now)};
 def r as http.Response init
-    http.requestWith("POST", $hookUrl, $headers, $body, 5000, 65536);
+    http.send("POST", $hookUrl, $headers, $body, HOOK_LIMITS);
 ```
 
 ```text
@@ -554,7 +549,8 @@ sink: order.paid order 2 (paid)
 After a state change commits, the shop tells subscribers. The delivery runs
 in a spawned task, so a slow subscriber never delays the API's answer. The
 signature is the Stripe™ scheme, t=timestamp and v1=HMAC over timestamp and
-body, so a receiver can reject replays. The URL is checked at startup with
+body, so a receiver can reject replays. HOOK_LIMITS is an http.Options that
+caps the call at 5 seconds and the answer at 64 KiB. The URL is checked at startup with
 uri.parse: https only, except loopback for the demo. For delivery that
 survives a crash, write an outbox row in the transaction and send from a
 worker with retries.
@@ -615,10 +611,10 @@ level=info msg="order created" req=01a1f42e-010a-... order=1
 log.toStderr in logfmt writes one line per record, with a timestamp left
 out here. A request id from the proxy is kept if it looks sane, otherwise a
 time-ordered v7 UUID is made; httpd.setRequestValue keeps it for the handlers,
-and reqLog derives a logger carrying it with log.with. In 0.26.0 the log
-module escapes CR, LF and tab but not other control characters, so an escape
-sequence in a field reaches the terminal; that is why login names must match
-a strict pattern before they are logged. The next release escapes them all.
+and reqLog derives a logger carrying it with log.with. The log module
+escapes every control character in a field, so an escape sequence never
+reaches the terminal; login names must still match a strict pattern before
+they are logged.
 -->
 
 ---
@@ -630,8 +626,8 @@ func fresh() {                # e2e_test.j
     sql.exec($admin, "CREATE DATABASE " + $name);
     os.setEnv("SHOP_DB_DSN", $server + $name + "?sslmode=disable");
     os.run(["jennifer", "run", "migrate.j"]);   # and adduser.j
-    def app as os.Process init os.spawn(["jennifer", "run", "app.j"],
-        {"stdout": "discard", "stderr": "discard"});
+    def app as os.Process init os.spawnWith(["jennifer", "run", "app.j"],
+        os.SpawnOptions{stdout: "discard", stderr: "discard"});
     # ... poll /healthz, return the Fixture ...
 }
 ```
@@ -667,7 +663,8 @@ or webapi.evaluate, deserve fast unit tests beside these.
   [sqlmigrate](https://docs.jennifer-lang.dev/modules/sqlmigrate.html),
   the [web app talk](https://academy.jennifer-lang.dev/talks/mplx/web-app/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+December 2026.
 
 <!-- notes:
 The shop covers the parts that are hard to add later: a stable error shape,

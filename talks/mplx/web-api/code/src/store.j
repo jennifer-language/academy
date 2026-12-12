@@ -105,7 +105,8 @@ export def const DUMMY_HASH as string init
 
 export func addUser(conn as sql.Connection, name as string, pw as string,
     scopes as string) {
-    def h as string init crypto.hashPassword("argon2id", $pw);
+    def h as string init
+        crypto.hashPassword("argon2id", encoding.encode("utf-8", $pw));
     def rows as sql.Rows init sql.query($conn,
         "INSERT INTO api_users (name, pwhash, scopes) VALUES ($1, $2, $3)" +
         " RETURNING id", $name, $h, $scopes);
@@ -120,10 +121,11 @@ export func login(conn as sql.Connection, name as string, pw as string) {
         "SELECT id, pwhash FROM api_users WHERE name = $1", $name);
     defer sql.closeRows($rows);
     if (not sql.next($rows)) {
-        crypto.verifyPassword($pw, DUMMY_HASH);
+        crypto.verifyPassword(encoding.encode("utf-8", $pw), DUMMY_HASH);
         return 0;
     }
-    if (not crypto.verifyPassword($pw, sql.asString($rows, "pwhash"))) {
+    def pwBytes as bytes init encoding.encode("utf-8", $pw);
+    if (not crypto.verifyPassword($pwBytes, sql.asString($rows, "pwhash"))) {
         return 0;
     }
     return sql.asInt($rows, "id");

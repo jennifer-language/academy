@@ -1,4 +1,5 @@
 # app.j - the shop's order API
+# pragma-jennifer-version: >=0.29.0
 # pragma-jennifer-capability: net
 # pragma-jennifer-capability: sql
 
@@ -49,6 +50,7 @@ def baseUrl as string init setting("SHOP_BASE_URL", "http://127.0.0.1:8080/");
 def hookUrl as string init setting("SHOP_HOOK_URL", "");
 def hookSecret as string init setting("SHOP_HOOK_SECRET", "");
 def paySecret as string init setting("SHOP_PAY_SECRET", "");
+def const HOOK_LIMITS as http.Options init http.Options{timeoutMs: 5000, maxBytes: 65536};
 if ($dsn == "" or len($paySecret) < 32 or
     ($hookUrl != "" and len($hookSecret) < 32)) {
     log.fatal($lg, "set SHOP_DB_DSN, SHOP_PAY_SECRET (and SHOP_HOOK_*)", {});
@@ -165,7 +167,7 @@ func deliver(body as string, reqId as string) {
     def l as log.Logger init log.with($lg, {"req": $reqId, "hook": $hookUrl});
     try {
         def r as http.Response init
-            http.requestWith("POST", $hookUrl, $headers, $body, 5000, 65536);
+            http.send("POST", $hookUrl, $headers, $body, HOOK_LIMITS);
         log.info($l, "webhook delivered", {"status": "{$r.status}"});
     } catch (e) {
         log.warn($l, "webhook failed", {"kind": $e.kind});
@@ -280,7 +282,7 @@ func createOrder(ctx as web.Context) {
     }
     def r as jsonschema.Result init jsonschema.validate(ORDER_SCHEMA, $doc);
     if (not $r.valid) {
-        webapi.failWith($ctx, 422, "invalid order", schemaFailures($r));
+        webapi.failFields($ctx, 422, "invalid order", schemaFailures($r));
         return;
     }
     def uid as int init userId($ctx);
