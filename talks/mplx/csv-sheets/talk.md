@@ -12,7 +12,7 @@ From a messy till export to an XLSX with formulas and number formats: the
 `csv` module and the `@deckyard/sheets` deck.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 Almost every program that touches business data meets a CSV file sooner or
@@ -166,7 +166,7 @@ four fields.
 
 ```jennifer excerpt
 def r as csv.Reader init
-    csv.readerWith(fs.open("bad.csv", "read"), ";");
+    csv.readerDialect(fs.open("bad.csv", "read"), csv.dialect(";"));
 while (not csv.readerEof($r)) {
     try { io.printf("ok:   %s\n", csv.readRow($r)[0]); }
     catch (e) { io.printf("skip: %s (%s)\n", $e.message, $e.kind); }
@@ -183,8 +183,9 @@ ok:   East
 ```
 
 <!-- notes:
-For a file too large to hold in memory, `csv.reader` wraps an open file and
-returns one record per `readRow`. A malformed record is consumed before its
+For a file too large to hold in memory, `csv.reader` wraps an open file, and
+`csv.readerDialect` does the same with a dialect; each returns one record per
+`readRow`. A malformed record is consumed before its
 error is thrown, so a loop that catches the error can log it and read on. Here
 a row with an inch mark in a product name and a row missing its price are
 reported with their positions, and the good rows around them still arrive.
@@ -488,7 +489,8 @@ refuses a sheet above 100,000 rows with kind "limit".
 - Guides there: streaming, number formats, evaluation, untrusted files
 - This talk: in the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+December 2026.
 
 <!-- notes:
 The csv module's page lists every dialect option and the streaming writer. The

@@ -12,6 +12,7 @@ bin-dir = ""
 [package.urls]
 
 [engines]
+jennifer = ">=0.29.0"
 
 [decks]
 "@deckyard/sheets" = "*"
