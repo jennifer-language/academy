@@ -13,7 +13,7 @@ devices, and ZeroMQ™ without any broker: four modules that ship with the
 interpreter.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 This talk is about handing work to someone else and trusting that it gets
@@ -23,6 +23,7 @@ brokers, mqtt for MQTT 3.1.1, and zmq, which speaks ZeroMQ's wire protocol
 with no server at all. Every program and every output on these slides was
 run with Jennifer 0.27.0 against Redis 7, RabbitMQ 4, Mosquitto™ 2 and pyzmq
 27.3 with libzmq 4.3.5 in local containers. The passwords are placeholders.
+The rebase on 0.29.0 changed one call: the last will moved into the Options.
 -->
 
 ---
@@ -350,16 +351,16 @@ returns a list of zero or one Message within the given milliseconds.
 
 - A subscriber gets the lower of the publish QoS and its granted QoS
 - `receive` / `poll` send the PUBACK before they return the message
-- One client to publish, one to subscribe: in 0.26.0 a message that arrives
-  during `subscribe` or `publishQos1` on the same client is not returned
+- One client may do both: a message that arrives during `subscribe` or
+  `publishQos1` is queued and returned first by `receive` / `poll`
 
 <!-- notes:
 QoS 2, exactly once, is out of scope for this module, and so are MQTT 5
 properties. publishQos1 blocks until the broker's PUBACK, so only one message
-is in flight. The last bullet comes from testing: on one shared client, a
-message the broker delivers while subscribe waits for its SUBACK makes it
-throw, and one arriving while publishQos1 waits for its PUBACK is
-acknowledged but dropped. Two clients avoid both.
+is in flight. A message the broker delivers while subscribe waits for its
+SUBACK, or publishQos1 for its PUBACK, is acknowledged and queued on the
+Client: up to 1000 messages and 64 MiB by default, maxPending and
+maxPendingBytes in the Options, and past that the call throws kind limit.
 -->
 
 ---
@@ -370,8 +371,9 @@ acknowledged but dropped. Two clients avoid both.
 def will as mqtt.Will init mqtt.Will{topic: "status/sensor7",
     payload: encoding.encode("utf-8", "offline"),
     qos: 1, retain: true};
-def sensor as mqtt.Client init mqtt.connectWith(opts("sensor7"),
-    $will, true);
+def o as mqtt.Options init opts("sensor7");
+$o.will = $will;
+def sensor as mqtt.Client init mqtt.connect($o);
 mqtt.publishRetain($sensor, "status/sensor7", "online", true);
 def late as mqtt.Client init mqtt.connect(opts("late"));
 $late = mqtt.subscribe($late, "status/+");
@@ -383,9 +385,9 @@ show($late);                    # status/sensor7 = offline
 <!-- notes:
 A retained message is stored by the broker and handed to every new
 subscriber at once, so the late dashboard learns the state without waiting
-for the next change. The will is registered in the CONNECT and published by
-the broker when the client vanishes without a DISCONNECT; closing the socket
-directly simulates a power cut. Retain on both makes "offline" the state new
+for the next change. The will is a field of the Options, registered in the
+CONNECT and published by the broker when the client vanishes without a
+DISCONNECT; closing the socket directly simulates a power cut. Retain on both makes "offline" the state new
 subscribers see. An empty retained payload clears it.
 -->
 
@@ -539,7 +541,8 @@ Resque's reserve pops the job from Redis, so a worker that crashes mid-job
 loses it unless your own code records progress: that is at most once. AMQP
 with manual acks and publisher confirms is at least once. MQTT QoS 1 is at
 least once between client and broker; whether a subscriber that was offline
-gets queued messages depends on a persistent session, clean session false.
+gets queued messages depends on a persistent session, resumeSession true in
+the Options.
 ZeroMQ stores nothing and never resends: at most once. The module has no
 high-water mark either; a send blocks once the reader's TCP buffers are full,
 in my test after about forty messages of 64 KiB. Make every handler safe to

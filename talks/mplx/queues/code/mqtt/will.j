@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.29.0
+
 use io;
 use net;
 use encoding;
@@ -17,7 +19,9 @@ func show(c as mqtt.Client) {
 }
 def will as mqtt.Will init mqtt.Will{topic: "status/sensor7",
     payload: encoding.encode("utf-8", "offline"), qos: 1, retain: true};
-def sensor as mqtt.Client init mqtt.connectWith(opts("sensor7"), $will, true);
+def o as mqtt.Options init opts("sensor7");
+$o.will = $will;                # clean session: resumeSession stays false
+def sensor as mqtt.Client init mqtt.connect($o);
 mqtt.publishRetain($sensor, "status/sensor7", "online", true);
 
 def late as mqtt.Client init mqtt.connect(opts("late"));   # joins afterwards

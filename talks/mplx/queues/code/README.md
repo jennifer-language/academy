@@ -2,7 +2,7 @@
 
 The programs behind the slides, grouped by module. They use only bundled
 modules (`resque`, `redis`, `amqp`, `mqtt`, `zmq`), need no decks, and run
-with Jennifer 0.27.0. Run every command from this folder. All passwords are
+with Jennifer 0.29.0. Run every command from this folder. All passwords are
 placeholders (`demo` / `changeme`, `ada` / `s3cret`).
 
 ## Servers
@@ -71,8 +71,8 @@ all: both ends run inside one Jennifer program.
   ("MQTT: topics and wildcards", "QoS 0 and QoS 1").
   Run: `jennifer run mqtt/wildcards.j`
 - `mqtt/sameclient_qos1.j` and `mqtt/sameclient_subscribe.j`: one client that
-  publishes and subscribes, the 0.26.0 limitation in the last bullet of
-  "QoS 0 and QoS 1". Run: `jennifer run mqtt/sameclient_qos1.j`,
+  publishes and subscribes; a message that arrives during an ack wait is
+  queued, the last bullet of "QoS 0 and QoS 1". Run: `jennifer run mqtt/sameclient_qos1.j`,
   `jennifer run mqtt/sameclient_subscribe.j`
 - `mqtt/will.j`: a retained status and a last will on a cut connection
   ("Retained messages and the last will"). Run: `jennifer run mqtt/will.j`
