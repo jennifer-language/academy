@@ -1,6 +1,6 @@
 # Email with Jennifer: the code
 
-The programs behind the slides, for Jennifer 0.27.0 and its bundled modules
+The programs behind the slides, for Jennifer 0.29.0 and its bundled modules
 (`smtp.j`, `imap.j`, `pop.j`, `mime.j`, `sasl.j`, `oauth.j`,
 `transport.j`). No decks. They talk to local stand-in servers in docker, not
 to a real mail provider: GreenMail 2.1.2 (SMTP, IMAP, POP3 over implicit
@@ -26,7 +26,7 @@ docker run --rm -d --name academy-mail-greenmail -v $D/certs:/certs:ro \
   greenmail/standalone:2.1.2
 docker run --rm -d --name academy-mail-oauth --network academy-mail-net \
   -p 127.0.0.1:18080:8080 -v $D/oauthmock:/app:ro --entrypoint jennifer \
-  ghcr.io/jennifer-language/jennifer:0.27.0 run /app/mock.j
+  ghcr.io/jennifer-language/jennifer:0.29.0 run /app/mock.j
 docker run --rm -d --name academy-mail-dovecot --network academy-mail-net \
   -v $D/dovecot:/etc/dovecot:ro -p 127.0.0.1:4143:143 -p 127.0.0.1:4993:993 \
   -p 127.0.0.1:4110:110 -p 127.0.0.1:4995:995 dovecot/dovecot:2.3.21
@@ -91,7 +91,8 @@ later ones read the mail earlier ones sent.
   closed port ("Errors you will actually see").
 - `inject.j`: a header value with CRLF stays one harmless line, no server
   needed ("Security and limits").
-- `plain.j`: IMAP LOGIN over `Security.None`: GreenMail on 3143 lets it
+- `plain.j`: IMAP LOGIN over `Security.None` with `allowInsecureAuth` set
+  (without it, `imap` refuses before sending): GreenMail on 3143 lets it
   through, Dovecot on 4143 refuses ("Security and limits").
 - `envelope.j`: envelope sender and recipients versus headers, a Bcc that
   is only in the envelope; against Mailpit with STARTTLS and AUTH ("Sending:

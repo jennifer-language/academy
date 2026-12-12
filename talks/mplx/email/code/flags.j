@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.29.0
+
 use io;
 import "imap.j" as imap;
 import "mime.j" as mime;
@@ -19,6 +21,6 @@ imap.addFlags($s, 3, "\\Deleted");                  # mark ...
 imap.expunge($s);                                   # ... then remove
 def reply as mime.Part init mime.withHeader(
     mime.text("text/plain", "Friday works."), "Subject", "Re: Lunch");
-imap.appendWith($s, "Sent", "\\Seen", mime.encode($reply));
+imap.appendFlagged($s, "Sent", mime.encode($reply), "\\Seen");
 io.printf("INBOX now %d messages\n", imap.selectFolder($s, "INBOX"));
 imap.logout($s);

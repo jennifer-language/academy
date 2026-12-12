@@ -12,7 +12,7 @@ Composing, sending, reading and filtering mail with the modules that ship
 with the interpreter: `mime`, `smtp`, `imap` and `pop`.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 This talk walks through email end to end: build a message, hand it to a
@@ -22,7 +22,8 @@ the released Jennifer 0.27.0 and its bundled modules against local
 containers: GreenMail 2.1.2 for SMTP, IMAP and POP3, Dovecot™ 2.3.21 for
 STARTTLS and XOAUTH2, and Mailpit 1.21 for a STARTTLS submission server. All
 addresses are example.com or example.org, and every password is a
-placeholder.
+placeholder. The rebase on 0.29.0 changed one call, appendWith to
+appendFlagged.
 -->
 
 ---
@@ -278,7 +279,7 @@ imap.removeFlags($s, $uid, "\\Seen");              # unread again
 imap.move($s, $uid, "Archive");                     # atomic MOVE
 imap.addFlags($s, 3, "\\Deleted");                  # mark ...
 imap.expunge($s);                                   # ... then remove
-imap.appendWith($s, "Sent", "\\Seen", mime.encode($reply));
+imap.appendFlagged($s, "Sent", mime.encode($reply), "\\Seen");
 ```
 
 ```text
@@ -294,9 +295,10 @@ and fetchMessage use BODY.PEEK, so reading does not mark a message as seen;
 you decide. Delete is two steps: flag Deleted, then one expunge for the
 whole batch. move is RFC 6851 MOVE; a server without it answers BAD, and the
 fallback is copy plus Deleted plus expunge. createFolder made Archive and
-Sent first; move to a missing folder throws with responseCode TRYCREATE. In
-0.26.0, fetch of a UID that does not exist returns an empty string instead
-of throwing, fixed in the next release, so check for "".
+Sent first; move to a missing folder throws with responseCode TRYCREATE.
+appendFlagged saves the reply to Sent with its flags already set: the message
+first, then the flags. fetch of a UID that does not exist throws an
+ImapError.
 -->
 
 ---
@@ -329,9 +331,8 @@ receiveNotification, and done before any other command: while idling, the
 session takes no commands. A notification carries a count, not a UID, so
 newMail searches for unseen mail. Servers end IDLE after about 29 minutes;
 loop. A second program sent three pings meanwhile; each arrived as a push
-like the one shown. In 0.26.0 a push that arrives in the same read as
-another line can be dropped, fixed in the next release; a periodic search
-covers it.
+like the one shown. Pushes that arrive in one read come back from one call
+each. A server that hangs up throws kind closed, so the loop ends.
 -->
 
 ---
@@ -363,9 +364,9 @@ handled and skips them next time. Deletions are only marks until quit, and
 reset undoes them. The first run printed numbers and ids 1 to 4 and deleted
 the two "old" mails; the second run's output is condensed to one line.
 Between the two runs three mails arrived and two were deleted, so the new
-mails got numbers 3 to 5. In 0.26.0 sizes loses message numbers once a
-message is marked deleted, fixed in the next release; use uidl for
-numbering.
+mails got numbers 3 to 5. sizes returns the sizes alone, so once a message
+is marked deleted a position is no longer its number; listSizes pairs each
+size with its number, and uidl each id.
 -->
 
 ---
@@ -549,7 +550,7 @@ Every server rejection is a struct of its module's kind, so its fields are
 safe to read once the kind matches. Decide on temporary, on code, on
 responseCode, never on the message text. Retry a temporary SMTP error later;
 ask for new credentials on AUTHENTICATIONFAILED. POP3's kind is "pop3".
-Reads time out after 30 seconds with kind timeout. In 0.26.0 the SMTP
+Reads time out after 30 seconds with kind timeout. In 0.29.0 the SMTP
 message repeats the reply code ("535 535 5.7.8"); the code field is right.
 -->
 
@@ -557,9 +558,8 @@ message repeats the reply code ("535 535 5.7.8"); the code field is right.
 
 ## Security and limits
 
-- **Credentials only over TLS.** `smtp` refuses plaintext AUTH unless
-  `allowInsecureAuth`; 0.26.0 `imap` and `pop` still send LOGIN / PASS in the
-  clear when told `Security.None` (opt-in in the next release)
+- **Credentials only over TLS.** `smtp`, `imap` and `pop` refuse to send a
+  password over `Security.None` unless `allowInsecureAuth`
 - **Header injection** is defused in `mime.encode`, CR and LF are stripped:
 
 ```text
@@ -572,10 +572,10 @@ Subject: HelloBcc: everyone@example.com
 
 <!-- notes:
 The header line comes from a subject taken from a web form with an embedded
-CRLF and a Bcc line: it stays one harmless line. Against GreenMail a plain
-IMAP LOGIN over Security.None went through; Dovecot refused it with
-PRIVACYREQUIRED, but do not rely on the server. Also in 0.26.0, smtp can
-accept a truncated final reply as complete; fixed in the next release. Keep
+CRLF and a Bcc line: it stays one harmless line. With allowInsecureAuth set,
+GreenMail took a plain IMAP LOGIN over Security.None; Dovecot refused it with
+PRIVACYREQUIRED, but do not rely on the server. A reply cut off before its
+final line is kind closed: the outcome of that command is unknown. Keep
 passwords and tokens in the environment or a secret store, never in code.
 -->
 
