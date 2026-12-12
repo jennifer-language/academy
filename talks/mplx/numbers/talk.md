@@ -13,7 +13,7 @@ Money that adds up, statistics, a regression three ways, charts and graphs:
 `@deckyard/money` deck.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.26.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 The talk on CSV and spreadsheets ended with a float that printed as
@@ -22,7 +22,8 @@ invented ice cream kiosk: first the money, done exactly with decimal and then
 with the money deck, then the sales described with statistics, explained with
 a regression, drawn as charts, and finally a graph of an invoice's life.
 Everything but the money deck ships with the interpreter; every output on
-these slides is from a real run of Jennifer 0.26.0.
+these slides is from a real run of Jennifer 0.26.0, rerun on 0.29.0 where the
+rebase changed the code.
 -->
 
 ---
@@ -113,20 +114,20 @@ scale is kept for display.
 ```jennifer excerpt
 for (def m in ["half-even", "half-up", "down"]) {
     io.printf("%s|pad=10 %v %v %v\n", $m,
-        decimal.round("2.345", 2, $m), decimal.round("2.355", 2, $m),
-        decimal.round("-2.345", 2, $m));
+        decimal.roundWith("2.345", 2, decimal.RoundOptions{mode: $m}),
+        decimal.roundWith("-2.345", 2, decimal.RoundOptions{mode: $m}),
+        decimal.roundWith("2.355", 2, decimal.RoundOptions{mode: $m}));
 }
-io.printf("%v %v\n", decimal.div(100, 8), decimal.div(100, 3, 2));
+io.printf("%v %v\n", decimal.div(100, 8), decimal.divRound(100, 3, 2));
 try { decimal.div(100, 3); } catch (e) { show($e); }
 ```
 
 ```text
-half-even  2.34 2.36 -2.34
-half-up    2.35 2.36 -2.35
-down       2.34 2.35 -2.34
+half-even  2.34 -2.34 2.36
+half-up    2.35 -2.35 2.36
+down       2.34 -2.34 2.35
 12.5 33.33
-decimal: decimal.div: the quotient has no finite decimal form; pass
-  a scale (and a rounding mode)
+decimal: decimal.div: the quotient has no finite decimal form; ...
 ```
 
 <!-- notes:
@@ -135,7 +136,9 @@ so rounding many amounts has no upward bias. Half-up is the school rule that
 many tax offices prescribe. Seven modes exist; the table in the decimal docs
 shows them all. Division is the one inexact operation: without a scale it
 returns the exact quotient or throws an error of kind "decimal", so one third
-never gets silently cut off. With a scale, you have decided.
+never gets silently cut off. divRound takes a scale: you have decided. A mode
+other than half-even goes into a RoundOptions, for roundWith and divRoundWith
+alike.
 -->
 
 ---
@@ -143,14 +146,14 @@ never gets silently cut off. With a scale, you have decided.
 ## Round per line, or on the total?
 
 ```jennifer excerpt
-def lines as list of string init ["0.99", "0.99", "0.99"];
 for (def n in $lines) {
-    $perLine[] =
-        decimal.round(decimal.mul($n, "0.19"), 2, "half-up");
+    $perLine[] = decimal.roundWith(decimal.mul($n, "0.19"), 2,
+        decimal.RoundOptions{mode: "half-up"});
 }
 def onTotal as decimal.Decimal init
     decimal.mul(decimal.sum($lines), "0.19");
-def share as decimal.Decimal init decimal.div(100, 3, 2, "down");
+def share as decimal.Decimal init decimal.divRoundWith(100, 3, 2,
+    decimal.RoundOptions{mode: "down"});
 def last as decimal.Decimal init
     decimal.sub(100, decimal.mul($share, 2));
 ```
@@ -163,9 +166,9 @@ split 100: 33.33 + 33.33 + 33.34
 
 <!-- notes:
 Exact arithmetic does not decide where rounding belongs; the rules do. Three
-items at 0.99 with 19 percent tax give 57 cents of tax when each line is
-rounded and 56 cents when the total is. Both are correct for some country or
-some contract, so the program has to state which. Splitting a bill is the
+items at 0.99, the list lines, with 19 percent tax give 57 cents of tax when
+each line is rounded and 56 cents when the total is. Both are correct for
+some country or some contract, so the program has to state which. Splitting a bill is the
 same question: round each share down and give the remainder to the last one,
 so the parts always add up to the whole.
 -->
@@ -245,7 +248,7 @@ kind "money": exchange is always a separate, explicit step.
 func money(d as decimal.Decimal, sep as string, mark as string) {
     def r as decimal.Decimal init decimal.round(decimal.abs($d), 2);
     def p as list of string init
-        strings.split(decimal.toString($r), ".");
+        strings.split(convert.toString($r), ".");
     def whole as string init io.sprintf("%d|group=3|sep={$sep}",
         convert.toInt($p[0]));
     def sign as string init "";
@@ -260,10 +263,9 @@ func money(d as decimal.Decimal, sep as string, mark as string) {
 ```
 
 <!-- notes:
-Jennifer 0.26.0 has no locale-aware number formatting: the decimal and intl
-docs both list it as an open question. What it has is digit grouping in
-printf, group and sep on the %d verb, which allows the separators underscore,
-comma, dot, dash and colon. That is enough for a small helper: round, split
+intl.formatNumber writes a number the way a locale does; this helper shows
+the part underneath, digit grouping in printf: group and sep on the %d verb,
+which allows the separators underscore, comma, dot, dash and colon. That is enough for a small helper: round, split
 off the fraction, group the whole part. Note the second line: minus
 1234567.005 rounds half-even to .00. A space or an apostrophe as separator,
 as in French or Swiss German, is not on the list. For currency amounts,
@@ -296,10 +298,13 @@ refund
 
 <!-- notes:
 intl is a message catalog: load one map of keys to templates per language,
-pick a locale, translate with named placeholders. The fallback chain goes from
-de-AT to its base language de, then to the first language loaded, then to the
-key itself, which is why Dutch gets the English sentence with a Dutch number,
-and a missing key shows up as "refund" instead of an empty string. The marks
+pick a locale, translate with named placeholders. setLocale refuses a locale
+with no catalog, itself or its language, so the full program loads an empty
+one for nl. The
+fallback chain goes from de-AT to its base language de, then to the first
+language loaded, then to the key itself, which is why Dutch gets the English
+sentence with a Dutch number, and a missing key shows up as "refund" instead
+of an empty string. The marks
 map holds each locale's separator and decimal mark for the helper.
 -->
 
@@ -520,8 +525,7 @@ bars takes category labels, here Mon to Sun, and a list of series, one per
 week, built with plot.series and empty x values: a bar series uses only its
 y values. barMode chooses grouped or stacked. The dashed line is the median
 from the stats slide, which makes the festival Sunday impossible to miss.
-In 0.26.0 plot accepts an unknown option value such as a misspelt legendPos
-without complaint; the next release throws a "plot" error for it.
+An unknown option value such as a misspelt legendPos throws a "plot" error.
 -->
 
 ---
@@ -537,7 +541,7 @@ def steps as list of list of string init [
 def g as dot.Graph init dot.digraph("invoice");
 $g = dot.graphAttr($g, "rankdir", "LR");
 for (def t in $steps) {
-    $g = dot.edgeWith($g, $t[0], $t[2], {"label": $t[1]});
+    $g = dot.attributedEdge($g, $t[0], $t[2], {"label": $t[1]});
 }
 io.printf("%s", dot.render($g));
 ```
@@ -550,8 +554,8 @@ a Graph value, every builder returns a new one, and render writes Graphviz's
 DOT text with every name and label quoted and escaped. Layout is not
 Jennifer's job: jennifer run invoice.j piped into dot -Tpng drew this
 picture. The full program also gives the two final states a double border
-with nodeWith, and rounded boxes with nodeAttr. In 0.26.0 render does not reject control
-characters in labels; the next release does.
+with attributedNode, and rounded boxes with nodeAttr. render rejects control
+characters in labels with a "dot" error.
 -->
 
 ---
@@ -623,7 +627,8 @@ into pictures that a report, a web page or a slide can carry.
 - Before this talk: [CSV and spreadsheets](https://academy.jennifer-lang.dev/talks/mplx/csv-sheets/)
 - More talks: the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.26.0, November 2026.
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.29.0,
+December 2026.
 
 <!-- notes:
 The decimal page has the full table of rounding modes and the limits on digit

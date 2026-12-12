@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.29.0
+
 use io;
 import "dot.j" as dot;
 
@@ -11,9 +13,9 @@ $g = dot.graphAttr($g, "rankdir", "LR");
 $g = dot.nodeAttr($g, "shape", "box");
 $g = dot.nodeAttr($g, "style", "rounded");
 for (def s in ["paid", "written off"]) {
-    $g = dot.nodeWith($g, $s, {"peripheries": "2"});
+    $g = dot.attributedNode($g, $s, {"peripheries": "2"});
 }
 for (def t in $steps) {
-    $g = dot.edgeWith($g, $t[0], $t[2], {"label": $t[1]});
+    $g = dot.attributedEdge($g, $t[0], $t[2], {"label": $t[1]});
 }
 io.printf("%s", dot.render($g));

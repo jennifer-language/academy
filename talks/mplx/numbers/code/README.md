@@ -1,7 +1,7 @@
 # Numbers: the code
 
 The programs behind the slides. They need no server and run with Jennifer
-0.26.0 from this folder. Only `money.j` and `allocate.j` use a deck: run
+0.29.0 from this folder. Only `money.j` and `allocate.j` use a deck: run
 `jvc install` once here first, which reads `deck.toml` and vendors
 `@deckyard/money` into `vendor/`.
 

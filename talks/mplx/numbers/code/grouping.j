@@ -5,7 +5,7 @@ use convert;
 
 func money(d as decimal.Decimal, sep as string, mark as string) {
     def r as decimal.Decimal init decimal.round(decimal.abs($d), 2);
-    def p as list of string init strings.split(decimal.toString($r), ".");
+    def p as list of string init strings.split(convert.toString($r), ".");
     def whole as string init io.sprintf("%d|group=3|sep={$sep}",
         convert.toInt($p[0]));
     def sign as string init "";

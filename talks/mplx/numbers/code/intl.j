@@ -5,7 +5,7 @@ use convert;
 
 func money(d as decimal.Decimal, sep as string, mark as string) {
     def r as decimal.Decimal init decimal.round(decimal.abs($d), 2);
-    def p as list of string init strings.split(decimal.toString($r), ".");
+    def p as list of string init strings.split(convert.toString($r), ".");
     def whole as string init io.sprintf("%d|group=3|sep={$sep}",
         convert.toInt($p[0]));
     def sign as string init "";
@@ -17,6 +17,7 @@ use intl;
 
 intl.load("en", {"due": "Amount due: EUR %sum% (%n% items)"});
 intl.load("de", {"due": "Zu zahlen: %sum% EUR (%n% Artikel)"});
+intl.load("nl", {});      # no sentences yet, but setLocale needs one
 def marks as map of string to list of string init {
     "de-AT": [".", ","], "en-GB": [",", "."], "nl": [".", ","]};
 def sum as decimal.Decimal init decimal.mul("1234.5", 3);
