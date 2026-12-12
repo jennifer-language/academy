@@ -12,14 +12,16 @@ Pictures with `images` and ImageMagick™, barcodes you can scan, labels a
 printer understands, a scanner that hands you a PDF.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.29.0**, December 2026
 
 <!-- notes:
 This talk follows a parcel through a small warehouse office: a photo is shrunk
 for a web shop, a tracking code is printed as a barcode, a label goes to a
 thermal printer, and the signed delivery note comes back through a network
-scanner as a PDF. Every program shown was run with Jennifer 0.27.0 and every
-output and picture is what it printed or wrote. There is no label printer or
+scanner as a PDF. Every program shown was run with Jennifer 0.27.0 and again
+with 0.29.0 for the rebase, and every output and picture is what it printed or
+wrote. The rebase changed two calls to their Options forms, the JPEG encode
+and the capped decode. There is no label printer or
 scanner on the desk: those two are played by small loopback stand-ins, which
 the notes point out where they appear.
 -->
@@ -56,7 +58,8 @@ io.printf("%v\n", images.info($data)); # the header only
 def photo as images.Image init images.decode($data);
 def thumb as images.Image init images.fit($photo, 320, 320);
 io.printf("%v\n", $thumb);
-fs.writeBytes("thumb.jpg", images.encode("jpeg", $thumb, 85));
+def jpeg as images.EncodeOptions init images.EncodeOptions{quality: 85};
+fs.writeBytes("thumb.jpg", images.encodeWith("jpeg", $thumb, $jpeg));
 fs.writeBytes("thumb.png", images.encode("png", $thumb));
 ```
 
@@ -71,8 +74,8 @@ the cheap check before anything else. decode detects the format itself. fit
 scales down into a box and keeps the aspect ratio, so 3000 by 2000 becomes 320
 by 213, and it never enlarges a small picture. The pixels stay on the Go side
 and images are immutable, so passing them around costs nothing. The 3.3 MB
-photo gives a 4,912 byte JPEG at quality 85 and a 70,997 byte PNG: photos
-want JPEG.
+photo gives a 4,912 byte JPEG at quality 85, which encodeWith takes in an
+EncodeOptions, and a 70,997 byte PNG: photos want JPEG.
 -->
 
 ---
@@ -107,18 +110,17 @@ create and draw, so the picture on this slide is the program's own output.
 def data as bytes init fs.readBytes("bomb.png"); # 75 bytes
 io.printf("%v\n", images.info($data));
 try {
-    images.decode($data, 4000000); # 4 Mpx, for uploads
+    images.decodeWith($data, # 4 Mpx, for uploads
+        images.DecodeOptions{maxPixels: 4000000});
 } catch (e) {
-    if ($e.kind != "limit") {
-        throw $e;
-    }
+    if ($e.kind != "limit") { throw $e; }
     io.printf("%s\n", $e.message);
 }
 ```
 
 ```text
 images.Info{format: "png", width: 100000, height: 100000}
-images.decode: a 100000x100000 image exceeds the 4000000-pixel limit
+images.decodeWith: a 100000x100000 image exceeds the 4000000-pixel limit
 ```
 
 <!-- notes:
@@ -127,7 +129,7 @@ decoded. decode reads the header first and refuses anything over its pixel cap
 before it allocates: 64 megapixels by default, 8 on jennifer-tiny. For uploads
 pass a lower cap, as here. The refusal is kind "limit", the generic kind every
 library uses for a reached cap, so you test the kind and never the message.
-A file that is no image at all is a runtime error instead.
+A file that is no image at all is kind images instead.
 -->
 
 ---
@@ -182,8 +184,8 @@ for (def ec in ["L", "M", "Q", "H"]) {
 ```
 
 ```text
-L: 29 modules, 1347 bytes      Q: 33 modules, 1756 bytes
-M: 29 modules, 1325 bytes      H: 33 modules, 1715 bytes
+L: 29 modules, 1347 bytes      Q: 33 modules, 1727 bytes
+M: 29 modules, 1327 bytes      H: 33 modules, 1711 bytes
 ```
 
 <!-- notes:
@@ -233,7 +235,7 @@ $o.scale = 3;
 def jobs as list of list of string init [
     ["code128", "JN-2026-0042"],
     ["ean13", "400638133393"],
-    ["gs1-128", "(01)09012345678901(10)LOT42"],
+    ["gs1-128", "(01)09012345678906(10)LOT42"],
     ["datamatrix", "JN-2026-0042"]
 ];
 for (def job in $jobs) {
@@ -248,7 +250,7 @@ Code 128 carries any printable ASCII and is the usual choice for your own
 numbers. EAN-13 is the retail code; given twelve digits it computes the
 thirteenth, given thirteen it checks it and throws on a typo. GS1-128 is Code
 128 with FNC1 markers: product number (01), batch (10). DataMatrix holds the
-same text in a much smaller square, up to 44 codewords in 0.26.0. Other
+same text in a much smaller square, up to 44 codewords in 0.29.0. Other
 symbologies: code39, code93, ean8, upca, upce and itf.
 -->
 
@@ -262,7 +264,7 @@ symbologies: code39, code93, ean8, upca, upce and itf.
 $ zbarimg -q code128.png ean13.png gs1-128.png
 CODE-128:JN-2026-0042
 EAN-13:4006381333931
-CODE-128:010901234567890110LOT42
+CODE-128:010901234567890610LOT42
 $ ZXingReader datamatrix.png | head -1
 Text:       "JN-2026-0042"
 ```
@@ -270,9 +272,9 @@ Text:       "JN-2026-0042"
 <!-- notes:
 zbarimg reads the 1D codes and marks the GS1-128 one with the GS1 modifier in
 its XML output; it has no DataMatrix decoder, so ZXingReader from zxing-cpp
-reads that one. Notice the EAN line under the bars: it shows the twelve digits
-that were passed in, while the bars carry the thirteenth, the computed 1. Pass
-all thirteen digits when the printed line matters. The two linear codes here
+reads that one. Notice the EAN line under the bars: twelve digits were passed
+in, and it shows all thirteen, the computed check digit 1 included. The two
+linear codes here
 are rendered from the SVG files, the DataMatrix from the PNG.
 -->
 
@@ -296,9 +298,8 @@ so a crafted value cannot break out of the attribute. The PNG is a small
 grayscale file the module writes without any image library, which suits a
 label PDF or a printer. The quiet zone is the empty margin a scanner needs:
 four modules is right for QR, while Code 128 asks for ten and EAN-13 for eleven
-on the left. In 0.26.0
-the module silently clamps scale, quiet and height; the next release refuses
-values out of range.
+on the left. A scale, quiet zone or height out of range is refused, not
+clamped: quiet takes 0 to 16.
 -->
 
 ---
@@ -330,16 +331,31 @@ and cab's JScript, which works in millimetres. The same Label goes to both.
 
 ---
 
-## The same label, twice
+## The same label, twice: ZPL
 
 ```text
 ^XA
+^CI28
+^PW400
+^LL240
 ^FO8,8^GB384,224,3^FS
 ^FO32,32^A0N,40,40^FH^FDShelf A-17^FS
 ^FO32,96^BY2^BCN,80,Y,N,N^FH^FDA17-0042^FS
 ^PQ2
 ^XZ
 ```
+
+<!-- notes:
+At 203 dpi, 4 millimetres become 32 dots. ^CI28 switches the printer to
+UTF-8, ^PW and ^LL give the label's width and length in dots. ^FO places a
+field, ^GB is the box, ^A0 the scalable font, ^BC Code 128 with its text
+line, ^PQ the copies. Text goes through ^FH so a caret in the data is
+escaped, not executed.
+-->
+
+---
+
+## The same label, twice: cab
 
 ```text
 m m
@@ -352,12 +368,10 @@ A 2
 ```
 
 <!-- notes:
-At 203 dpi, 4 millimetres become 32 dots. ^FO places a field, ^GB is the box,
-^A0 the scalable font, ^BC Code 128 with its text line, ^PQ the copies. Text
-goes through ^FH so a caret in the data is escaped, not executed. In cab's T
-line, 3 is the Swiss 721 font and 5.0 its height in millimetres. cab's S line
-takes the label size; set a CabSetup for a gap between labels. The ZPL carries no label size,
-so the printer's own setup decides the width and length.
+cab's JScript works in millimetres, so the numbers are the Label's own: m m
+sets the unit, J starts the job and A 2 asks for the two copies. In the T
+line, 3 is the Swiss 721 font and 5.0 its height in millimetres. The S line
+takes the label size; set a CabSetup for a gap between labels.
 -->
 
 ---
@@ -369,16 +383,15 @@ def l as label.Label init label.new(50.0, 30.0);
 $l = label.image($l, 2.0, 2.0, "R:LOGO.GRF"); # stored on the printer
 def zpl as string init label.render($l, label.zpl(300));
 label.send("127.0.0.1", 9100, $zpl); # the raw port; here a stand-in
-io.printf("sent %d bytes\n", len($zpl));
+io.printf("sent %d bytes\n", len($zpl)); # sent 62 bytes
 ```
 
 ```text
-sent 42 bytes
-```
-
-```text
-42 bytes:
+62 bytes:
 ^XA
+^CI28
+^PW591
+^LL354
 ^FO24,24^XGR:LOGO.GRF,1,1^FS
 ^PQ1
 ^XZ
@@ -387,10 +400,10 @@ sent 42 bytes
 <!-- notes:
 label.image recalls a graphic that is already stored on the printer, by name:
 ^XG for ZPL, and on cab an I command reading from its images folder. Embedding
-a bitmap in the job is not in 0.26.0; images.dither prepares the one-bit
+a bitmap in the job is not in 0.29.0; images.dither prepares the one-bit
 artwork you store with the printer's own tools. send opens TCP to the raw port
 9100 with a 30 second timeout. The receiver here is a short Jennifer program
-on 127.0.0.1 that printed what arrived: the second block above.
+on 127.0.0.1 that printed what arrived: the block above.
 -->
 
 ---
@@ -518,12 +531,11 @@ CODE-128:JN00004200AT
 `^FO56,208^A0N,48,48^FH^FDMusterstra_C3_9Fe 12^FS`
 
 <!-- notes:
-The PDF is 2,525 bytes; rendered at 150 dpi, both codes scan. The ZPL file
-holds the same label in ten lines. Look at the street in its ZPL line: ß
-becomes the UTF-8 bytes C3 9F as hex escapes, but 0.26.0 sends no ^CI28, so
-the printer reads them in its default code page and prints two wrong
-characters. The next release adds ^CI28; until then keep ZPL text ASCII or
-transliterate. In the PDF, ß is a WinAnsi character and prints correctly.
+The PDF is 2,546 bytes; rendered at 150 dpi, both codes scan. The ZPL file
+holds the same label in thirteen lines. Look at the street in its ZPL line: ß
+becomes the UTF-8 bytes C3 9F as hex escapes, and the ^CI28 at the top of the
+label tells the printer to read them as UTF-8. In the PDF, ß is a WinAnsi
+character and prints correctly.
 -->
 
 ---
@@ -543,11 +555,10 @@ Match the **kind**, never the message.
 
 <!-- notes:
 Each message is shortened by its prefix, nothing else. EsclError adds the
-HTTP status and the Retry-After of a busy scanner. Known in 0.26.0 and fixed
-in the next release: barcode clamps scale, quiet and height silently, accepts
-empty 1D data and unchecked GS1 AIs, and code93's text line can differ from
-what it encodes; label accepts invalid sizes and turns a quantity of minus five
-into one copy. Validate those inputs yourself until then.
+HTTP status and the Retry-After of a busy scanner. Both modules check their
+input rather than repair it: barcode refuses empty 1D data and a GS1 element
+string that does not verify, label refuses invalid sizes and a quantity of
+minus five.
 -->
 
 ---
@@ -563,7 +574,8 @@ into one copy. Validate those inputs yourself until then.
 - [Making PDFs with Jennifer](https://academy.jennifer-lang.dev/talks/mplx/pdf-reports/),
   the companion talk
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+December 2026.
 
 <!-- notes:
 The reference pages list every option this talk skipped: resize filters,

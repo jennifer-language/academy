@@ -1,6 +1,6 @@
 # Images, barcodes and labels with Jennifer: the code
 
-The programs behind the slides, for Jennifer 0.27.0. Run them from this
+The programs behind the slides, for Jennifer 0.29.0. Run them from this
 folder; they read and write their files by relative path.
 
 Setup:
@@ -54,7 +54,8 @@ Barcodes (`import "barcode.j"`):
 Labels (`import "label.j"`):
 
 - `shelf.j`: a shelf label rendered as ZPL and as cab JScript ("Labels:
-  build, render, emit", "The same label, twice"). Run: `jennifer run shelf.j`
+  build, render, emit", "The same label, twice: ZPL", "The same label,
+  twice: cab"). Run: `jennifer run shelf.j`
 - `labelimg.j`: a picture stored on the printer, referenced from ZPL and cab
   ("Pictures on labels, and sending"). Run: `jennifer run labelimg.j`
 - `send.j` and `printer.j`: send a label to a printer's raw port; `printer.j`

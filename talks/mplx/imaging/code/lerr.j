@@ -13,4 +13,8 @@ try {
 } catch (e) {
     io.printf("%s: %s\n", $e.kind, $e.message);
 }
-io.printf("%s", label.render(label.quantity($l, -5), label.zpl(203)));
+try {
+    label.quantity($l, -5);
+} catch (e) {
+    io.printf("%s: %s\n", $e.kind, $e.message);
+}

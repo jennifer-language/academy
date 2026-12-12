@@ -6,7 +6,7 @@ $o.scale = 3;
 def jobs as list of list of string init [
     ["code128", "JN-2026-0042"],
     ["ean13", "400638133393"],
-    ["gs1-128", "(01)09012345678901(10)LOT42"],
+    ["gs1-128", "(01)09012345678906(10)LOT42"],
     ["datamatrix", "JN-2026-0042"]
 ];
 for (def job in $jobs) {
