@@ -1,0 +1,9 @@
+title = "Jennifer 0.30: what's new, what breaks"
+description = "The 0.30.0 release for people who write Jennifer: the 0.29 deprecations removed and rewritten by jennifer fix, a document model with writers, loss reports and tagged PDF, a language server and a debug adapter, and how to upgrade. Based on Jennifer 0.30.0."
+author = "mplx"
+license = "CC-BY-4.0"
+lang = "en"
+jennifer = "0.30.0"
+date = "2026-12"
+level = "jennifer"
+tags = ["jennifer-inside", "release", "upgrade", "tooling", "markdown", "pdf", "performance"]
