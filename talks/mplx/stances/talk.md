@@ -329,7 +329,7 @@ talk shows how to see that with jennifer profile with the allocs flag.
   every reader of every program
 - Jennifer borrows too, but only inside the interpreter, where no program
   can see it: a read-only parameter is borrowed, never shared
-- Closures: **value** capture is on the roadmap (DRAFT#28),
+- Closures: **value** capture is on the roadmap (M32.4),
   **reference** capture is rejected
 
 <!-- notes:

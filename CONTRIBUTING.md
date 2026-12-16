@@ -382,7 +382,7 @@ string still fails. Mark only what really is a fragment.
 
 ## Checking locally
 
-You need the Jennifer interpreter (0.26.0 or a newer build) and a checkout of
+You need the Jennifer interpreter (0.29.0 or newer) and a checkout of
 Cantrip:
 
 ```sh

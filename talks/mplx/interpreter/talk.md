@@ -382,7 +382,7 @@ addOne is called; its message names the move shape that makes the call cheap.
 
 - A `func` value is an immutable handle to a **top-level** function
 - Frames are pooled, borrows and spawn snapshots assume no captured frame
-- Rejected: capture by reference. Planned: value capture (`DRAFT#28`)
+- Rejected: capture by reference. Planned: value capture (`M32.4`)
 
 <!-- notes:
 Block and call frames come from a sync.Pool and go back when the block ends. That is only safe because nothing can hold on to a frame. A closure that

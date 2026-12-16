@@ -628,7 +628,7 @@ one place in your code, not every call site.
 - Library: [crypto](https://github.com/jennifer-language/jennifer/blob/main/docs/libraries/crypto.md),
   sections Key encapsulation, HPKE, Signatures
 - TLS: `httpd.md` and `net.md` in `docs/libraries/`
-- Roadmap entries M30.41 to M30.44 in `docs/roadmap.md`
+- Milestones M30.41 to M30.44 in `docs/milestones.md`
 - Deck: [deck-sealbox](https://github.com/deckyard/deck-sealbox), section Post-quantum
 - Companion: [Crypto, tokens and certificates](https://academy.jennifer-lang.dev/talks/mplx/crypto/)
 - Every program from these slides: the talk's `code/` folder

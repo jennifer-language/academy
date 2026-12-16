@@ -468,8 +468,8 @@ docshttp.j includes the same docs.inc.j and serves it on one endpoint. The
 client POSTs each message; the server may answer with plain JSON or open a
 server-sent event stream. Answering JSON only and 405 on GET is allowed by
 the specification, and it is all a stateless server needs. The real handler
-catches a body that is not UTF-8 and answers 400. Streaming needs the
-planned sse module, M30.9.
+catches a body that is not UTF-8 and answers 400. Streaming would use the
+sse module (M30.9, in 0.29.0).
 -->
 
 ---

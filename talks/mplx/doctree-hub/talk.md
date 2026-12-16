@@ -353,8 +353,8 @@ format that has its own vocabulary. Comparing source text is the wrong test:
 Markdown has two heading styles and two emphasis markers, and the tree keeps
 neither choice. Compare trees instead. Even that can fail on details that do
 not matter: an rST substitution leaves three adjacent text nodes where Markdown
-would make one, so two equal-looking documents differ under ==. A normal form
-that joins such runs is planned, not there yet.
+would make one, so two equal-looking documents differ under ==.
+doctree.normalize (0.30.0) joins such runs first.
 -->
 
 ---
