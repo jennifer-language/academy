@@ -13,7 +13,7 @@ Hashes, MACs, ciphers and signatures, passwords, two-factor codes, JWT,
 OAuth2, ACME certificates and sealed secrets.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 This talk is for people who already write services in Jennifer and now have
@@ -124,8 +124,8 @@ the error line is wrapped here.
 
 ```jennifer excerpt
 def stored as string init
-    crypto.hashPassword("argon2id", "correct horse battery");
-crypto.verifyPassword("Correct horse battery", $stored);
+    crypto.hashPassword("argon2id", utf8("correct horse battery"));
+crypto.verifyPassword(utf8("Correct horse battery"), $stored);
 
 # on login: an old bcrypt hash that verified is replaced
 if (crypto.verifyPassword($pw, $old) and
@@ -149,6 +149,7 @@ scrypt hashes from other systems, which lets you upgrade on the next login.
 The bundled password module is about policy, not storage: validate explains
 what a password lacks (hunter2 is too short, without an uppercase letter
 or a symbol), generate mints a random one. The hash is shortened here.
+Passwords are bytes: utf8 is encoding.encode with utf-8.
 -->
 
 ---
@@ -203,7 +204,7 @@ totp.verify accepts the current 30-second step and one on each side, with a
 constant-time compare, and stepOf checks the same three: the range -1..2 is
 half-open, so it stops before 2. It does not remember anything, so a code seen over a
 shoulder works again for up to ninety seconds. stepOf tells which step
-matched (utf8 is convert.bytesFromString); login stores the last accepted step per user and refuses any step
+matched (utf8 is encoding.encode with utf-8); login stores the last accepted step per user and refuses any step
 not newer than it. The old code is from ninety seconds ago. Rate-limit the
 form too: six digits are a million guesses. In 0.26.0 a negative digits or
 period silently falls back to the default; the next release refuses it.
@@ -586,7 +587,8 @@ where a key lives. Those are the places where real systems break.
   and [A web app from scratch](https://academy.jennifer-lang.dev/talks/mplx/web-app/)
 - Next: [Post-quantum cryptography (PQC) with Jennifer](https://academy.jennifer-lang.dev/talks/mplx/post-quantum/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.30.0,
+December 2026.
 
 <!-- notes:
 The crypto page lists every algorithm with its key sizes and limits, and

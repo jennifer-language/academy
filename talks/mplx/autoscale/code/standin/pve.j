@@ -9,6 +9,7 @@ use strings;
 use convert;
 use time;
 import "uri.j" as uri;
+import "args.j" as args;
 use regex;
 use maps;
 use encoding;
@@ -30,7 +31,7 @@ def struct World {
 };
 
 func nowMs() {
-    return time.unixMillis(time.now());
+    return time.unixMilliseconds(time.now());
 }
 
 func reply(req as httpd.Request, status as int, data as string) {
@@ -144,7 +145,10 @@ func handle(w as World, req as httpd.Request) {
 }
 
 func main() {
-    def srv as httpd.Server init httpd.listen(os.flag("--listen"));
+    def p as args.Parser init args.parser("standin", "Answer like the API, on --listen");
+    $p = args.required(args.flag($p, "listen", "", "", "address to listen on"));
+    def r as args.Result init args.parse($p, os.ARGS);
+    def srv as httpd.Server init httpd.listen(args.asString($r, "listen"));
     def w as World init World{vms: {}, tasks: 0};
     $w.vms[9000] = Vm{
         vmid: 9000,

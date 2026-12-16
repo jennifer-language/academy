@@ -113,8 +113,9 @@ func steam(req as httpd.Request, p as string) {
     return ["404", "<html><body>Not Found</body></html>"];
 }
 
-def srv as httpd.Server init httpd.listenTLS("127.0.0.1:443",
-    fs.readBytes(os.ARGS[len(os.ARGS) - 2]), fs.readBytes(os.ARGS[len(os.ARGS) - 1]));
+def srv as httpd.Server init httpd.listenWith("127.0.0.1:443",
+    httpd.Options{certPem: fs.readBytes(os.ARGS[len(os.ARGS) - 2]),
+        keyPem: fs.readBytes(os.ARGS[len(os.ARGS) - 1])});
 io.eprintf("fakeapi: listening on %s\n", httpd.address($srv));
 while (true) {   # lint-disable: L105
     def req as httpd.Request init httpd.accept($srv);

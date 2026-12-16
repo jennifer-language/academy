@@ -12,7 +12,7 @@ Music tags, film data, a Jellyfin™ server and the Steam™ pile of shame,
 with four community decks and a picker for tonight at the end.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.26.0**
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 Everyone has a media library, and most of them are a bit of a mess: MP3s with
@@ -45,9 +45,9 @@ A deck is a Jennifer library from the registry. jvc add writes it into
 deck.toml and jvc install copies its source into vendor, where the import
 line import "@deckyard/mp3/" as mp3 finds it. The mp3 deck needs no network
 and no capabilities at all; the other three need the net capability. Use the
-mp3 deck from its 0.2 line on Jennifer 0.26.0, the line that follows the
-argument order 0.26.0 uses. All the programs of this talk are in its code
-folder, with a README that says how to run each one.
+mp3 deck from its 0.2 line on: 0.1 calls encoding.decode in the argument
+order of the releases before 0.26.0. All the programs of this talk are in its
+code folder, with a README that says how to run each one.
 -->
 
 ---
@@ -170,7 +170,7 @@ for (def name in fs.list($dir)) {
         $tag.track, $tag.title);
     if ($tag == $t.tag and $target == $name) { continue; }
     io.printf(...);   # old name -> new name, genre, cover
-    if (os.hasFlag("--write")) {
+    if (args.asBool($cli, "write")) {
         mp3.save(mp3.withTag($t, $tag), path.join($dir, $target));
         ...               # remove the old file when renamed
     }
@@ -532,7 +532,7 @@ STEAM_API_KEY=PLACEHOLDER-STEAM-KEY \
   ./run-offline.sh jennifer run tonight.j --minutes 100
 ```
 
-- `fakeapi.j`: about 130 lines on `httpd.listenTLS`, invented films and games
+- `fakeapi.j`: about 130 lines on `httpd.listenWith`, invented films and games
 - A private namespace: `/etc/hosts` sends the API hosts to 127.0.0.1
 - `SSL_CERT_FILE` trusts a throwaway test certificate authority
 - The decks run unchanged; Jellyfin is the real server in Docker

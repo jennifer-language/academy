@@ -12,7 +12,7 @@ bin-dir = ""
 [package.urls]
 
 [engines]
-jennifer = ">=0.26.0"
+jennifer = ">=0.30.0"
 
 [decks]
 # 0.1.0 calls encoding.decode in the pre-0.26.0 argument order

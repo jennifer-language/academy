@@ -13,7 +13,7 @@ doctree, MyST, reStructuredText and fonts: the model under Grimoire and
 Cantrip, and how to extend it.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 This talk is for people who build or extend document tools: a docs site
@@ -556,7 +556,7 @@ transform that copies the tree per node is quadratic.
 - Every program from these slides: the talk's `code/` folder
 - Fonts: DejaVu Sans (Bitstream Vera licence), from `/usr/share/fonts/TTF/`
 
-Based on Jennifer 0.27.0, November 2026.
+Rebased on Jennifer 0.30.0, December 2026
 
 <!-- notes:
 The module pages list every function and option this talk only touched. The

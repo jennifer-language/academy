@@ -5,7 +5,7 @@
 #   STEAM_API_KEY=PLACEHOLDER-STEAM-KEY ./run-offline.sh jennifer run tonight.j --minutes 100
 use io;
 use os;
-use convert;
+import "args.j" as args;
 
 import "@deckyard/jellyfin/" as jellyfin;
 import "@skiffyard/tmdb/" as tmdb;
@@ -51,7 +51,15 @@ func gameInstead() {
     return "no film fits; go to bed early";
 }
 
-def budget as int init convert.toInt(os.flag("--minutes"));
+def p as args.Parser init args.parser("tonight", "what to watch tonight");
+$p = args.required(args.intFlag($p, "minutes", "", 0, "how long the evening is"));
+$p = args.boolFlag($p, "mark", "", "mark the film as watched in Jellyfin");
+def cli as args.Result init args.parse($p, os.ARGS);
+if ($cli.done) {
+    io.printf("%s\n", $cli.helpText);
+    exit 0;
+}
+def budget as int init args.asInt($cli, "minutes");
 def jf as jellyfin.Client init jellyfin.login(
     jellyfin.withDevice(jellyfin.client("http://127.0.0.1:18096"), "Tonight",
         "laptop", "tonight-laptop"),
@@ -82,7 +90,7 @@ if (not $found) {
 }
 io.printf("tonight: %s (%d), %d min. %s\n", $best.item.name, $best.item.year,
     $best.minutes, $best.line);
-if (os.hasFlag("--mark")) {
+if (args.asBool($cli, "mark")) {
     jellyfin.setPlayed($jf, $best.item.id, true);
     io.printf("marked as watched in Jellyfin\n");
 }

@@ -12,7 +12,7 @@ Versioned routes, migrations, contracts, idempotency, a lifecycle,
 signed webhooks, logs and end-to-end tests.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 This talk builds the order API of a small shop, the kind of service other
@@ -655,7 +655,7 @@ or webapi.evaluate, deserve fast unit tests beside these.
 
 - TLS in front, `X-Forwarded-For` trusted only from the proxy
   (`webapi.limitKey`), a limit at the proxy as well
-- A shared `kvstore.redisStore` for the rate limits of several replicas
+- A shared `redis.kvStore` for the rate limits of several replicas
 - An outbox table and a worker for webhooks; expire idempotency keys
 - `Sunset` headers for a deprecated version
 - Docs: [webapi](https://docs.jennifer-lang.dev/modules/webapi.html),
@@ -663,7 +663,7 @@ or webapi.evaluate, deserve fast unit tests beside these.
   [sqlmigrate](https://docs.jennifer-lang.dev/modules/sqlmigrate.html),
   the [web app talk](https://academy.jennifer-lang.dev/talks/mplx/web-app/)
 
-First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.30.0,
 December 2026.
 
 <!-- notes:

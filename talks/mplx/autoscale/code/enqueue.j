@@ -3,6 +3,7 @@
 import "resque.j" as resque;
 import "redis.j" as redis;
 import "transport.j" as transport;
+import "args.j" as args;
 use io;
 use os;
 use time;
@@ -16,10 +17,14 @@ def db as redis.Session init redis.connect(redis.Options{
     password: "",
     db: 0
 });
-def n as int init convert.toInt(os.flag("--count"));
-def queue as string init os.flag("--queue");
+def p as args.Parser init args.parser("enqueue", "Enqueue a burst of Thumbnail jobs");
+$p = args.required(args.intFlag($p, "count", "", 0, "jobs to enqueue"));
+$p = args.required(args.flag($p, "queue", "", "", "queue name"));
+def r as args.Result init args.parse($p, os.ARGS);
+def n as int init args.asInt($r, "count");
+def queue as string init args.asString($r, "queue");
 for (def i in 0..$n) {
-    def stamp as string init convert.toString(time.unixMillis(time.now()));
+    def stamp as string init convert.toString(time.unixMilliseconds(time.now()));
     resque.enqueue($db, $queue, "Thumbnail", ["photo-{$i}.jpg", $stamp]);
 }
 io.printf("enqueued %d on %s, waiting now %d\n", $n, $queue, resque.size($db));

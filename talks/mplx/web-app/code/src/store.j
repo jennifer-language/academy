@@ -1,6 +1,7 @@
 # Shelf's SQL: migrations, members, books. Plain functions over a
 # sql.Connection; the module holds no state of its own.
 use crypto;
+use encoding;
 use sql;
 import "sqlmigrate.j" as mig;
 
@@ -30,7 +31,7 @@ def const MIGRATIONS as list of mig.Migration init [
 
 # open connects and brings the schema up to date
 export func open(dsn as string) {
-    def conn as sql.Connection init sql.open("mariadb", $dsn);
+    def conn as sql.Connection init sql.open("mysql", $dsn);
     errdefer sql.close($conn);
     mig.migrate($conn, MIGRATIONS);
     return $conn;
@@ -38,7 +39,8 @@ export func open(dsn as string) {
 
 # addMember stores a new member with an argon2id hash; returns the id
 export func addMember(conn as sql.Connection, name as string, password as string) {
-    def h as string init crypto.hashPassword("argon2id", $password);
+    def h as string init crypto.hashPassword("argon2id",
+        encoding.encode("utf-8", $password));
     def r as sql.Result init sql.exec($conn,
         "INSERT INTO members (name, pwhash) VALUES (?, ?)", $name, $h);
     return $r.lastId;
@@ -51,7 +53,7 @@ export func login(conn as sql.Connection, name as string, password as string) {
     defer sql.closeRows($rows);
     if (not sql.next($rows)) { return 0; }
     def hash as string init sql.asString($rows, "pwhash");
-    if (not crypto.verifyPassword($password, $hash)) { return 0; }
+    if (not crypto.verifyPassword(encoding.encode("utf-8", $password), $hash)) { return 0; }
     return sql.asInt($rows, "id");
 }
 

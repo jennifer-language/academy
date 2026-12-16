@@ -12,19 +12,19 @@ func work(n as int) {
     return $acc;
 }
 
-def t0 as int init time.unixMillis(time.now());
+def t0 as int init time.unixMilliseconds(time.now());
 def serial as list of int init [];
 for (def n in 1..5) {
     $serial[] = work($n);
 }
-def t1 as int init time.unixMillis(time.now());
+def t1 as int init time.unixMilliseconds(time.now());
 
 def tasks as list of task of int init [];
 for (def n in 1..5) {
     $tasks[] = spawn { return work($n); };
 }
 def results as list of int init task.waitAll($tasks);
-def t2 as int init time.unixMillis(time.now());
+def t2 as int init time.unixMilliseconds(time.now());
 
 io.printf("serial %d ms, spawned %d ms, same: %v\n",
     $t1 - $t0, $t2 - $t1, $results == $serial);

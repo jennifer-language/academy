@@ -4,8 +4,9 @@ use io;
 import "http.j" as http;
 
 try {
-    def res as http.Response init http.requestWith("GET",
-        "http://127.0.0.1:8080/healthz", {}, "", 2000, 4096);
+    def res as http.Response init http.send("GET",
+        "http://127.0.0.1:8080/healthz", {}, "",
+        http.Options{timeoutMs: 2000, maxBytes: 4096});
     if ($res.status != 200) {
         io.printf("unhealthy: status %d\n", $res.status);
         exit 1;

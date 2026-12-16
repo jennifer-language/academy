@@ -13,7 +13,7 @@ VirtualBox™, Proxmox™ or VMware™ when the backlog grows, and drains them
 when it is gone.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 This talk builds one program of about six hundred lines: an autoscaler for
@@ -56,12 +56,12 @@ known here.
 
 | Piece | Version | Used for |
 | --- | --- | --- |
-| `resque.j` + `redis.j` (bundled) | 0.27.0 | queue lengths, the worker loop |
+| `resque.j` + `redis.j` (bundled) | 0.30.0 | queue lengths, the worker loop |
 | `@deckyard/docker` | 0.2.0 | containers, by label |
 | `@deckyard/virtualbox` | 0.1.0 | `VBoxManage`: linked clones, ACPI |
 | `@deckyard/proxmox` | 0.2.0 | API token, clone, start, shutdown |
 | `@deckyard/vmware` | 0.3.0 | vCenter™ REST: clone, guest shutdown |
-| `log.j` (bundled) | 0.27.0 | one logfmt record per decision |
+| `log.j` (bundled) | 0.30.0 | one logfmt record per decision |
 
 ```sh
 jvc add @deckyard/docker      # ... and proxmox, virtualbox, vmware
@@ -112,7 +112,7 @@ from the producer, next slide.
 
 ```jennifer excerpt
 # producer: args[1] is the enqueue time in Unix ms
-def stamp as string init convert.toString(time.unixMillis(time.now()));
+def stamp as string init convert.toString(time.unixMilliseconds(time.now()));
 resque.enqueue($db, $queue, "Thumbnail", ["photo-{$i}.jpg", $stamp]);
 # controller: look at the head of the list without popping it
 def r as redis.Reply init redis.command($db,

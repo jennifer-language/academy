@@ -17,7 +17,7 @@ def struct Fixture {
 func fresh() {
     def server as string init os.getEnv("SHELF_TEST_DSN");
     def name as string init "shelftest_" + uuid.v4()[..8];
-    def admin as sql.Connection init sql.open("mariadb", $server);
+    def admin as sql.Connection init sql.open("mysql", $server);
     sql.exec($admin, "CREATE DATABASE " + $name);
     def conn as sql.Connection init open($server + $name); # migrated
     return Fixture{admin: $admin, conn: $conn, name: $name};

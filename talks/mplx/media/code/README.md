@@ -1,6 +1,6 @@
 # Code for "Your media library with Jennifer"
 
-The programs behind the slides, for Jennifer 0.26.0. Run everything from this
+The programs behind the slides, for Jennifer 0.30.0. Run everything from this
 folder. The credentials below are placeholders: they are what the local
 Jellyfin and the stand-in accept, never real accounts.
 

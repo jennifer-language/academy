@@ -2,15 +2,20 @@ use io;
 use crypto;
 use strings;
 use time;
+use encoding;
 import "password.j" as password;
 
-def t0 as int init time.unixMillis(time.now());
-def stored as string init crypto.hashPassword("argon2id", "correct horse battery");
-def ms as int init time.unixMillis(time.now()) - $t0;
-io.printf("%s (%d ms)\n", $stored, $ms);
-io.printf("%t\n", crypto.verifyPassword("Correct horse battery", $stored));
+func utf8(s as string) {
+    return encoding.encode("utf-8", $s);
+}
 
-def pw as string init "correct horse battery";
+def t0 as int init time.unixMilliseconds(time.now());
+def stored as string init crypto.hashPassword("argon2id", utf8("correct horse battery"));
+def ms as int init time.unixMilliseconds(time.now()) - $t0;
+io.printf("%s (%d ms)\n", $stored, $ms);
+io.printf("%t\n", crypto.verifyPassword(utf8("Correct horse battery"), $stored));
+
+def pw as bytes init utf8("correct horse battery");
 def old as string init crypto.hashPassword("bcrypt", $pw);
 # on login: an old bcrypt hash that verified is replaced
 if (crypto.verifyPassword($pw, $old) and strings.startsWith($old, "$2")) {

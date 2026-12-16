@@ -29,12 +29,17 @@ def url as string init "http://" + net.address($ln) + "/";
 def upload as bytes init images.encode("png", images.create(16, 16));
 def raw as bytes init compress.pack("gzip", encoding.encode("utf-8", "data"));
 
-def img as images.Image init images.decode($upload, 4000000);                 # 4 Mpx
-def data as bytes init compress.unpack("gzip", $raw, 16777216);              # 16 MiB
+def img as images.Image init images.decodeWith($upload,
+    images.DecodeOptions{maxPixels: 4000000});                   # 4 Mpx
+def data as bytes init compress.unpackWith("gzip", $raw,
+    compress.UnpackOptions{maxBytes: 16777216});                 # 16 MiB
 def conn as net.Conn init net.connect(net.address($ln));
-def got as bytes init net.readAll($conn, 65536, 5000);                       # 64 KiB, 5 s
+net.setIdleTimeout($conn, 5000);                                 # 5 s
+def got as bytes init
+    net.readAllWith($conn, net.ReadOptions{maxBytes: 65536});    # 64 KiB
 net.close($conn);
-def r as http.Response init http.requestWith("GET", $url, {}, "", 5000, 1048576); # 5 s, 1 MiB
+def r as http.Response init http.send("GET", $url, {}, "",
+    http.Options{timeoutMs: 5000, maxBytes: 1048576});           # 5 s, 1 MiB
 task.wait($server);
 io.printf("%dx%d, %d, %d, %d %s\n", images.width($img), images.height($img),
     len($data), len($got), $r.status, $r.body);

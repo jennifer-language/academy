@@ -27,19 +27,20 @@ func serveDrip(ln as net.Listener) {
 }
 
 func fetch(url as string) {
-    return http.requestWith("GET", $url, {}, "", 500, 1048576);
+    return http.send("GET", $url, {}, "",
+        http.Options{timeoutMs: 500, maxBytes: 1048576});
 }
 
 def ln as net.Listener init net.listen("127.0.0.1:0");
 def url as string init "http://" + net.address($ln) + "/";
 def server as task of null init spawn { serveDrip($ln); };
-def started as int init time.unixMillis(time.now());
+def started as int init time.unixMilliseconds(time.now());
 
 def job as task of http.Response init spawn { return fetch($url); };
 try {
     task.waitTimeout($job, 2000);
 } catch (e) {
-    def ms as int init time.unixMillis(time.now()) - $started;
+    def ms as int init time.unixMilliseconds(time.now()) - $started;
     io.printf("after %d ms: %s\n", $ms, $e.kind);
     task.cancel($job);
 }

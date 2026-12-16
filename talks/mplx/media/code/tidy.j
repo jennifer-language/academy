@@ -7,8 +7,20 @@ use path;
 use regex;
 use strings;
 use convert;
+import "args.j" as args;
 
 import "@deckyard/mp3/" as mp3;
+
+def p as args.Parser init args.parser("tidy", "clean up the tags of every MP3 in a folder");
+$p = args.required(args.flag($p, "dir", "", "", "the folder with the MP3 files"));
+$p = args.flag($p, "artist", "", "", "the artist to set on every file");
+$p = args.flag($p, "album", "", "", "the album to set on every file");
+$p = args.boolFlag($p, "write", "", "save the changes; without it a dry run");
+def cli as args.Result init args.parse($p, os.ARGS);
+if ($cli.done) {
+    io.printf("%s\n", $cli.helpText);
+    exit 0;
+}
 
 # "SQUARE DANCE", "  sine at dawn " -> "Square Dance", "Sine At Dawn"
 func titleCase(s as string) {
@@ -36,8 +48,8 @@ func fromName(name as string, tag as mp3.Tag) {
 func tidy(t as mp3.Track, name as string, cover as bytes) {
     def tag as mp3.Tag init fromName($name, $t.tag);
     $tag.title = titleCase($tag.title);
-    $tag.artist = os.flag("--artist");
-    $tag.album = os.flag("--album");
+    $tag.artist = args.asString($cli, "artist");
+    $tag.album = args.asString($cli, "album");
     if ($tag.genre == "") {
         $tag.genre = "Electronic";
     }
@@ -48,7 +60,7 @@ func tidy(t as mp3.Track, name as string, cover as bytes) {
     return $tag;
 }
 
-def dir as string init os.flag("--dir");
+def dir as string init args.asString($cli, "dir");
 def cover as bytes;
 if (fs.exists(path.join($dir, "cover.png"))) {
     $cover = fs.readBytes(path.join($dir, "cover.png"));
@@ -68,14 +80,14 @@ for (def name in fs.list($dir)) {
     $changed = $changed + 1;
     io.printf("%s\n  -> %s  [%s, %s]\n", $name, $target, $tag.genre,
         mp3.pictureTypeName(mp3.coverArt($tag).kind));
-    if (os.hasFlag("--write")) {
+    if (args.asBool($cli, "write")) {
         mp3.save(mp3.withTag($t, $tag), path.join($dir, $target));
         if ($target != $name) {
             fs.remove(path.join($dir, $name));
         }
     }
 }
-if (os.hasFlag("--write")) {
+if (args.asBool($cli, "write")) {
     io.printf("%d file(s) fixed\n", $changed);
 } else {
     io.printf("%d file(s) to fix: dry run, add --write\n", $changed);

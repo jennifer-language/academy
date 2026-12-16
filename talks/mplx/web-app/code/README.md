@@ -3,7 +3,7 @@
 Shelf, the book club reading list built on the slides, plus the smallest
 web app from the start of the talk. Everything is bundled with the
 interpreter (`web`, `sql`, `sqlmigrate`, `session`, `kvstore`, `tengine`,
-`crypto`): no decks, no `vendor/`, nothing to install but Jennifer 0.26.0
+`crypto`): no decks, no `vendor/`, nothing to install but Jennifer 0.30.0
 and a MariaDB server. Run everything from this folder.
 
 ## A database for development and tests

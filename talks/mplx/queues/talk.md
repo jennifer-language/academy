@@ -13,7 +13,7 @@ devices, and ZeroMQ™ without any broker: four modules that ship with the
 interpreter.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 This talk is about handing work to someone else and trusting that it gets
@@ -24,6 +24,7 @@ with no server at all. Every program and every output on these slides was
 run with Jennifer 0.27.0 against Redis 7, RabbitMQ 4, Mosquitto™ 2 and pyzmq
 27.3 with libzmq 4.3.5 in local containers. The passwords are placeholders.
 The rebase on 0.29.0 changed one call: the last will moved into the Options.
+The rebase on 0.30.0 changed no code.
 -->
 
 ---
@@ -241,7 +242,7 @@ bill order 20
 
 <!-- notes:
 get is Basic.Get: one message per call, and empty is true when the queue has
-none; text is a one-line helper around convert.stringFromBytes. With autoAck
+none; text is a one-line helper around encoding.decode. With autoAck
 false the message stays unacknowledged at the broker until we ack it. The
 second message was malformed JSON, which no retry can fix, so it is nacked
 with requeue false; afterwards rabbitmqctl showed nothing ready and nothing
@@ -420,7 +421,7 @@ Jennifer, so nothing needs to be installed. Unlike libzmq, a socket here is
 one connection to one peer and nothing runs in the background: listen and
 accept take peers one at a time, and connect dials one. REQ adds the empty
 delimiter frame, REP keeps it as the envelope that reply puts back. utf8 is a
-one-line helper around convert.bytesFromString.
+one-line helper around encoding.encode.
 -->
 
 ---

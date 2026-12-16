@@ -11,6 +11,7 @@ use json;
 use maps;
 use regex;
 use encoding;
+import "args.j" as args;
 
 def const SHUTDOWN_MS as int init 3000;
 def const SESSION as string init "b00c-standin-session";
@@ -28,7 +29,7 @@ def struct World {
 };
 
 func nowMs() {
-    return time.unixMillis(time.now());
+    return time.unixMilliseconds(time.now());
 }
 
 func send(req as httpd.Request, status as int, body as string) {
@@ -116,7 +117,10 @@ func handle(w as World, req as httpd.Request) {
 }
 
 func main() {
-    def srv as httpd.Server init httpd.listen(os.flag("--listen"));
+    def p as args.Parser init args.parser("standin", "Answer like the API, on --listen");
+    $p = args.required(args.flag($p, "listen", "", "", "address to listen on"));
+    def r as args.Result init args.parse($p, os.ARGS);
+    def srv as httpd.Server init httpd.listen(args.asString($r, "listen"));
     def w as World init World{vms: {}, next: 200};
     $w.vms["vm-100"] = Vm{id: "vm-100", name: "worker-template", power: "POWERED_OFF", offAt: 0};
     $w.vms["vm-42"] = Vm{id: "vm-42", name: "exchange", power: "POWERED_ON", offAt: 0};

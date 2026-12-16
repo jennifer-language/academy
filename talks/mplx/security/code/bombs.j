@@ -29,5 +29,6 @@ try { images.decode($png); } catch (e) { report(len($png), $e); }
 def zeros as bytes init binary.make(64 * 1024 * 1024);
 def zip as bytes init compress.pack("gzip", $zeros);
 try {
-    compress.unpack("gzip", $zip, 1048576);
+    compress.unpackWith("gzip", $zip,
+        compress.UnpackOptions{maxBytes: 1048576});
 } catch (e) { report(len($zip), $e); }

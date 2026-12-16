@@ -4,11 +4,11 @@ import "@deckyard/vies/" as vies;
 
 func attempt(label as string, c as vies.Client, country as string,
         number as string) {
-    def t0 as int init time.unixMillis(time.now());
+    def t0 as int init time.unixMilliseconds(time.now());
     try {
         vies.check($c, $country, $number);
     } catch (e) {
-        def ms as int init time.unixMillis(time.now()) - $t0;
+        def ms as int init time.unixMilliseconds(time.now()) - $t0;
         if ($e.kind == vies.ERROR_KIND) {
             def ve as vies.ViesError init $e;
             io.printf("%s: vies code=%s transient=%t status=%d, %d ms\n",

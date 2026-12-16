@@ -45,7 +45,7 @@ def struct State {
 def lg as log.Logger init log.toFile("logfmt", "info", "decisions.log");
 
 func nowMs() {
-    return time.unixMillis(time.now());
+    return time.unixMilliseconds(time.now());
 }
 
 /** One line on the console, one record in decisions.log. */

@@ -13,7 +13,7 @@ reverse charge, exact amounts, a PDF per invoice, and what to do when a
 service is down.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 One program, built step by step: an invented Austrian consultancy turns the
@@ -575,24 +575,23 @@ unverified. The test number 300 never recovers, by design.
 
 ---
 
-## Security, and two 0.26.0 gaps
+## Security
 
 - Tokens from the environment: `os.getEnv("SHOP_TOKEN")`, never in code
 - Endpoints over `https://`; the deck allows `http://` only on loopback
-- In 0.26.0, `soap` and `graphql` send an `Authorization` header over
-  plain `http://` to any host; the next release refuses it without an
-  explicit `allowInsecureHttp`
-- In 0.26.0, `graphql` accepts any JSON 200 body as an answer: check
-  that `/data` holds what you asked for
+- `soap` and `graphql` refuse to send credentials over plain `http://`
+  to another host unless the client sets `allowInsecureHttp`
+- `graphql` throws when a 2xx body is not a GraphQL response
+  (`reason` `"json"`), instead of handing you an empty answer
 - Placeholders only: test numbers, invented companies, `demo-token`
 
 <!-- notes:
 Our stand-in shop runs on 127.0.0.1, so plain http and a bearer token are
 fine there. Against a real API on another host, an http URL would put the
-token on the wire in clear text, and 0.26.0 does not stop you. Reading a
-missing path from the answer throws in the json library, which at least turns
-a strange 200 body into an error rather than an empty invoice. Both gaps are
-closed in the next release.
+token on the wire in clear text, so the clients refuse it before connecting:
+a GraphqlError with reason "insecure", and nothing is sent. Only set
+allowInsecureHttp for a trusted network you control. A strange 2xx body is an
+error too, never an empty invoice.
 -->
 
 ---
@@ -607,7 +606,8 @@ closed in the next release.
   `jsonl.md` in [jennifer-language/jennifer](https://github.com/jennifer-language/jennifer)
 - The programs behind these slides: the `code/` folder of this talk
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.30.0,
+December 2026.
 
 <!-- notes:
 The code folder has everything that ran for these slides: the invoicing

@@ -1,6 +1,6 @@
 # Inside a document pipeline: the code
 
-The programs behind the slides. Run each from this folder with Jennifer 0.27.0
+The programs behind the slides. Run each from this folder with Jennifer 0.30.0
 (`jennifer run <file>.j`); they use only the modules bundled with the
 interpreter. Programs that write files put them in the current folder:
 `book.j` writes `notes.pdf`, `unicode.j` writes `unicode.pdf`, `glyphs.j`
@@ -37,7 +37,8 @@ variable CFF2 font being refused. Change the paths for other systems.
   truncated font ("Hostile input: caps, and kind limit").
 - `quotes.j`, `inline.j` and `guard.j`: the 0.26.0 PDF quote-fill slowdown,
   the silent 32-level emphasis cap, and a depth guard ("Sharp edges in
-  0.26.0"). `quotes.j` takes several seconds.
+  0.26.0"). `quotes.j` takes several seconds on 0.26.0. Since 0.27.0 the
+  emphasis cap throws kind `"limit"`, which `inline.j` catches and prints.
 - `big.j`: times parse, HTML and PDF of a 41 KiB document ("Performance:
   measure a big document"). Profile it with `jennifer profile big.j` and
   `jennifer profile --allocs big.j`.

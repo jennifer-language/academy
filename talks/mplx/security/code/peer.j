@@ -45,7 +45,8 @@ def fake as task of null init spawn { fakeServer($ln); };
 # fake server: no answer, then a 999999999-byte body
 for (def i in 0..2) {
     try {
-        http.requestWith("GET", $url, {}, "", 500, 1048576);
+        http.send("GET", $url, {}, "",
+            http.Options{timeoutMs: 500, maxBytes: 1048576});
     } catch (e) {
         io.printf("%s | %s\n", $e.kind, $e.message);
     }

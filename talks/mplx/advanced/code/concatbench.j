@@ -22,7 +22,7 @@ func viaJoin(n as int) {
 }
 
 func millis() {
-    return time.unixMillis(time.now());
+    return time.unixMilliseconds(time.now());
 }
 
 io.printf("| Lines | + in a loop | append, then join |\n");

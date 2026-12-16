@@ -15,7 +15,8 @@ func upload(ctx as web.Context) {
 }
 
 func post(url as string, headers as map of string to string, body as string) {
-    def r as http.Response init http.requestWith("POST", $url, $headers, $body, 5000, 0);
+    def r as http.Response init http.send("POST", $url, $headers, $body,
+        http.Options{timeoutMs: 5000});
     def text as string init strings.trim($r.body);
     return "{$r.status} {$text}";
 }
@@ -42,7 +43,8 @@ def url as string init "http://{$addr}/upload";
 io.printf("small  -> %s\n", post($url, {}, strings.replicate("a", 100)));
 io.printf("large  -> %s\n", post($url, {}, strings.replicate("a", 4096)));
 def big as map of string to string init {"X-Big": strings.replicate("b", 70000)};
-def hr as http.Response init http.requestWith("GET", $url, $big, "", 5000, 0);
+def hr as http.Response init http.send("GET", $url, $big, "",
+    http.Options{timeoutMs: 5000});
 io.printf("header -> %d\n", $hr.status);
 io.printf("slow   -> %s\n", slowBody($addr));
 httpd.shutdown($srv);

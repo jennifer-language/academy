@@ -12,7 +12,7 @@ Routes, forms, a database, logins, templates and CSRF protection, with
 nothing but the modules that ship with the interpreter.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.26.0**
+Rebased on **Jennifer 0.30.0**, December 2026
 
 <!-- notes:
 We build Shelf, a reading list for a book club: members sign in, add books,
@@ -143,11 +143,11 @@ crash. For local development the dotenv module can load a .env file.
 ## The database: MariaDB through `sql`
 
 ```jennifer excerpt
-def conn as sql.Connection init sql.open("mariadb", $dsn);
+def conn as sql.Connection init sql.open("mysql", $dsn);
 # "shelf:PASSWORD@tcp(127.0.0.1:3306)/shelf"
 ```
 
-- Drivers: `mysql` / `mariadb` and `postgres`; **no SQLite™**
+- Drivers: `mysql` (also for MariaDB) and `postgres`; **no SQLite™**
 - `open` pings, so a wrong DSN fails at startup; the password is redacted
   from the error
 - The connection is a **pool**: one per program, shared by all handlers
@@ -159,7 +159,8 @@ not have it. There is no embedded database, so even a small app needs a
 server; a container makes that painless, as the test slides show. The
 connection handle is a pool and is safe to use from concurrent handlers, so
 we open it once, at the top level. Every query and exec runs under a 30
-second client deadline by default, adjustable with sql.setQueryTimeout.
+second client deadline by default, adjustable with queryTimeoutMs in the
+options of sql.openWith.
 -->
 
 ---
@@ -222,14 +223,15 @@ and reports affected == 1: MariaDB counts only rows it actually changed, so
 ## Passwords: argon2id
 
 ```jennifer excerpt
-def h as string init crypto.hashPassword("argon2id", $password);  # add
+def h as string init crypto.hashPassword("argon2id",
+    encoding.encode("utf-8", $password));  # add
 # login(): the member's id, or 0
 def rows as sql.Rows init sql.query($conn,
     "SELECT id, pwhash FROM members WHERE name = ?", $name);
 defer sql.closeRows($rows);
 if (not sql.next($rows)) { return 0; }
 def hash as string init sql.asString($rows, "pwhash");
-if (not crypto.verifyPassword($password, $hash)) { return 0; }
+if (not crypto.verifyPassword(encoding.encode("utf-8", $password), $hash)) { return 0; }
 return sql.asInt($rows, "id");
 ```
 
@@ -242,7 +244,8 @@ member 1: ada
 hashPassword picks a fresh random salt and the parameters, 64 MiB and three
 passes for argon2id, and writes all of it into one self-describing string, so
 the column is all you store. verifyPassword reads the parameters back and
-compares in constant time. There is no sign-up page: addmember.j reads the
+compares in constant time. Both take the password as bytes, hence
+encoding.encode. There is no sign-up page: addmember.j reads the
 password from standard input, so it never appears in the shell history or the
 process list. One refinement for later: an unknown name returns faster than a
 wrong password, which tells an attacker which names exist.
@@ -273,7 +276,7 @@ expiry. The id is a random UUID, created only after the password checked out,
 so an id an attacker planted before the login is worthless after it: that is
 the fixation defence. HttpOnly keeps it from scripts, SameSite=Lax from most
 cross-site requests. The in-process store forgets every session on a
-restart and is not shared between two processes; kvstore.redisStore over a
+restart and is not shared between two processes; redis.kvStore over a
 redis connection fixes both, and only the line that makes the store changes.
 -->
 
@@ -429,7 +432,7 @@ the UPDATE changed no row.
 func fresh() {
     def server as string init os.getEnv("SHELF_TEST_DSN");
     def name as string init "shelftest_" + uuid.v4()[..8];
-    def admin as sql.Connection init sql.open("mariadb", $server);
+    def admin as sql.Connection init sql.open("mysql", $server);
     sql.exec($admin, "CREATE DATABASE " + $name);
     def conn as sql.Connection init open($server + $name); # migrated
     return Fixture{admin: $admin, conn: $conn, name: $name};
@@ -542,14 +545,15 @@ SIGTERM.
 ## Where to go from here
 
 - **Rate-limit** the login: `ratelimit.fixedWindow` over the same `kvstore`
-- **Several processes:** `kvstore.redisStore` for the sessions
+- **Several processes:** `redis.kvStore` for the sessions
 - **JSON APIs:** `webapi` adds auth, scopes, validation and 429s on top of `web`
 - **Ship it:** the companion talk puts Shelf into a container
 - Docs: [web](https://docs.jennifer-lang.dev/modules/web.html),
   [sql](https://docs.jennifer-lang.dev/libraries/sql.html), and the
   [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.26.0, November 2026.
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.30.0,
+December 2026.
 
 <!-- notes:
 Shelf is deliberately small, but it is not a toy: placeholders everywhere,

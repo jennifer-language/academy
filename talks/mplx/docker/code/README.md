@@ -5,7 +5,7 @@ scratch", with everything that packages it: the Dockerfile, the
 `.dockerignore` allowlist, `compose.yaml` and the handbook Grimoire builds.
 The app files are the same as in that talk's `code/` (whose README explains
 them); `src/store_test.j` is here to show that the allowlist keeps it out.
-Built and run with Docker on Linux, Jennifer 0.26.0.
+Built and run with Docker on Linux, Jennifer 0.30.0.
 
 ## Two files under other names
 
@@ -26,7 +26,7 @@ carry a `.txt` name here. Restore their real names before building:
 
 - `hello.j`: the smallest web app, listening on `:8080` ("Try it before
   writing a Dockerfile"). Run:
-  `docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work:ro" ghcr.io/jennifer-language/jennifer:0.26.0 run hello.j`,
+  `docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work:ro" ghcr.io/jennifer-language/jennifer:0.30.0 run hello.j`,
   then `curl 'http://127.0.0.1:8080/hello?name=Ada'`. With
   `"127.0.0.1:8080"` instead, curl gets "Connection reset by peer".
 - `app.j`, `addmember.j`, `healthcheck.j`, `src/`, `public/`: Shelf. The
@@ -62,4 +62,4 @@ Other checks from the slides:
   (mode 0600 gives "permission denied"). Keep `.env` and `secrets/` out of
   git; the allowlist keeps them out of the image.
 - The distroless image:
-  `docker build --build-arg JENNIFER_IMAGE=ghcr.io/jennifer-language/jennifer:0.26.0-static -t shelf:static .`
+  `docker build --build-arg JENNIFER_IMAGE=ghcr.io/jennifer-language/jennifer:0.30.0-static -t shelf:static .`
