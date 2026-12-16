@@ -78,7 +78,7 @@ func ensureFolder(s as imap.Session, name as string) {
 
 def s as imap.Session init imap.connect(imap.Options{host: "localhost",
     port: 3993, security: transport.Security.Tls,
-    user: "ada@example.org", pass: "changeme", auth: ""});
+    user: "ada@example.org", pass: "changeme"});
 ensureFolder($s, "Newsletters");
 fs.mkdirAll(DIR);
 imap.selectFolder($s, "INBOX");

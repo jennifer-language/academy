@@ -39,7 +39,7 @@ def mails as list of Mail init [
 
 def opts as smtp.Options init smtp.Options{host: "localhost", port: 3465,
     security: transport.Security.Tls, clientName: "app.example.com",
-    user: "bob@example.com", pass: "changeme", auth: "",
+    user: "bob@example.com", pass: "changeme",
     allowInsecureAuth: false};
 def s as smtp.Session init smtp.open($opts);
 for (def m in $mails) {

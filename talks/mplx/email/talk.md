@@ -57,7 +57,7 @@ jennifer binary, not the stock jennifer-tiny.
 ```jennifer excerpt
 def s as imap.Session init imap.connect(imap.Options{host: "localhost",
     port: 3993, security: transport.Security.Tls,
-    user: "ada@example.org", pass: "changeme", auth: ""});
+    user: "ada@example.org", pass: "changeme"});
 ```
 
 - `Security.Tls`: encrypted from the first byte (465, 993, 995), preferred

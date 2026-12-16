@@ -30,7 +30,7 @@ $msg = mime.withHeader($msg, "MIME-Version", "1.0");
 
 def opts as smtp.Options init smtp.Options{host: "localhost", port: 3465,
     security: transport.Security.Tls, clientName: "app.example.org",
-    user: "ada@example.org", pass: "changeme", auth: "",
+    user: "ada@example.org", pass: "changeme",
     allowInsecureAuth: false};
 def wire as string init mime.encode($msg);
 smtp.send($opts, "ada@example.org", ["bob@example.com"], $wire);

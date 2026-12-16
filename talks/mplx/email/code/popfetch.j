@@ -13,7 +13,7 @@ if (fs.exists(SEEN_FILE)) {
 }
 def s as pop.Session init pop.connect(pop.Options{host: "localhost",
     port: 3995, security: transport.Security.Tls,
-    user: "bob@example.com", pass: "changeme", auth: ""});
+    user: "bob@example.com", pass: "changeme"});
 def st as pop.Stat init pop.stat($s);
 io.printf("%d messages, %d bytes\n", $st.count, $st.size);
 for (def m in pop.uidl($s)) {

@@ -5,7 +5,7 @@ import "transport.j" as transport;
 
 def s as imap.Session init imap.connect(imap.Options{host: "localhost",
     port: 3993, security: transport.Security.Tls,
-    user: "bob@example.com", pass: "changeme", auth: ""});
+    user: "bob@example.com", pass: "changeme"});
 imap.selectFolder($s, "INBOX");
 def c as imap.Criteria init imap.criteria();
 $c.hasAttachments = true;

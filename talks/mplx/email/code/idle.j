@@ -5,7 +5,7 @@ import "transport.j" as transport;
 
 def const OPTS as imap.Options init imap.Options{host: "localhost",
     port: 3993, security: transport.Security.Tls,
-    user: "ada@example.org", pass: "changeme", auth: ""};
+    user: "ada@example.org", pass: "changeme"};
 
 func newMail(s as imap.Session) {
     def c as imap.Criteria init imap.criteria();

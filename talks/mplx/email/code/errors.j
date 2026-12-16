@@ -7,12 +7,12 @@ import "transport.j" as transport;
 
 func smtpOpts(pass as string, sec as transport.Security, port as int) {
     return smtp.Options{host: "localhost", port: $port, security: $sec,
-        clientName: "", user: "ada@example.org", pass: $pass, auth: "",
+        user: "ada@example.org", pass: $pass,
         allowInsecureAuth: false};
 }
 func imapOpts(pass as string) {
     return imap.Options{host: "localhost", port: 3993,
-        security: transport.Security.Tls, user: "ada@example.org", pass: $pass, auth: ""};
+        security: transport.Security.Tls, user: "ada@example.org", pass: $pass};
 }
 def wire as string init mime.encode(mime.text("text/plain", "x"));
 
@@ -35,7 +35,7 @@ catch (e) { def z as imap.ImapError init $e; io.printf("7 %s status=%s code=%s |
 imap.selectFolder($s, "INBOX");
 io.printf("8 fetch missing uid: %d chars\n", len(imap.fetch($s, 999)));
 imap.logout($s);
-try { pop.connect(pop.Options{host: "localhost", port: 3995, security: transport.Security.Tls, user: "bob@example.com", pass: "wrong", auth: ""}); }
+try { pop.connect(pop.Options{host: "localhost", port: 3995, security: transport.Security.Tls, user: "bob@example.com", pass: "wrong"}); }
 catch (e) { def p as pop.PopError init $e; io.printf("9 %s cmd=%s | %s\n", $p.kind, $p.command, $p.message); }
-try { imap.connect(imap.Options{host: "localhost", port: 3994, security: transport.Security.Tls, user: "a", pass: "b", auth: ""}); }
+try { imap.connect(imap.Options{host: "localhost", port: 3994, security: transport.Security.Tls, user: "a", pass: "b"}); }
 catch (e) { io.printf("10 %s | %s\n", $e.kind, $e.message); }

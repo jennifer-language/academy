@@ -5,7 +5,7 @@ import "transport.j" as transport;
 
 def s as imap.Session init imap.connect(imap.Options{host: "localhost",
     port: 3993, security: transport.Security.Tls,
-    user: "ada@example.org", pass: "changeme", auth: ""});
+    user: "ada@example.org", pass: "changeme"});
 io.printf("INBOX: %d messages\n", imap.selectFolder($s, "INBOX"));
 def c as imap.Criteria init imap.criteria();
 $c.unseen = true;
