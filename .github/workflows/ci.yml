@@ -27,8 +27,9 @@ env:
   # JENNIFER: the tools read that as the interpreter's path.
   JENNIFER_REF: "0.30.0"
   # The cantrip release the talks are built with; 0.6.0 is the first that runs
-  # the plugins a talk names in cantrip.toml.
-  CANTRIP_REF: "0.10.0"
+  # the plugins a talk names in cantrip.toml, 0.12.0 the first that takes its
+  # themes from @jennifer/themes (vendored below, as its camcorder.lock pins).
+  CANTRIP_REF: "0.12.0"
   # The plugins a talk may name in cantrip.toml (PLUGINS in tools/rules.j), and
   # the renderers they run, as checked by the plugins' own READMEs.
   GRIMOIRE_MERMAID_REF: "0.2.0"
@@ -61,6 +62,10 @@ jobs:
           set -eu
           git clone --quiet --filter=blob:none https://github.com/jennifer-language/cantrip.git "$RUNNER_TEMP/cantrip"
           git -C "$RUNNER_TEMP/cantrip" checkout --quiet "$CANTRIP_REF"
+          # Its themes are a deck, kept out of git: vendor them at the lock.
+          if [ -f "$RUNNER_TEMP/cantrip/scripts/vendor.sh" ]; then
+            "$RUNNER_TEMP/cantrip/scripts/vendor.sh"
+          fi
           echo "CANTRIP=$RUNNER_TEMP/cantrip/bin/cantrip" >> "$GITHUB_ENV"
           echo "cantrip $(git -C "$RUNNER_TEMP/cantrip" rev-parse --short HEAD)"
 
