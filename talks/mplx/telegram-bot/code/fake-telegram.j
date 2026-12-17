@@ -46,8 +46,12 @@ func press(id as int, data as string) {
 # the scripted user: update ids 1 to 6
 func script() {
     def out as list of string init [
-        message(1, "/start"), press(2, "roll:2d6"), message(3, "/roll 3d20"),
-        message(4, "/roll 900d6"), message(5, "/logo"), message(6, "hello")
+        message(1, "/start"),
+        press(2, "roll:2d6"),
+        message(3, "/roll 3d20"),
+        message(4, "/roll 900d6"),
+        message(5, "/logo"),
+        message(6, "hello")
     ];
     return $out;
 }
@@ -59,8 +63,11 @@ func ok(req as httpd.Request, result as string) {
 
 func fail(req as httpd.Request, status as int, extra as string) {
     httpd.setHeader($req, "Content-Type", "application/json");
-    httpd.respond($req, $status, '{"ok":false,"error_code":' +
-        convert.toString($status) + $extra + '}');
+    httpd.respond(
+        $req,
+        $status,
+        '{"ok":false,"error_code":' +
+            convert.toString($status) + $extra + '}');
 }
 
 func sentMessage(chat as string, text as string) {
@@ -68,26 +75,37 @@ func sentMessage(chat as string, text as string) {
         '"date":1763600001,"text":' + quote($text) + '}';
 }
 
-func getUpdates(req as httpd.Request, form as map of string to string,
-        updates as list of string) {
+func getUpdates(
+    req as httpd.Request,
+    form as map of string to string,
+    updatesArg as list of string) {
     def offset as int init convert.toInt($form["offset"]);
     def timeout as int init convert.toInt($form["timeout"]);
     def batch as list of string init [];
-    for (def i in 0..len($updates)) {
-        if ($i + 1 >= $offset and len($batch) < BATCH) { $batch[] = $updates[$i]; }
+    for (def i in 0..len($updatesArg)) {
+        if ($i + 1 >= $offset and len($batch) < BATCH) {
+            $batch[] = $updatesArg[$i];
+        }
     }
     if (len($batch) == 0 and $timeout > 0) {
         time.sleep(time.fromSeconds(math.min($timeout, HOLD_SECONDS)));
     }
-    io.printf("tg: getUpdates offset=%d timeout=%d -> %d update(s)\n",
-        $offset, $timeout, len($batch));
+    io.printf(
+        "tg: getUpdates offset=%d timeout=%d -> %d update(s)\n",
+        $offset,
+        $timeout,
+        len($batch));
     ok($req, "[" + strings.join($batch, ",") + "]");
 }
 
 def port as string init "28780";
-if (len(os.ARGS) > 1) { $port = os.ARGS[1]; }
+if (len(os.ARGS) > 1) {
+    $port = os.ARGS[1];
+}
 def token as string init "123456:TEST-TOKEN";
-if (os.hasEnv("FAKE_TOKEN")) { $token = os.getEnv("FAKE_TOKEN"); }
+if (os.hasEnv("FAKE_TOKEN")) {
+    $token = os.getEnv("FAKE_TOKEN");
+}
 def updates as list of string init script();
 def sends as int init 0;
 def srv as httpd.Server init httpd.listen("127.0.0.1:" + $port);
@@ -112,33 +130,47 @@ while (true) { # lint-disable: L105
     }
     match ($method) {
         when "getMe" {
-            ok($req, '{"id":7000001,"is_bot":true,"first_name":"Dice",' +
-                '"username":"jennifer_dice_bot"}');
+            ok(
+                $req,
+                '{"id":7000001,"is_bot":true,"first_name":"Dice",' +
+                    '"username":"jennifer_dice_bot"}');
         }
         when "getUpdates" { getUpdates($req, $form, $updates); }
         when "sendMessage" {
             $sends = $sends + 1;
             if ($sends == LIMITED_SEND) {
                 io.printf("tg: sendMessage -> 429\n");
-                fail($req, 429, ',"description":"Too Many Requests: retry after 2"' +
-                    ',"parameters":{"retry_after":2}');
+                fail(
+                    $req,
+                    429,
+                    ',"description":"Too Many Requests: retry after 2"' +
+                        ',"parameters":{"retry_after":2}');
                 continue;
             }
             def kb as string init "";
-            if (maps.has($form, "reply_markup")) { $kb = " +keyboard"; }
-            io.printf("tg: sendMessage chat=%s%s \"%s\"\n", $form["chat_id"], $kb,
-                $form["text"]);
+            if (maps.has($form, "reply_markup")) {
+                $kb = " +keyboard";
+            }
+            io.printf("tg: sendMessage chat=%s%s \"%s\"\n", $form["chat_id"], $kb, $form["text"]);
             ok($req, sentMessage($form["chat_id"], $form["text"]));
         }
         when "setMyCommands" {
-            io.printf("tg: setMyCommands, %d command(s)\n", json.length(json.decode($form["commands"]), ""));
+            io.printf(
+                "tg: setMyCommands, %d command(s)\n",
+                json.length(json.decode($form["commands"]), ""));
             ok($req, "true");
         }
         when "editMessageText" {
             def kb as string init "";
-            if (maps.has($form, "reply_markup")) { $kb = " +keyboard"; }
-            io.printf("tg: editMessageText chat=%s message=%s%s \"%s\"\n", $form["chat_id"],
-                $form["message_id"], $kb, $form["text"]);
+            if (maps.has($form, "reply_markup")) {
+                $kb = " +keyboard";
+            }
+            io.printf(
+                "tg: editMessageText chat=%s message=%s%s \"%s\"\n",
+                $form["chat_id"],
+                $form["message_id"],
+                $kb,
+                $form["text"]);
             ok($req, sentMessage($form["chat_id"], $form["text"]));
         }
         when "answerCallbackQuery" {

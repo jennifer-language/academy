@@ -4,19 +4,19 @@ use strings;
 import "font.j" as font;
 
 # One SVG path per glyph; kerning from the legacy kern table if asked.
-func word(f as font.Font, s as string, y as int, kerned as bool) {
+func word(fArg as font.Font, s as string, y as int, kerned as bool) {
     def out as string init "";
     def x as int init 0;
     def prev as int init 0;
     for (def ch in strings.chars($s)) {
         def cp as int init convert.toCodepoint($ch);
         if ($kerned and $prev != 0) {
-            $x = $x + font.kern($f, $prev, $cp);
+            $x = $x + font.kern($fArg, $prev, $cp);
         }
-        def d as string init font.glyphPath($f, $cp);
+        def d as string init font.glyphPath($fArg, $cp);
         $out = $out + "<path transform=\"translate({$x},{$y}) scale(1,-1)\"" +
             " d=\"{$d}\"/>\n";
-        $x = $x + font.advance($f, $cp);
+        $x = $x + font.advance($fArg, $cp);
         $prev = $cp;
     }
     return $out;

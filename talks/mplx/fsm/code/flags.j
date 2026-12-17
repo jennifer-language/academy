@@ -1,12 +1,22 @@
 use io;
 
 # A connection kept in three flags: eight combinations, four of them nonsense.
-def struct Conn { connected as bool, loggedIn as bool, closing as bool };
+def struct Conn {
+    connected as bool,
+    loggedIn as bool,
+    closing as bool
+};
 
-func send(c as Conn, line as string) {
-    if (not $c.connected) { return "error: not connected"; }
-    if ($c.closing) { return "error: closing"; }
-    if (not $c.loggedIn and $line != "LOGIN") { return "error: log in first"; }
+func send(cArg as Conn, line as string) {
+    if (not $cArg.connected) {
+        return "error: not connected";
+    }
+    if ($cArg.closing) {
+        return "error: closing";
+    }
+    if (not $cArg.loggedIn and $line != "LOGIN") {
+        return "error: log in first";
+    }
     return "sent " + $line;
 }
 

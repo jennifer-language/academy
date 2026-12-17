@@ -4,9 +4,9 @@ use encoding;
 
 def const SUITE as string init "hpke-mlkem768x25519";
 
-func tryOpen(name as string, box as bytes, key as bytes) {
+func tryOpen(name as string, boxArg as bytes, key as bytes) {
     try {
-        crypto.unwrap(SUITE, $box, $key);
+        crypto.unwrap(SUITE, $boxArg, $key);
         io.printf("%s: opened\n", $name);
     } catch (e) {
         io.printf("%s: %s | %s\n", $name, $e.kind, $e.message);

@@ -8,8 +8,8 @@ use encoding;
 
 import "@skiffyard/zmachine/" as zmachine;
 
-func say(m as zmachine.Machine, line as string) {
-    def r as zmachine.Machine init zmachine.send($m, $line);
+func say(mArg as zmachine.Machine, line as string) {
+    def r as zmachine.Machine init zmachine.send($mArg, $line);
     io.printf("%s\n%s", $line, zmachine.output($r));
     return $r;
 }
@@ -21,7 +21,9 @@ $m = say($m, "save");
 def q as bytes;
 if (zmachine.waiting($m) == zmachine.Wait.Save) {
     $q = zmachine.saveData($m);
-    io.printf("[Wait.Save] quetzal %d bytes, starts %s\n", len($q),
+    io.printf(
+        "[Wait.Save] quetzal %d bytes, starts %s\n",
+        len($q),
         encoding.decode("utf-8", $q[0..4]));
     $m = zmachine.resume($m, true);
     io.printf("%s", zmachine.output($m));

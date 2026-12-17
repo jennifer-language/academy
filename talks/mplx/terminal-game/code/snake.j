@@ -129,7 +129,7 @@ func plot(buf as screen.Buffer, c as string, glyph as string) {
     return screen.set($buf, cellX($c) + 1, cellY($c) + 1, $glyph);
 }
 
-func draw(g as Game, best as int) {
+func draw(g as Game, bestArg as int) {
     def buf as screen.Buffer init screen.newScreen(H + 3, W + 2);
     $buf = screen.hline($buf, 0, 0, W + 2, "-");
     $buf = screen.hline($buf, 0, H + 1, W + 2, "-");
@@ -141,7 +141,7 @@ func draw(g as Game, best as int) {
     }
     $buf = plot($buf, ringbuffer.last($g.body), "@");
     $buf = screen.text($buf, 1, H + 2, io.sprintf("score %d", $g.score));
-    $buf = screen.text($buf, 11, H + 2, io.sprintf("best %d", $best));
+    $buf = screen.text($buf, 11, H + 2, io.sprintf("best %d", $bestArg));
     $buf = screen.text($buf, 20, H + 2, "q quits");
     if ($g.over) {
         $buf = screen.text($buf, W // 2 - 4, H // 2, " GAME OVER ");
@@ -158,10 +158,10 @@ func isQuit(key as screen.Key) {
 }
 
 # play runs one game and returns its score
-func play(best as int, interactive as bool) {
+func play(bestArg as int, interactive as bool) {
     def input as screen.Input init screen.startInput();
     def g as Game init newGame();
-    def shown as screen.Buffer init draw($g, $best);
+    def shown as screen.Buffer init draw($g, $bestArg);
     io.printf("%s%s", screen.clear(), screen.render($shown));
     def quit as bool init false;
     repeat {
@@ -170,7 +170,7 @@ func play(best as int, interactive as bool) {
         $quit = isQuit($key);
         if (not $quit) {
             $g = step(turn($g, $key));
-            def frame as screen.Buffer init draw($g, $best);
+            def frame as screen.Buffer init draw($g, $bestArg);
             io.printf("%s", screen.diff($shown, $frame));
             $shown = $frame;
         }
@@ -193,9 +193,9 @@ func checksum(text as string) {
     return encoding.toText("hex", crc.compute("crc32", $data));
 }
 
-func saveBest(best as int) {
+func saveBest(bestArg as int) {
     def text as string init MAGIC + SAVE_FORMAT + "\n";
-    $text = $text + "best " + convert.toString($best) + "\n";
+    $text = $text + "best " + convert.toString($bestArg) + "\n";
     $text = $text + "crc " + checksum($text) + "\n";
     fs.writeString(SAVE_FILE, $text);
 }

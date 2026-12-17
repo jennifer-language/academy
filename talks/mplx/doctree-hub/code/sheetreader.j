@@ -20,9 +20,9 @@ func cell(shown as string, v as sheet.Value) as doctree.Node {
 
 # A reader: a sheet in, a doctree table out, the first row as its
 # header. Formulas, styles and column widths stay behind.
-func sheetTable(s as sheet.Sheet) as doctree.Node {
-    def vals as list of list of sheet.Value init sheet.rows($s);
-    def shown as list of list of string init sheet.displayRows($s);
+func sheetTable(sArg as sheet.Sheet) as doctree.Node {
+    def vals as list of list of sheet.Value init sheet.rows($sArg);
+    def shown as list of list of string init sheet.displayRows($sArg);
     def table as doctree.Node init node("table");
     $table.attrs["headerRows"] = "1";
     for (def r in 0..len($shown)) {

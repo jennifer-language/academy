@@ -15,10 +15,10 @@ def nodes as list of Tree init [
     Tree.Leaf{value: 5}
 ];
 
-func total(nodes as list of Tree, i as int) {
-    match ($nodes[$i]) {
+func total(nodesArg as list of Tree, i as int) {
+    match ($nodesArg[$i]) {
         when Leaf(lf) { return $lf.value; }
-        when Node(nd) { return total($nodes, $nd.left) + total($nodes, $nd.right); }
+        when Node(nd) { return total($nodesArg, $nd.left) + total($nodesArg, $nd.right); }
     }
     return 0;
 }

@@ -45,7 +45,7 @@ func fromName(name as string, tag as mp3.Tag) {
     return $tag;
 }
 
-func tidy(t as mp3.Track, name as string, cover as bytes) {
+func tidy(t as mp3.Track, name as string, coverArg as bytes) {
     def tag as mp3.Tag init fromName($name, $t.tag);
     $tag.title = titleCase($tag.title);
     $tag.artist = args.asString($cli, "artist");
@@ -53,9 +53,13 @@ func tidy(t as mp3.Track, name as string, cover as bytes) {
     if ($tag.genre == "") {
         $tag.genre = "Electronic";
     }
-    if (len($tag.pictures) == 0 and len($cover) > 0) {
-        $tag.pictures[] = mp3.Picture{mimeType: "image/png",
-            kind: mp3.PICTURE_FRONT_COVER, description: "", data: $cover};
+    if (len($tag.pictures) == 0 and len($coverArg) > 0) {
+        $tag.pictures[] = mp3.Picture{
+            mimeType: "image/png",
+            kind: mp3.PICTURE_FRONT_COVER,
+            description: "",
+            data: $coverArg
+        };
     }
     return $tag;
 }
@@ -72,13 +76,16 @@ for (def name in fs.list($dir)) {
     }
     def t as mp3.Track init mp3.open(path.join($dir, $name));
     def tag as mp3.Tag init tidy($t, $name, $cover);
-    def target as string init io.sprintf("%d|pad=2|fill=0 - %s.mp3", $tag.track,
-        $tag.title);
+    def target as string init io.sprintf("%d|pad=2|fill=0 - %s.mp3", $tag.track, $tag.title);
     if ($tag == $t.tag and $target == $name) {
         continue;
     }
     $changed = $changed + 1;
-    io.printf("%s\n  -> %s  [%s, %s]\n", $name, $target, $tag.genre,
+    io.printf(
+        "%s\n  -> %s  [%s, %s]\n",
+        $name,
+        $target,
+        $tag.genre,
         mp3.pictureTypeName(mp3.coverArt($tag).kind));
     if (args.asBool($cli, "write")) {
         mp3.save(mp3.withTag($t, $tag), path.join($dir, $target));

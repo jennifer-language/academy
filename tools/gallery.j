@@ -49,8 +49,8 @@ if (len(os.ARGS) > 2) {
 # gitDay is the day (YYYY-MM-DD) of the last commit that touched `dir`, or ""
 # when there is no git, no history for it (a talk not committed yet), or only a
 # shallow clone, whose single commit would date every talk alike.
-func gitDay(dir as string, history as bool) {
-    if (not $history) {
+func gitDay(dir as string, historyArg as bool) {
+    if (not $historyArg) {
         return "";
     }
     def r as os.Result;
@@ -102,9 +102,9 @@ func codeOf(dir as string) {
 # the fragment of talks/<user>/<topic>/code/<path> is <dir>/<that path>.html.
 # CANTRIP names the cantrip launcher (tools/build.sh sets it), run with
 # JENNIFER; the talks directory must be relative, as cantrip writes below --out.
-func highlightAll(talksDir as string, all as list of site.Talk) {
+func highlightAll(talksDir as string, allArg as list of site.Talk) {
     def files as list of string;
-    for (def t in $all) {
+    for (def t in $allArg) {
         for (def f in $t.code) {
             if ($f.text and not site.zipOnly($f)) {
                 $files[] = path.join($talksDir, $t.user, $t.topic, rules.CODE_DIR, $f.path);
@@ -141,7 +141,7 @@ func highlightAll(talksDir as string, all as list of site.Talk) {
 # writeCode publishes a talk's code folder below `dest` (the talk's directory
 # in the site): the files, the listing, a page per text file with the fragment
 # highlightAll wrote below `hl`, and the zip.
-func writeCode(t as site.Talk, dir as string, dest as string, hl as string) {
+func writeCode(t as site.Talk, dir as string, dest as string, hlArg as string) {
     def code as string init path.join($dir, rules.CODE_DIR);
     def target as string init path.join($dest, "code");
     def members as list of archive.Entry;
@@ -159,7 +159,7 @@ func writeCode(t as site.Talk, dir as string, dest as string, hl as string) {
             continue;
         }
         def text as string init encoding.decode("utf-8", $data);
-        def shown as string init fs.readString(path.join($hl, $code, $f.path + ".html"));
+        def shown as string init fs.readString(path.join($hlArg, $code, $f.path + ".html"));
         fs.writeString(path.join($target, site.viewPath($f)), site.codeFilePage($t, $f, $shown));
         if ($f.path == rules.CODE_README) {
             $readme = $text;

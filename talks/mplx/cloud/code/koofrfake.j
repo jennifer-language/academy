@@ -39,16 +39,16 @@ func joined(dir as string, name as string) {
     return $dir + "/" + $name;
 }
 
-func fileJson(s as Store, p as string) {
+func fileJson(sArg as Store, p as string) {
     def d as json.Value init json.decode('{}');
     def i as int init strings.lastIndexOf($p, "/");
     $d = json.set($d, "/name", $p[$i + 1..]);
-    if (maps.has($s.dirs, $p)) {
+    if (maps.has($sArg.dirs, $p)) {
         $d = json.set($d, "/type", "dir");
         $d = json.set($d, "/size", 0);
         $d = json.set($d, "/contentType", "");
     } else {
-        def b as bytes init $s.files[$p];
+        def b as bytes init $sArg.files[$p];
         $d = json.set($d, "/type", "file");
         $d = json.set($d, "/size", len($b));
         $d = json.set($d, "/contentType", "application/octet-stream");
@@ -60,7 +60,9 @@ func fileJson(s as Store, p as string) {
 
 func refuse(req as httpd.Request, status as int, code as string, msg as string) {
     httpd.setHeader($req, "Content-Type", "application/json");
-    httpd.respond($req, $status,
+    httpd.respond(
+        $req,
+        $status,
         '{"error":{"code":"' + $code + '","message":"' + $msg + '"},"requestId":"r1"}');
 }
 
@@ -69,11 +71,11 @@ func reply(req as httpd.Request, status as int, d as json.Value) {
     httpd.respond($req, $status, json.encode($d));
 }
 
-func handle(s as Store, req as httpd.Request) {
+func handle(sArg as Store, req as httpd.Request) {
     def m as string init httpd.method($req);
     def route as string init httpd.path($req);
     def p as string init httpd.query($req, "path");
-    def exists as bool init maps.has($s.files, $p) or maps.has($s.dirs, $p);
+    def exists as bool init maps.has($sArg.files, $p) or maps.has($sArg.dirs, $p);
     if ($route == "/api/v2.1/user") {
         reply($req, 200, json.decode('{"id":"u1","firstName":"Me","email":"me@example.com"}'));
     } elseif ($route == "/api/v2.1/mounts") {
@@ -81,59 +83,61 @@ func handle(s as Store, req as httpd.Request) {
     } elseif (strings.endsWith($route, "/files/info")) {
         if (not $exists) {
             refuse($req, 404, "NotFound", "File not found");
-            return $s;
+            return $sArg;
         }
-        reply($req, 200, fileJson($s, $p));
+        reply($req, 200, fileJson($sArg, $p));
     } elseif (strings.endsWith($route, "/files/list")) {
         def d as json.Value init json.decode('{"files":[]}');
-        def all as list of string init maps.keys($s.dirs);
-        for (def k in maps.keys($s.files)) {
+        def all as list of string init maps.keys($sArg.dirs);
+        for (def k in maps.keys($sArg.files)) {
             $all[] = $k;
         }
         for (def k in $all) {
             if ($k != "/" and parentOf($k) == $p) {
-                $d = json.append($d, "/files", fileJson($s, $k));
+                $d = json.append($d, "/files", fileJson($sArg, $k));
             }
         }
         reply($req, 200, $d);
     } elseif (strings.endsWith($route, "/files/folder") and $m == "POST") {
-        def name as string init json.asString(json.decode(encoding.decode("utf-8",
-            httpd.body($req))), "/name");
+        def name as string init json.asString(
+            json.decode(encoding.decode("utf-8", httpd.body($req))),
+            "/name");
         def at as string init joined($p, $name);
-        if (not maps.has($s.dirs, $p)) {
+        if (not maps.has($sArg.dirs, $p)) {
             refuse($req, 404, "NotFound", "Parent not found");
-        } elseif (maps.has($s.dirs, $at) or maps.has($s.files, $at)) {
+        } elseif (maps.has($sArg.dirs, $at) or maps.has($sArg.files, $at)) {
             refuse($req, 409, "AlreadyExists", "Folder already exists");
         } else {
-            $s.dirs[$at] = true;
+            $sArg.dirs[$at] = true;
             httpd.respond($req, 200, "");
         }
     } elseif (strings.endsWith($route, "/files/put")) {
         def at as string init joined($p, httpd.query($req, "filename"));
-        if ($s.busy > 0) {
-            $s.busy = $s.busy - 1;
+        if ($sArg.busy > 0) {
+            $sArg.busy = $sArg.busy - 1;
             httpd.setHeader($req, "Retry-After", "1");
             refuse($req, 429, "TooManyRequests", "Slow down");
-        } elseif (not maps.has($s.dirs, $p)) {
+        } elseif (not maps.has($sArg.dirs, $p)) {
             refuse($req, 404, "NotFound", "Folder not found");
-        } elseif (maps.has($s.files, $at) and httpd.query($req, "overwrite") != "true") {
+        } elseif (maps.has($sArg.files, $at) and httpd.query($req, "overwrite") != "true") {
             refuse($req, 409, "AlreadyExists", "File already exists");
         } else {
-            $s.files[$at] = httpd.body($req);
-            reply($req, 200, fileJson($s, $at));
+            $sArg.files[$at] = httpd.body($req);
+            reply($req, 200, fileJson($sArg, $at));
         }
     } elseif (strings.endsWith($route, "/files/get")) {
-        if (not maps.has($s.files, $p)) {
+        if (not maps.has($sArg.files, $p)) {
             refuse($req, 404, "NotFound", "File not found");
-            return $s;
+            return $sArg;
         }
         httpd.setHeader($req, "Content-Type", "application/octet-stream");
-        httpd.respond($req, 200, $s.files[$p]);
+        httpd.respond($req, 200, $sArg.files[$p]);
     } elseif (strings.endsWith($route, "/links") and $m == "POST") {
-        def at as string init json.asString(json.decode(encoding.decode("utf-8",
-            httpd.body($req))), "/path");
-        $s.links = $s.links + 1;
-        def id as string init "l-" + convert.toString($s.links);
+        def at as string init json.asString(
+            json.decode(encoding.decode("utf-8", httpd.body($req))),
+            "/path");
+        $sArg.links = $sArg.links + 1;
+        def id as string init "l-" + convert.toString($sArg.links);
         def d as json.Value init json.decode('{}');
         $d = json.set($d, "/id", $id);
         $d = json.set($d, "/mountId", "m-1");
@@ -146,7 +150,7 @@ func handle(s as Store, req as httpd.Request) {
     } else {
         refuse($req, 404, "NotFound", "No such endpoint");
     }
-    return $s;
+    return $sArg;
 }
 
 def s as Store init Store{files: {}, dirs: {"/": true}, links: 0, busy: 0};
@@ -157,7 +161,10 @@ def srv as httpd.Server init httpd.listen("127.0.0.1:" + os.ARGS[1]);
 io.printf("koofr stand-in on %s\n", httpd.address($srv));
 while (true) { # lint-disable: L105
     def req as httpd.Request init httpd.accept($srv);
-    io.printf("%s %s %s\n", time.format(time.utc(), "%H:%M:%S"), httpd.method($req),
+    io.printf(
+        "%s %s %s\n",
+        time.format(time.utc(), "%H:%M:%S"),
+        httpd.method($req),
         httpd.path($req));
     if (httpd.header($req, "Authorization") != AUTH) {
         refuse($req, 401, "Unauthorized", "Bad credentials");

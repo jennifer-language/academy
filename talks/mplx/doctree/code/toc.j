@@ -17,10 +17,10 @@ func entry(h as doctree.Node) {
 }
 
 # Give every h2 an id; put a list of links to them after the h1.
-func withToc(doc as doctree.Node) {
+func withToc(docArg as doctree.Node) {
     def toc as doctree.Node init doctree.Node{kind: "list"};
     def body as list of doctree.Node init [];
-    for (def n in doctree.children($doc)) {
+    for (def n in doctree.children($docArg)) {
         if ($n.kind == "heading" and $n.level == 2) {
             $n.attrs["id"] = slug(doctree.text($n));
             $toc.children[] = entry($n);

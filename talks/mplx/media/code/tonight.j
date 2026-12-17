@@ -19,13 +19,12 @@ def struct Choice {
 };
 
 # Jellyfin knows the files; TMDB knows the film.
-func lookUp(t as tmdb.Client, item as jellyfin.Item) {
+func lookUp(tArg as tmdb.Client, item as jellyfin.Item) {
     def c as Choice init Choice{item: $item, minutes: 0, rating: 0.0, line: ""};
     try {
-        def hits as tmdb.MoviePage init tmdb.searchMoviesInYear($t, $item.name,
-            $item.year, 1);
+        def hits as tmdb.MoviePage init tmdb.searchMoviesInYear($tArg, $item.name, $item.year, 1);
         if (len($hits.results) > 0) {
-            def m as tmdb.Movie init tmdb.movie($t, $hits.results[0].id);
+            def m as tmdb.Movie init tmdb.movie($tArg, $hits.results[0].id);
             $c.minutes = $m.runtime;
             $c.rating = $m.voteAverage;
             $c.line = $m.tagline;
@@ -61,12 +60,18 @@ if ($cli.done) {
 }
 def budget as int init args.asInt($cli, "minutes");
 def jf as jellyfin.Client init jellyfin.login(
-    jellyfin.withDevice(jellyfin.client("http://127.0.0.1:18096"), "Tonight",
-        "laptop", "tonight-laptop"),
-    "jen", os.getEnv("JELLYFIN_PASSWORD"));
+    jellyfin.withDevice(
+        jellyfin.client("http://127.0.0.1:18096"),
+        "Tonight",
+        "laptop",
+        "tonight-laptop"),
+    "jen",
+    os.getEnv("JELLYFIN_PASSWORD"));
 def t as tmdb.Client init tmdb.clientFromEnv();
-def unwatched as list of jellyfin.Item init jellyfin.allItems($jf,
-    ["includeItemTypes=Movie", "recursive=true", "isPlayed=false"], 500);
+def unwatched as list of jellyfin.Item init jellyfin.allItems(
+    $jf,
+    ["includeItemTypes=Movie", "recursive=true", "isPlayed=false"],
+    500);
 
 def best as Choice;
 def found as bool init false;
@@ -77,8 +82,7 @@ for (def item in $unwatched) {
     if ($fits) {
         $mark = "+";
     }
-    io.printf("%s %s|pad=22 %d|pad=3 min  %f|prec=1\n", $mark, $item.name,
-        $c.minutes, $c.rating);
+    io.printf("%s %s|pad=22 %d|pad=3 min  %f|prec=1\n", $mark, $item.name, $c.minutes, $c.rating);
     if ($fits and (not $found or $c.rating > $best.rating)) {
         $best = $c;
         $found = true;
@@ -88,8 +92,12 @@ if (not $found) {
     io.printf("%s\n", gameInstead());
     exit 0;
 }
-io.printf("tonight: %s (%d), %d min. %s\n", $best.item.name, $best.item.year,
-    $best.minutes, $best.line);
+io.printf(
+    "tonight: %s (%d), %d min. %s\n",
+    $best.item.name,
+    $best.item.year,
+    $best.minutes,
+    $best.line);
 if (args.asBool($cli, "mark")) {
     jellyfin.setPlayed($jf, $best.item.id, true);
     io.printf("marked as watched in Jellyfin\n");

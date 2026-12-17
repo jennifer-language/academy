@@ -20,45 +20,50 @@ func combine(ssX as bytes, ssK as bytes, ephX as bytes, ct as bytes, toX as byte
     return crypto.deriveKey("hkdf-sha256", $ikm, binary.make(0), 32, crypto.KdfParams{info: $info});
 }
 
-func seal(msg as bytes, toX as bytes, toK as bytes) {
+func seal(msgArg as bytes, toX as bytes, toK as bytes) {
     def eph as crypto.Keypair init crypto.keypair("x25519");
     def ssX as bytes init crypto.agree("x25519", $eph.private, $toX);
     def enc as crypto.Encapsulation init crypto.encapsulate("mlkem768", $toK);
     def key as bytes init combine($ssX, $enc.sharedSecret, $eph.public, $enc.ciphertext, $toX);
     def nonce as bytes init crypto.randBytes(24);
-    def ct as bytes init crypto.encrypt("xchacha20-poly1305", $msg, $key, $nonce, binary.make(0));
+    def ct as bytes init crypto.encrypt(
+        "xchacha20-poly1305",
+        $msgArg,
+        $key,
+        $nonce,
+        binary.make(0));
     return binary.join([$eph.public, $enc.ciphertext, $nonce, $ct]);
 }
 
-func open(box as bytes, me as Recipient) {
-    if (len($box) < 32 + 1088 + 24 + 16) {
+func open(boxArg as bytes, me as Recipient) {
+    if (len($boxArg) < 32 + 1088 + 24 + 16) {
         throw Error{kind: "crypto", message: "box too short"};
     }
-    def ephX as bytes init $box[0..32];
-    def ct as bytes init $box[32..1120];
+    def ephX as bytes init $boxArg[0..32];
+    def ct as bytes init $boxArg[32..1120];
     def ssX as bytes init crypto.agree("x25519", $me.x.private, $ephX);
     def ssK as bytes init crypto.decapsulate("mlkem768", $ct, $me.k.private);
     def key as bytes init combine($ssX, $ssK, $ephX, $ct, $me.x.public);
     return crypto.decrypt(
         "xchacha20-poly1305",
-        $box[1144..len($box)],
+        $boxArg[1144..len($boxArg)],
         $key,
-        $box[1120..1144],
+        $boxArg[1120..1144],
         binary.make(0));
 }
 
 # The trap: ML-KEM never fails to decapsulate, so without an AEAD
 # a wrong key decrypts to garbage instead of an error.
-func naiveSeal(msg as bytes, toK as bytes) {
+func naiveSeal(msgArg as bytes, toK as bytes) {
     def enc as crypto.Encapsulation init crypto.encapsulate("mlkem768", $toK);
     def iv as bytes init crypto.randBytes(16);
-    def ct as bytes init crypto.blockEncrypt("aes-ctr", $msg, $enc.sharedSecret, $iv);
+    def ct as bytes init crypto.blockEncrypt("aes-ctr", $msgArg, $enc.sharedSecret, $iv);
     return binary.join([$enc.ciphertext, $iv, $ct]);
 }
 
-func naiveOpen(box as bytes, priv as bytes) {
-    def ss as bytes init crypto.decapsulate("mlkem768", $box[0..1088], $priv);
-    return crypto.blockDecrypt("aes-ctr", $box[1104..len($box)], $ss, $box[1088..1104]);
+func naiveOpen(boxArg as bytes, priv as bytes) {
+    def ss as bytes init crypto.decapsulate("mlkem768", $boxArg[0..1088], $priv);
+    return crypto.blockDecrypt("aes-ctr", $boxArg[1104..len($boxArg)], $ss, $boxArg[1088..1104]);
 }
 
 def bob as Recipient init Recipient{x: crypto.keypair("x25519"), k: crypto.keypair("mlkem768")};

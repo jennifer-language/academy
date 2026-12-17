@@ -92,9 +92,9 @@ func groupOf(file as string) {
  * In GitHub Actions: one `::error` annotation per finding, on its file and
  * line, and the findings grouped by talk in the job summary.
  */
-func annotate(findings as list of rules.Finding) {
+func annotate(findingsArg as list of rules.Finding) {
     def groups as list of string;
-    for (def f in $findings) {
+    for (def f in $findingsArg) {
         def where as string init "file=" + ghEscape($f.file, true);
         if ($f.line > 0) {
             $where = $where + ",line=" + convert.toString($f.line);
@@ -104,13 +104,13 @@ func annotate(findings as list of rules.Finding) {
             $groups[] = groupOf($f.file);
         }
     }
-    if (not os.hasEnv("GITHUB_STEP_SUMMARY") or len($findings) == 0) {
+    if (not os.hasEnv("GITHUB_STEP_SUMMARY") or len($findingsArg) == 0) {
         return;
     }
-    def md as string init "## Talk checks: " + convert.toString(len($findings)) + " problem(s)\n";
+    def md as string init "## Talk checks: " + convert.toString(len($findingsArg)) + " problem(s)\n";
     for (def g in $groups) {
         $md = $md + "\n### `" + $g + "`\n\n";
-        for (def f in $findings) {
+        for (def f in $findingsArg) {
             if (groupOf($f.file) != $g) {
                 continue;
             }

@@ -9,16 +9,16 @@ use io;
 use math;
 use time;
 
-def const PAGE_W as int init 842;   # A4 landscape
+def const PAGE_W as int init 842; # A4 landscape
 def const PAGE_H as int init 595;
 def const MARGIN as int init 40;
-def const RIGHT as int init 802;    # PAGE_W - MARGIN
+def const RIGHT as int init 802; # PAGE_W - MARGIN
 def const FONT as string init "Helvetica";
 def const BOLD as string init "Helvetica-Bold";
 def const SIZE as int init 8;
-def const ROW as int init 12;       # baseline to baseline
-def const TOP as int init 520;      # first row's baseline
-def const BOTTOM as int init 60;    # keep clear for the footer
+def const ROW as int init 12; # baseline to baseline
+def const TOP as int init 520; # first row's baseline
+def const BOTTOM as int init 60; # keep clear for the footer
 def const TITLE as string init "Stock list, November 2026";
 
 # The columns: x of a left-aligned column, right edge of a numeric one.
@@ -38,21 +38,22 @@ def struct Item {
     cents as int
 };
 
-def struct Cursor { page as pdf.Page, y as int };
+def struct Cursor {
+    page as pdf.Page,
+    y as int
+};
 
 func width(font as string, s as string) {
     return math.ceil(pdf.measureText($font, SIZE, $s));
 }
 
-func rightText(pg as pdf.Page, right as int, y as int,
-        font as string, s as string) {
+func rightText(pg as pdf.Page, right as int, y as int, font as string, s as string) {
     def x as int init $right - width($font, $s);
     return pdf.text($pg, $x, $y, $font, SIZE, $s);
 }
 
-func money(cents as int) {   # 1765045 gives "17,650.45"
-    return io.sprintf("%d|group=3|sep=,.%d|pad=2|fill=0",
-        $cents // 100, $cents % 100);
+func money(cents as int) { # 1765045 gives "17,650.45"
+    return io.sprintf("%d|group=3|sep=,.%d|pad=2|fill=0", $cents // 100, $cents % 100);
 }
 
 func clip(s as string, max as int) {
@@ -82,14 +83,12 @@ func newPage() {
 }
 
 # Draws one row below the cursor and returns the cursor moved down.
-func row(c as Cursor, it as Item) {
-    def y as int init $c.y - ROW;
-    def pg as pdf.Page init $c.page;
+func row(cArg as Cursor, it as Item) {
+    def y as int init $cArg.y - ROW;
+    def pg as pdf.Page init $cArg.page;
     $pg = pdf.text($pg, COL_SKU, $y, FONT, SIZE, $it.sku);
-    $pg = pdf.text($pg, COL_PRODUCT, $y, FONT, SIZE,
-        clip(pdf.toWinAnsi($it.name, "?"), PRODUCT_W));
-    $pg = pdf.text($pg, COL_STORE, $y, FONT, SIZE,
-        pdf.toWinAnsi($it.store, "?"));
+    $pg = pdf.text($pg, COL_PRODUCT, $y, FONT, SIZE, clip(pdf.toWinAnsi($it.name, "?"), PRODUCT_W));
+    $pg = pdf.text($pg, COL_STORE, $y, FONT, SIZE, pdf.toWinAnsi($it.store, "?"));
     $pg = rightText($pg, COL_QTY, $y, FONT, io.sprintf("%d", $it.qty));
     $pg = rightText($pg, COL_PRICE, $y, FONT, money($it.cents));
     $pg = rightText($pg, COL_VALUE, $y, FONT, money($it.qty * $it.cents));
@@ -98,8 +97,7 @@ func row(c as Cursor, it as Item) {
 
 func footer(pg as pdf.Page, n as int, total as int) {
     def out as pdf.Page init pdf.line($pg, MARGIN, 45, RIGHT, 45);
-    $out = pdf.text($out, MARGIN, 32, FONT, SIZE,
-        "Example Hardware Ltd.");
+    $out = pdf.text($out, MARGIN, 32, FONT, SIZE, "Example Hardware Ltd.");
     return rightText($out, RIGHT, 32, FONT, "Page {$n} of {$total}");
 }
 
@@ -132,11 +130,11 @@ def items as list of Item init stock();
 def pages as list of pdf.Page init [];
 def c as Cursor init newPage();
 for (def it in $items) {
-    if ($c.y - ROW < BOTTOM) {          # the next row would not fit
+    if ($c.y - ROW < BOTTOM) { # the next row would not fit
         $pages[] = $c.page;
         $c = newPage();
     }
-    $c = row($c, $it);                  # draws one row, y - ROW
+    $c = row($c, $it); # draws one row, y - ROW
 }
 $pages[] = $c.page;
 io.printf("%d rows on %d pages\n", len($items), len($pages));

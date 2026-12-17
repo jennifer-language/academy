@@ -13,20 +13,20 @@ def const LED as int init 17;
 def const LIMIT as float init 22.0;
 def const NL as bytes init encoding.encode("utf-8", "\n");
 
-func ask(port as serial.Port, cmd as string) {
-    serial.write($port, encoding.encode("utf-8", $cmd + "\n"));
-    serial.setReadDeadline($port, 500);
+func ask(portArg as serial.Port, cmd as string) {
+    serial.write($portArg, encoding.encode("utf-8", $cmd + "\n"));
+    serial.setReadDeadline($portArg, 500);
     def buf as bytes;
     while (not binary.contains($buf, NL)) {
-        $buf = binary.concat($buf, serial.read($port, 64));
+        $buf = binary.concat($buf, serial.read($portArg, 64));
     }
-    serial.setReadDeadline($port, 0);
+    serial.setReadDeadline($portArg, 0);
     return strings.trim(encoding.decode("utf-8", $buf));
 }
 
 # sample asks for one reading: "TEMP 21.4" gives 21.4.
-func sample(port as serial.Port) {
-    def reply as string init ask($port, "TEMP?");
+func sample(portArg as serial.Port) {
+    def reply as string init ask($portArg, "TEMP?");
     if (not strings.startsWith($reply, "TEMP ")) {
         throw Error{kind: "mcu", message: "bad reply: {$reply}"};
     }

@@ -22,17 +22,17 @@ def struct Step {
     problem as string
 };
 
-func newName(file as string, style as string) {
-    def stem as string init texttransform.toCase(path.stem($file), $style);
+func newName(file as string, styleArg as string) {
+    def stem as string init texttransform.toCase(path.stem($file), $styleArg);
     def ext as string init strings.lower(path.ext($file));
     return path.join(path.dir($file), $stem + $ext);
 }
 
-func plan(file as string, style as string) {
+func plan(file as string, styleArg as string) {
     if (not fs.isFile($file)) {
         return Step{file: $file, target: "", problem: "not a file"};
     }
-    def target as string init newName($file, $style);
+    def target as string init newName($file, $styleArg);
     return Step{file: $file, target: $target, problem: ""};
 }
 
@@ -46,11 +46,11 @@ func buildParser() {
     return args.version($p, "tidy 1.0.0");
 }
 
-func logLevel(verbose as int) {
-    if ($verbose >= 2) {
+func logLevel(verboseArg as int) {
+    if ($verboseArg >= 2) {
         return "debug";
     }
-    if ($verbose == 1) {
+    if ($verboseArg == 1) {
         return "info";
     }
     return "warn";

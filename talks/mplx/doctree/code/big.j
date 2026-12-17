@@ -8,8 +8,8 @@ def section as string init "## Section\n\nSome *text* with `code` and a [link](a
     "- one\n- two\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n";
 def md as string init strings.replicate($section, 400);
 
-func ms(t0 as int) {
-    return time.unixMilliseconds(time.now()) - $t0;
+func ms(t0Arg as int) {
+    return time.unixMilliseconds(time.now()) - $t0Arg;
 }
 
 def t0 as int init time.unixMilliseconds(time.now());

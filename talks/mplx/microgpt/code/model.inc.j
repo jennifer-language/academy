@@ -117,9 +117,9 @@ func setVocab(vocab as string) {
 }
 
 # buildVocab derives the sorted unique-character vocabulary from the documents.
-func buildVocab(docs as list of string) {
+func buildVocab(docsArg as list of string) {
     def chars as list of string init [];
-    for (def doc in $docs) {
+    for (def doc in $docsArg) {
         for (def ch in strings.chars($doc)) {
             if (not lists.contains($chars, $ch)) {
                 $chars[] = $ch;
@@ -364,7 +364,7 @@ func sampleWeighted(weights as list of float) {
 }
 
 # generateName autoregressively samples one name at the given temperature.
-func generateName(temperature as float) {
+func generateName(temperatureArg as float) {
     resetTo($numParams);
     resetKV();
     def tokenId as int init $bos;
@@ -374,7 +374,7 @@ func generateName(temperature as float) {
         def logits as list of int init gpt($tokenId, $posId);
         def scaled as list of int init [];
         for (def l in $logits) {
-            $scaled[] = mulc($l, 1.0 / $temperature);
+            $scaled[] = mulc($l, 1.0 / $temperatureArg);
         }
         def probs as list of int init softmaxNodes($scaled);
         def weights as list of float init [];

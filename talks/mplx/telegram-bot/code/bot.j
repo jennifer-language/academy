@@ -37,78 +37,92 @@ func roll(spec as string) {
 
 func keyboard() {
     def rows as list of list of telegram.Button init
-        [[telegram.inlineButton("Roll 1d6", "roll:1d6"),
-          telegram.inlineButton("Roll 2d6", "roll:2d6")],
-         [telegram.urlButton("Jennifer", "https://jennifer-lang.dev/")]];
+        [
+        [
+            telegram.inlineButton("Roll 1d6", "roll:1d6"),
+            telegram.inlineButton("Roll 2d6", "roll:2d6")
+        ],
+        [telegram.urlButton("Jennifer", "https://jennifer-lang.dev/")]
+    ];
     return $rows;
 }
 
 # reply sends a text, waiting out flood control up to three times
-func reply(b as telegram.Bot, chatId as int, text as string) {
+func reply(bArg as telegram.Bot, chatId as int, text as string) {
     for (def attempt in 0..3) {
         try {
-            return telegram.sendMessage($b, $chatId, $text);
+            return telegram.sendMessage($bArg, $chatId, $text);
         } catch (e) {
-            if ($e.kind != "telegram") { throw $e; }
+            if ($e.kind != "telegram") {
+                throw $e;
+            }
             io.printf("flood control: wait %d s\n", $e.retryAfter);
-            if (not telegram.waitForRetry($e, 60)) { throw $e; }
+            if (not telegram.waitForRetry($e, 60)) {
+                throw $e;
+            }
         }
     }
     throw Error{kind: "limit", message: "reply: still flood-limited after 3 tries"};
 }
 
-func sendLogo(b as telegram.Bot, chatId as int) {
-    telegram.sendChatAction($b, $chatId, "upload_photo");
-    telegram.sendPhotoFile($b, $chatId, "jennifer-logo.png", "image/png");
+func sendLogo(bArg as telegram.Bot, chatId as int) {
+    telegram.sendChatAction($bArg, $chatId, "upload_photo");
+    telegram.sendPhotoFile($bArg, $chatId, "jennifer-logo.png", "image/png");
 }
 
-func onCommand(b as telegram.Bot, msg as telegram.Message, updateId as int) {
+func onCommand(bArg as telegram.Bot, msg as telegram.Message, updateId as int) {
     def words as list of string init regex.split('\s+', strings.trim($msg.text));
     if (not strings.startsWith($words[0], "/")) {
-        io.printf("<- %d text\n", $updateId);    # never log what users write
+        io.printf("<- %d text\n", $updateId); # never log what users write
     } else {
         io.printf("<- %d %s\n", $updateId, strings.join($words, " "));
     }
     def arg as string init "1d6";
-    if (len($words) > 1) { $arg = $words[1]; }
-    def cmd as string init strings.split($words[0], "@")[0];   # /roll@bot
+    if (len($words) > 1) {
+        $arg = $words[1];
+    }
+    def cmd as string init strings.split($words[0], "@")[0]; # /roll@bot
     def id as int init $msg.chatId;
     match ($cmd) {
-        when "/start" {
-            telegram.sendMessageWithKeyboard($b, $id, START, keyboard());
-        }
-        when "/help" { reply($b, $id, HELP); }
-        when "/roll" { reply($b, $id, roll($arg)); }   # 2nd word or 1d6
-        when "/logo" { sendLogo($b, $id); }
-        else { reply($b, $id, HELP); }
+        when "/start" { telegram.sendMessageWithKeyboard($bArg, $id, START, keyboard()); }
+        when "/help" { reply($bArg, $id, HELP); }
+        when "/roll" { reply($bArg, $id, roll($arg)); } # 2nd word or 1d6
+        when "/logo" { sendLogo($bArg, $id); }
+        else { reply($bArg, $id, HELP); }
     }
 }
 
-func onButton(b as telegram.Bot, q as telegram.CallbackQuery, updateId as int) {
+func onButton(bArg as telegram.Bot, q as telegram.CallbackQuery, updateId as int) {
     io.printf("<- %d button %s\n", $updateId, $q.data);
-    telegram.answerCallbackQuery($b, $q.id, "");
+    telegram.answerCallbackQuery($bArg, $q.id, "");
     if (strings.startsWith($q.data, "roll:") and $q.chatId != 0) {
         # the roll replaces the text above the buttons; the buttons stay
-        telegram.editMessageTextWithKeyboard($b, $q.chatId, $q.messageId,
-            roll($q.data[5..]), keyboard());
+        telegram.editMessageTextWithKeyboard(
+            $bArg,
+            $q.chatId,
+            $q.messageId,
+            roll($q.data[5..]),
+            keyboard());
     }
 }
 
-func onUpdate(b as telegram.Bot, u as telegram.Update) {
+func onUpdate(bArg as telegram.Bot, u as telegram.Update) {
     if ($u.kind == "callback_query") {
-        onButton($b, $u.callbackQuery, $u.updateId);
+        onButton($bArg, $u.callbackQuery, $u.updateId);
     } elseif ($u.hasMessage and $u.message.text != "") {
-        onCommand($b, $u.message, $u.updateId);
+        onCommand($bArg, $u.message, $u.updateId);
     }
 }
 
 # handle runs one update; a failure is logged and skipped
-func handle(b as telegram.Bot, u as telegram.Update) {
+func handle(bArg as telegram.Bot, u as telegram.Update) {
     try {
-        onUpdate($b, $u);
+        onUpdate($bArg, $u);
     } catch (e) {
-        io.printf("update failed (%s): %s\n", $e.kind,
-            telegram.redactToken($e.message, $b.token));
+        io.printf(
+            "update failed (%s): %s\n",
+            $e.kind,
+            telegram.redactToken($e.message, $bArg.token));
     }
 }
 
@@ -126,20 +140,22 @@ if (os.getEnv("TELEGRAM_API") != "") {
 }
 def me as telegram.User init telegram.getMe($b);
 io.printf("running as @%s\n", $me.username);
-telegram.setMyCommands($b, [
-    telegram.botCommand("start", "Show the dice buttons"),
-    telegram.botCommand("roll", "Roll dice, e.g. /roll 2d6"),
-    telegram.botCommand("logo", "Send the Jennifer logo"),
-    telegram.botCommand("help", "What I understand")
-]);
+telegram.setMyCommands(
+    $b,
+    [
+        telegram.botCommand("start", "Show the dice buttons"),
+        telegram.botCommand("roll", "Roll dice, e.g. /roll 2d6"),
+        telegram.botCommand("logo", "Send the Jennifer logo"),
+        telegram.botCommand("help", "What I understand")
+    ]);
 
-os.catchSignal("term");          # before the loop
+os.catchSignal("term"); # before the loop
 os.catchSignal("int");
 def offset as int init 0;
 def running as bool init true;
 while ($running) {
     def updates as list of telegram.Update init [];
-    try {                                   # in the while loop
+    try { # in the while loop
         $updates = telegram.getUpdates($b, $offset, POLL_SECONDS);
     } catch (e) {
         def why as string init telegram.redactToken($e.message, $token);
@@ -148,13 +164,15 @@ while ($running) {
     }
     for (def u in $updates) {
         $offset = $u.updateId + 1;
-        handle($b, $u);      # try { onUpdate(...) } catch: log, go on
+        handle($b, $u); # try { onUpdate(...) } catch: log, go on
     }
-    if (os.gotSignal("term") or os.gotSignal("int")) { $running = false; }
+    if (os.gotSignal("term") or os.gotSignal("int")) {
+        $running = false;
+    }
 }
 # confirm the last batch, so a restart does not see it again
 try {
-    telegram.getUpdates($b, $offset, 0);   # after it, in a try
+    telegram.getUpdates($b, $offset, 0); # after it, in a try
 } catch (e) {
     io.printf("final poll failed (%s)\n", $e.kind);
 }

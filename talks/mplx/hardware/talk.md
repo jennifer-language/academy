@@ -486,8 +486,8 @@ about 4 mA, which is plenty.
 def const LED as int init 17;
 def const LIMIT as float init 22.0;
 
-func sample(port as serial.Port) {
-    def reply as string init ask($port, "TEMP?");
+func sample(portArg as serial.Port) {
+    def reply as string init ask($portArg, "TEMP?");
     if (not strings.startsWith($reply, "TEMP ")) {
         throw Error{kind: "mcu", message: "bad reply: {$reply}"};
     }

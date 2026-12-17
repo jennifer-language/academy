@@ -14,11 +14,13 @@ func delta32(prev as int, cur as int) {
     return $cur + WRAP32 - $prev;
 }
 
-func sample(c as snmp.Client, i as string) {
-    return snmp.get($c, [UPTIME, IN + $i, OUT + $i]);
+func sample(cArg as snmp.Client, i as string) {
+    return snmp.get($cArg, [UPTIME, IN + $i, OUT + $i]);
 }
 
-def c as snmp.Client init snmp.clientWith("127.0.0.1", "public",
+def c as snmp.Client init snmp.clientWith(
+    "127.0.0.1",
+    "public",
     snmp.Options{port: 16161, timeoutMs: 2000, attempts: 2});
 def a as list of snmp.Varbind init sample($c, "2");
 time.sleep(time.fromSeconds(5));
@@ -26,6 +28,5 @@ def b as list of snmp.Varbind init sample($c, "2");
 def secs as float init ($b[0].number - $a[0].number) / 100.0;
 def bytesIn as int init delta32($a[1].number, $b[1].number);
 def mbit as float init $bytesIn * 8 / $secs / 1000000.0;
-io.printf("%d octets in %f|prec=2 s: %f|prec=2 Mbit/s\n", $bytesIn,
-    $secs, $mbit);
+io.printf("%d octets in %f|prec=2 s: %f|prec=2 Mbit/s\n", $bytesIn, $secs, $mbit);
 io.printf("after a wrap: %d\n", delta32(4294967000, 704));

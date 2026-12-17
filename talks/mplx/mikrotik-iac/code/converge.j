@@ -19,8 +19,8 @@ use task;
 
 import "@deckyard/routeros/" as mt;
 
-def const LIMIT as int init 4;          # devices converged at once
-def const OWNER as string init "iac:";  # comment prefix of our rows
+def const LIMIT as int init 4; # devices converged at once
+def const OWNER as string init "iac:"; # comment prefix of our rows
 
 def struct Device {
     name as string,
@@ -40,7 +40,9 @@ def struct Report {
 # --- loading the desired state ---
 
 func optionalBool(doc as toml.Value, at as string, fallback as bool) {
-    if (toml.has($doc, $at)) { return toml.asBool($doc, $at); }
+    if (toml.has($doc, $at)) {
+        return toml.asBool($doc, $at);
+    }
     return $fallback;
 }
 
@@ -54,11 +56,17 @@ func load(file as string) {
         allowInsecureAuth: optionalBool($doc, "/allowInsecureAuth", false),
         state: []
     };
-    if (toml.has($doc, "/port")) { $d.port = toml.asInt($doc, "/port"); }
-    $d.state[] = mt.Desired{menu: mt.singleMenu(mt.SYSTEM_IDENTITY_PATH),
-        rows: [{"name": toml.asString($doc, "/identity")}]};
-    $d.state[] = mt.Desired{menu: mt.singleMenu(mt.DNS_PATH),
-        rows: [{"servers": toml.asString($doc, "/dns")}]};
+    if (toml.has($doc, "/port")) {
+        $d.port = toml.asInt($doc, "/port");
+    }
+    $d.state[] = mt.Desired{
+        menu: mt.singleMenu(mt.SYSTEM_IDENTITY_PATH),
+        rows: [{"name": toml.asString($doc, "/identity")}]
+    };
+    $d.state[] = mt.Desired{
+        menu: mt.singleMenu(mt.DNS_PATH),
+        rows: [{"servers": toml.asString($doc, "/dns")}]
+    };
     def paths as list of string;
     def rows as map of string to list of map of string to string;
     for (def i in 0..toml.length($doc, "/item")) {
@@ -66,7 +74,9 @@ func load(file as string) {
         def p as string init toml.asString($doc, $at + "/path");
         def row as map of string to string;
         for (def k in toml.keys($doc, $at)) {
-            if ($k != "path") { $row[$k] = toml.asString($doc, $at + "/" + $k); }
+            if ($k != "path") {
+                $row[$k] = toml.asString($doc, $at + "/" + $k);
+            }
         }
         if (not lists.contains($paths, $p)) {
             $paths[] = $p;
@@ -82,7 +92,7 @@ func load(file as string) {
 
 # --- one device: plan, dry run, back up, apply, verify ---
 
-func converge(d as Device, dryRun as bool) {
+func converge(d as Device, dryRunArg as bool) {
     def c as mt.Client init mt.connectWith(
         $d.host,
         $d.port,
@@ -92,12 +102,16 @@ func converge(d as Device, dryRun as bool) {
         $d.allowInsecureAuth);
     defer mt.disconnect($c);
     def p as mt.Plan init mt.plan($c, OWNER, $d.state);
-    if (len($p.changes) == 0 and len($p.conflicts) == 0) { return ["in sync"]; }
+    if (len($p.changes) == 0 and len($p.conflicts) == 0) {
+        return ["in sync"];
+    }
     def lines as list of string init strings.split(strings.trimRight(mt.formatPlan($p)), "\n");
-    if ($dryRun) { return $lines; }
+    if ($dryRunArg) {
+        return $lines;
+    }
     def stamp as string init time.format(time.now(), "%Y%m%d-%H%M%S");
     mt.saveBackupWith($c, "iac-" + $stamp, os.getEnv("MT_BACKUP_PASSWORD"));
-    mt.apply($c, $p);                       # undoes and rethrows on a failure
+    mt.apply($c, $p); # undoes and rethrows on a failure
     if (len(mt.plan($c, OWNER, $d.state).changes) > 0) {
         throw Error{kind: "value", message: "not converged"};
     }
@@ -105,16 +119,19 @@ func converge(d as Device, dryRun as bool) {
     return $lines;
 }
 
-func runDevice(file as string, dryRun as bool) {
-    def r as Report init Report{name: strings.replace(path.base($file), ".toml", ""),
-        ok: false, lines: []};
-    try {                                   # in runDevice()
-        $r.lines = converge(load($file), $dryRun);
+func runDevice(file as string, dryRunArg as bool) {
+    def r as Report init Report{
+        name: strings.replace(path.base($file), ".toml", ""),
+        ok: false,
+        lines: []
+    };
+    try { # in runDevice()
+        $r.lines = converge(load($file), $dryRunArg);
         $r.ok = true;
     } catch (e) {
-        if ($e.kind == "mikrotik") {        # mikrotik.MikrotikError
+        if ($e.kind == "mikrotik") { # mikrotik.MikrotikError
             $r.lines = ["refused, rolled back: " + $e.routerMessage];
-        } elseif ($e.kind == "net") {       # net.NetError
+        } elseif ($e.kind == "net") { # net.NetError
             $r.lines = ["unreachable: " + $e.reason];
         } else {
             $r.lines = [$e.kind + ": " + $e.message];
@@ -123,13 +140,15 @@ func runDevice(file as string, dryRun as bool) {
     return $r;
 }
 
-func worker(jobs as channel of string, dryRun as bool) {
+func worker(jobsArg as channel of string, dryRunArg as bool) {
     def out as list of Report;
-    while (true) {                          # in worker()
+    while (true) { # in worker()
         try {
-            $out[] = runDevice(channel.recv($jobs), $dryRun);
+            $out[] = runDevice(channel.recv($jobsArg), $dryRunArg);
         } catch (e) {
-            if ($e.kind != "closed") { throw $e; }
+            if ($e.kind != "closed") {
+                throw $e;
+            }
             return $out;
         }
     }
@@ -148,27 +167,39 @@ for (def a in os.ARGS[1..]) {
 }
 if (len($files) == 0) {
     for (def f in lists.sort(fs.list("devices"))) {
-        if (strings.endsWith($f, ".toml")) { $files[] = "devices/" + $f; }
+        if (strings.endsWith($f, ".toml")) {
+            $files[] = "devices/" + $f;
+        }
     }
 }
 
 def jobs as channel of string init channel.make(len($files));
 def workers as list of task of list of Report;
-for (def f in $files) { channel.send($jobs, $f); }
+for (def f in $files) {
+    channel.send($jobs, $f);
+}
 channel.close($jobs);
 for (def n in 0..LIMIT) {
-    $workers[] = spawn { return worker($jobs, $dryRun); };
+    $workers[] = spawn {
+        return worker($jobs, $dryRun);
+    };
 }
 
 def reports as map of string to Report;
 for (def w in $workers) {
-    for (def r in task.wait($w)) { $reports[$r.name] = $r; }
+    for (def r in task.wait($w)) {
+        $reports[$r.name] = $r;
+    }
 }
 def failed as int init 0;
 for (def name in lists.sort(maps.keys($reports))) {
     for (def line in $reports[$name].lines) {
         io.printf("%s  %s\n", $name, $line);
     }
-    if (not $reports[$name].ok) { $failed = $failed + 1; }
+    if (not $reports[$name].ok) {
+        $failed = $failed + 1;
+    }
 }
-if ($failed > 0) { exit 1; }
+if ($failed > 0) {
+    exit 1;
+}

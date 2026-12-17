@@ -24,20 +24,20 @@ def const NEXT as Suite init Suite{
     sign: "mldsa65"
 };
 
-func sealFor(s as Suite, msg as bytes, pub as bytes) as bytes {
-    return crypto.wrap($s.box, $msg, $pub);
+func sealFor(s as Suite, msgArg as bytes, pub as bytes) as bytes {
+    return crypto.wrap($s.box, $msgArg, $pub);
 }
 
 func openWith(s as Suite, box as bytes, priv as bytes) as bytes {
     return crypto.unwrap($s.box, $box, $priv);
 }
 
-func signWith(s as Suite, msg as bytes, priv as bytes) as bytes {
-    return crypto.sign($s.sign, $msg, $priv);
+func signWith(s as Suite, msgArg as bytes, priv as bytes) as bytes {
+    return crypto.sign($s.sign, $msgArg, $priv);
 }
 
-func checkWith(s as Suite, msg as bytes, sig as bytes, pub as bytes) as bool {
-    return crypto.verify($s.sign, $msg, $sig, $pub);
+func checkWith(s as Suite, msgArg as bytes, sig as bytes, pub as bytes) as bool {
+    return crypto.verify($s.sign, $msgArg, $sig, $pub);
 }
 
 def msg as bytes init encoding.encode("utf-8", "api key: PLACEHOLDER");

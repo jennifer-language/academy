@@ -63,8 +63,8 @@ def key as bytes init
     encoding.encode("utf-8", "PLACEHOLDER-hook-key");
 def mac as string init
     encoding.toText("hex", hash.hmac("sha256", $body, $key));
-func authentic(body as bytes, sent as string, key as bytes) {
-    def want as bytes init hash.hmac("sha256", $body, $key);
+func authentic(bodyArg as bytes, sent as string, keyArg as bytes) {
+    def want as bytes init hash.hmac("sha256", $bodyArg, $keyArg);
     return hash.equal($want, encoding.fromText("hex", $sent));
 }
 ```

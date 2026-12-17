@@ -15,11 +15,11 @@ func depth(n as doctree.Node) {
     return $d + 1;
 }
 
-func toPdf(doc as doctree.Node, o as doctree.PdfOptions) {
-    if (depth($doc) > PDF_MAX_DEPTH) {
+func toPdf(docArg as doctree.Node, o as doctree.PdfOptions) {
+    if (depth($docArg) > PDF_MAX_DEPTH) {
         throw Error{kind: "limit", message: "too deep for the PDF layout"};
     }
-    return doctree.renderPdf($doc, $o);
+    return doctree.renderPdf($docArg, $o);
 }
 
 def doc as doctree.Node init markdown.parse(strings.replicate(">", 20) + " x\n");

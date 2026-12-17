@@ -21,23 +21,23 @@ func txt(s as string) {
 }
 
 # "Figure N. " for the figure fig.
-func label(fig as doctree.Node, nums as map of string to int) {
-    def no as int init $nums["#" + doctree.attr($fig, "id")];
+func label(fig as doctree.Node, numsArg as map of string to int) {
+    def no as int init $numsArg["#" + doctree.attr($fig, "id")];
     return txt("Figure {$no}. ");
 }
 
 # Pass 2: rebuild the tree, numbering captions and references.
-func number(n as doctree.Node, nums as map of string to int) {
+func number(n as doctree.Node, numsArg as map of string to int) {
     def kids as list of doctree.Node init [];
     for (def c in doctree.children($n)) {
         if ($c.kind == "caption") {
-            $c.children = lists.concat([label($n, $nums)], $c.children);
+            $c.children = lists.concat([label($n, $numsArg)], $c.children);
         }
-        $kids[] = number($c, $nums);
+        $kids[] = number($c, $numsArg);
     }
     $n.children = $kids;
-    if ($n.kind == "link" and maps.has($nums, $n.url)) {
-        $n.children = [txt("Figure {$nums[$n.url]}")];
+    if ($n.kind == "link" and maps.has($numsArg, $n.url)) {
+        $n.children = [txt("Figure {$numsArg[$n.url]}")];
     }
     return $n;
 }

@@ -11,9 +11,9 @@ func b64(s as string) {
     return strings.replace($t, "=", "");
 }
 
-func attempt(name as string, token as string, key as bytes, p as jwt.Policy) {
+func attempt(name as string, token as string, key as bytes, pArg as jwt.Policy) {
     try {
-        jwt.verifyWith("EdDSA", $token, $key, $p);
+        jwt.verifyWith("EdDSA", $token, $key, $pArg);
         io.printf("%s: accepted\n", $name);
     } catch (e) {
         io.printf("%s: %s\n", $name, $e.message);

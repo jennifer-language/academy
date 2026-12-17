@@ -14,8 +14,8 @@ import "./alerts.j" as alerts;
 def const STATE as string init "diskcheck.state";
 
 # percent used of the filesystem holding path, from POSIX df
-func usedPercent(path as string) {
-    def r as os.Result init os.run(["df", "-P", "-k", $path]);
+func usedPercent(pathArg as string) {
+    def r as os.Result init os.run(["df", "-P", "-k", $pathArg]);
     if ($r.exitCode != 0) {
         throw Error{kind: "disk", message: "df failed: " + strings.trim($r.stderr)};
     }
@@ -43,29 +43,29 @@ func loadState() {
     return $out;
 }
 
-func saveState(state as map of string to string) {
+func saveState(stateArg as map of string to string) {
     def text as string init "";
-    for (def k in $state) {
-        $text = $text + $k + " " + $state[$k] + "\n";
+    for (def k in $stateArg) {
+        $text = $text + $k + " " + $stateArg[$k] + "\n";
     }
     fs.writeString(STATE + ".tmp", $text);
     fs.rename(STATE + ".tmp", STATE);
 }
 
-func severity(used as int, warn as int, crit as int) {
-    if ($used >= $crit) {
+func severity(usedArg as int, warnArg as int, critArg as int) {
+    if ($usedArg >= $critArg) {
         return "critical";
     }
-    if ($used >= $warn) {
+    if ($usedArg >= $warnArg) {
         return "warning";
     }
     return "ok";
 }
 
 # the severity last reported for key; "ok" for a new key
-func stateOf(state as map of string to string, key as string) {
-    if (maps.has($state, $key)) {
-        return $state[$key];
+func stateOf(stateArg as map of string to string, keyArg as string) {
+    if (maps.has($stateArg, $keyArg)) {
+        return $stateArg[$keyArg];
     }
     return "ok";
 }
