@@ -6,7 +6,7 @@
  * one sitting: every `shout` fence is handed to an external program (`awk` by
  * default), and its output replaces the fence as a `text` fence.
  *
- * It speaks the plugin contract, api 1, without Grimoire's plugin kit, so each
+ * It speaks the plugin contract, api 1, without the plugin kit, so each
  * step is visible: read the request, check it, read the settings, find the
  * fences, run the program with caps and a timeout, reply with the chapters it
  * changed.
@@ -34,13 +34,16 @@ def const MAX_SOURCE as int init 65536;
 def const MAX_OUTPUT as int init 1048576;
 def const MAX_FENCES as int init 200;
 
-# The timeout a book may set, in milliseconds, and the default.
+# The time limit a book may set for one run of the program, in milliseconds,
+# and the default.
 def const DEFAULT_TIMEOUT as int init 10000;
 def const MAX_TIMEOUT as int init 60000;
 
-# The settings this plugin reads, and the keys the host itself uses.
-def const SETTINGS as list of string init ["program", "timeout"];
-def const HOST_KEYS as list of string init ["command", "args"];
+# The settings this plugin reads, and the keys the hosts read themselves:
+# Grimoire passes `command` and `args` through, Cantrip `module` too, and
+# `timeout` is Grimoire's limit on a program plugin, in seconds.
+def const SETTINGS as list of string init ["program", "timeoutMs"];
+def const HOST_KEYS as list of string init ["command", "args", "module", "timeout"];
 
 # --- errors ------------------------------------------------------------
 
@@ -60,7 +63,7 @@ func failAt(kind as string, chapter as string, line as int, message as string) {
  * @return {json.Value} the request
  * @throws {Error} kind "plugin" for an empty request, another api or kind
  */
-export func request(text as string) {
+export func request(text as string) as json.Value {
     if (strings.trim($text) == "") {
         fail("no request on stdin; grimoire or cantrip runs this program");
     }
@@ -77,11 +80,11 @@ export func request(text as string) {
 /**
  * What the plugin's table says, checked.
  * @field program {string} the program each fence is handed to
- * @field timeout {int} milliseconds one run may take
+ * @field timeoutMs {int} milliseconds one run of the program may take
  */
 export def struct Settings {
     program as string,
-    timeout as int
+    timeoutMs as int
 };
 
 /**
@@ -91,15 +94,15 @@ export def struct Settings {
  * @return {Settings} the settings, defaults filled in
  * @throws {Error} kind "plugin" for a bad setting
  */
-export func settingsOf(req as json.Value) {
-    def out as Settings init Settings{program: "awk", timeout: DEFAULT_TIMEOUT};
+export func settingsOf(req as json.Value) as Settings {
+    def out as Settings init Settings{program: "awk", timeoutMs: DEFAULT_TIMEOUT};
     def at as string init "/plugin/settings";
     if (json.typeOf($req, $at) != "map") {
         return $out;
     }
     for (def key in json.keys($req, $at)) {
         if (not (inList(SETTINGS, $key) or inList(HOST_KEYS, $key))) {
-            fail("unknown setting `{$key}`; the settings are program, timeout");
+            fail("unknown setting `{$key}`; the settings are program, timeoutMs");
         }
     }
     if (json.has($req, $at + "/program")) {
@@ -108,17 +111,17 @@ export func settingsOf(req as json.Value) {
         }
         $out.program = json.asString($req, $at + "/program");
     }
-    if (json.has($req, $at + "/timeout")) {
-        if (json.typeOf($req, $at + "/timeout") != "int") {
-            fail("setting `timeout` must be a whole number of milliseconds");
+    if (json.has($req, $at + "/timeoutMs")) {
+        if (json.typeOf($req, $at + "/timeoutMs") != "int") {
+            fail("setting `timeoutMs` must be a whole number of milliseconds");
         }
-        $out.timeout = json.asInt($req, $at + "/timeout");
+        $out.timeoutMs = json.asInt($req, $at + "/timeoutMs");
     }
     if ($out.program == "") {
         fail("setting `program` is empty");
     }
-    if ($out.timeout < 1 or $out.timeout > MAX_TIMEOUT) {
-        fail("setting `timeout` must be 1 to {MAX_TIMEOUT} milliseconds");
+    if ($out.timeoutMs < 1 or $out.timeoutMs > MAX_TIMEOUT) {
+        fail("setting `timeoutMs` must be 1 to {MAX_TIMEOUT} milliseconds");
     }
     return $out;
 }
@@ -156,7 +159,7 @@ export def struct Fence {
  * @return {list of Fence} the fences, in order
  * @throws {Error} kind "plugin" for an unclosed `shout` fence; "limit" over a cap
  */
-export func fencesIn(chapter as string, content as string) {
+export func fencesIn(chapter as string, content as string) as list of Fence {
     def out as list of Fence;
     def lines as list of string init strings.split($content, "\n");
     def i as int init 0;
@@ -205,7 +208,7 @@ export func fencesIn(chapter as string, content as string) {
  * @return {os.Result} what it printed, and its exit status
  * @throws {Error} kind "timeout" when it ran too long; "plugin" when it cannot start
  */
-export func runBounded(argv as list of string, ms as int) {
+export func runBounded(argv as list of string, ms as int) as os.Result {
     def p as os.Process;
     try {
         $p = os.spawn($argv);
@@ -250,7 +253,7 @@ func shout(s as Settings, dir as string, chapter as string, f as Fence) {
     fs.writeString($input, $f.body + "\n");
     def r as os.Result;
     try {
-        $r = runBounded([$s.program, '{ print toupper($0) }', $input], $s.timeout);
+        $r = runBounded([$s.program, '{ print toupper($0) }', $input], $s.timeoutMs);
     } catch (e) {
         failAt($e.kind, $chapter, $f.first + 1, $e.message);
     }
@@ -284,7 +287,10 @@ func fenceFor(text as string) {
  * @param outputs {list of string} the output for each, in the same order
  * @return {string} the new chapter
  */
-export func rewrite(content as string, fences as list of Fence, outputs as list of string) {
+export func rewrite(
+    content as string,
+    fences as list of Fence,
+    outputs as list of string) as string {
     def lines as list of string init strings.split($content, "\n");
     def out as list of string;
     def i as int init 0;
@@ -313,7 +319,7 @@ export func rewrite(content as string, fences as list of Fence, outputs as list 
  * @param req {json.Value} the checked request
  * @return {string} the reply, as JSON
  */
-export func replyFor(req as json.Value) {
+export func replyFor(req as json.Value) as string {
     def s as Settings init settingsOf($req);
     def dir as string init fs.makeTempDir(os.tempDir(), "grimoire-shout-");
     defer fs.removeAll($dir);
@@ -337,14 +343,26 @@ export func replyFor(req as json.Value) {
 }
 
 /**
- * Run the plugin over one request: the reply on stdout, or the reason on
- * stderr and status 1, which stops the build.
+ * Answer one request in-process: what Grimoire and Cantrip call when they load
+ * this file as a module (`module = "src/shout.j"` in the plugin's table). A
+ * refusal throws, and the host stops the build with its message.
+ * @param text {string} the request
+ * @return {string} the reply, as JSON
+ * @throws {Error} kind "plugin" for a request or a book it cannot answer
+ */
+export func reply(text as string) as string {
+    return replyFor(request($text));
+}
+
+/**
+ * Run the plugin as a program over one request: the reply on stdout, or the
+ * reason on stderr and status 1, which stops the build.
  * @param text {string} the request from stdin
  * @return {int} the exit status
  */
-export func run(text as string) {
+export func run(text as string) as int {
     try {
-        io.printf("%s", replyFor(request($text)));
+        io.printf("%s", reply($text));
         return 0;
     } catch (e) {
         io.eprintf("%s: %s\n", NAME, $e.message);

@@ -9,19 +9,19 @@ transition: fade
 ![Jennifer](jennifer-logo.png)
 
 One JSON request in, one JSON reply out: how a diagram or a formula gets into a
-book and a slide deck, with grimoire-mermaid and grimoire-katex as the worked
+book and a slide deck, with the Mermaid and KaTeX plugins as the worked
 examples.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**, Grimoire 0.6.1 and Cantrip 0.7.3
+Rebased on **Jennifer 0.30.0**, Grimoire 0.11.0 and Cantrip 0.13.0, December 2026
 
 <!-- notes:
 Grimoire builds books, Cantrip builds slide decks, and neither draws diagrams or
-typesets maths itself. Both hand that job to plugins: separate programs that
-speak one small JSON contract. This talk reads that contract from the source of
-both tools, then walks through the two plugins that use it today, the Mermaid
-diagram plugin and the KaTeX maths plugin, and a skeleton you can
-start your own from. Every output shown is from a real run.
+typesets maths itself. Both hand that job to plugins: Jennifer modules or
+separate programs that speak one small JSON contract. This talk reads that
+contract from the source of both tools, then walks through two plugins that
+ship with both, the Mermaid diagram plugin and the KaTeX maths plugin, and a
+skeleton you can start your own from. Every output shown is from a real run.
 -->
 
 ---
@@ -33,10 +33,10 @@ start your own from. Every output shown is from a real run.
 | The contract | request, reply, versions, features |
 | Finding and trusting | names, `PATH`, `grimoire plugins` |
 | A skeleton | `grimoire-shout`, in this talk's code folder |
-| grimoire-mermaid | fences, generated files, names |
-| grimoire-katex | MathML, display and inline, safety |
+| mermaid | fences, generated files, names |
+| katex | MathML, display and inline, safety |
 | Limits | caps, timeouts, errors |
-| Shipping | tests, layout, `jvc app install` |
+| Shipping | tests, layout, `@jennifer/plugins` |
 
 <!-- notes:
 Three parts. First the contract as the hosts implement it, which is the same in
@@ -48,26 +48,28 @@ test suite that runs against a fake renderer.
 
 ---
 
-## Why a program, not a module
+## A module or a program
 
-- `import` is resolved when Jennifer **parses**: an installed Grimoire cannot
-  load code it was not built with
-- So the extension point is a **process**: one per plugin per build
-- Any language works; the contract is JSON on stdin and stdout
-- Cantrip speaks **the same contract**, api 1, unchanged
-
-| | Plugins since | Kinds |
+| Mode | What runs | How |
 | --- | --- | --- |
-| Grimoire | 0.4.0 (`files`, `mathml`: 0.5.0) | preprocessor, renderer |
-| Cantrip | 0.6.0 | preprocessor only |
+| module | a `.j` file exporting `reply(request) as string` | loaded in the build with the `plugin` library |
+| program | an executable in any language | the request on stdin, the reply on stdout |
+
+| | Plugins | Modules | Kinds |
+| --- | --- | --- | --- |
+| Grimoire | 0.4.0 (`files`, `mathml`: 0.5.0) | 0.8.0 | preprocessor, renderer |
+| Cantrip | 0.6.0 | 0.12.0 | preprocessor only |
 
 <!-- notes:
-A Jennifer module is linked in at parse time, so there is no way to drop a new
-.j file next to an installed Grimoire and have it loaded. A program is the
-extension point that remains, and it costs one process start and one JSON round
-trip per plugin per build. Cantrip adopted Grimoire's contract in 0.6.0, so one
-preprocessor serves both. Cantrip refuses a renderer table, because a sitemap or
-an EPUB is about books, not decks.
+An import is resolved when Jennifer parses a file, so for a long time the only
+way to extend an installed Grimoire was a separate program: one process start
+and one JSON round trip per plugin per build. Since Jennifer 0.29.0 the plugin
+library loads a module at run time, so a plugin written in Jennifer runs inside
+the build, also on jennifer-tiny unless its own capability pragma asks for
+more. The request and the reply are the same JSON either way, and Cantrip
+speaks the same contract, api 1, so one preprocessor serves both. Cantrip
+refuses a renderer table, because a sitemap or an EPUB is about books, not
+decks.
 -->
 
 ---
@@ -84,18 +86,20 @@ program = "/opt/katex/bin/katex"   inline = false
 
 | Host | Tries, in order |
 | --- | --- |
-| Grimoire | its own `plugins/` dir, then `PATH`: `grimoire-NAME`, then `cantrip-NAME` |
-| Cantrip | `PATH`: `cantrip-NAME`, then `grimoire-NAME` |
-| either | `command = "tools/x"`: a path, used as written |
+| Grimoire | the ones that ship, then `PATH`: `grimoire-NAME`, then `cantrip-NAME` |
+| Cantrip | the nine that ship, then `PATH`: `cantrip-NAME`, then `grimoire-NAME` |
+| either | `module = "tools/x.j"` or `command = "tools/x"`: a path, used as written |
 
 <!-- notes:
-An empty table is enough. The table name picks the program, so publish a plugin
-as grimoire-NAME or cantrip-NAME and both tools find it. Every other key in the
-table is the plugin's own and arrives in the request as plugin.settings; the
-host reads only command and args. That is why the real plugins call their
-renderer's path program and not command. A command with a slash is a path:
-relative to the working directory in Grimoire, to the deck's directory in
-Cantrip.
+An empty table is enough. Mermaid and KaTeX ship with both tools, from the
+shared @jennifer/plugins deck, so these tables load them in-process with
+nothing installed but the renderer each one drives. Any other name is looked
+up as a program, grimoire-NAME or cantrip-NAME, so both tools find a plugin
+published under either name. Every other key in the table is the plugin's own
+and arrives in the request as plugin.settings; the hosts read command, args,
+module and, in Grimoire, timeout. That is why the real plugins call their
+renderer's path program and not command. A path is relative to the working
+directory in Grimoire, to the deck's directory in Cantrip.
 -->
 
 ---
@@ -108,7 +112,8 @@ Cantrip.
  "book": {"title": "Plugin deck", "authors": [], "language": "",
    "src": "/home/me/deck", "out": "/home/me/deck",
    "generated": "/tmp/cantrip-plugins-29/_generated"},
- "plugin": {"name": "dump", "settings": {"style": "dark"},
+ "plugin": {"name": "dump",
+   "settings": {"command": "./dump", "style": "dark"},
    "files": "/tmp/cantrip-plugins-29/_generated/dump"},
  "entries": [{"kind": "page", "title": "A diagram",
    "src": "talk.md", "out": "talk.md", "level": 0, "number": "1"}],
@@ -116,9 +121,10 @@ Cantrip.
 ```
 
 <!-- notes:
-This was captured with a three-line shell plugin that saved its stdin, then
-shortened. A deck is a book of one chapter per input file, front matter
-included. entries is the outline, chapters the text. plugin.files is an empty
+This was captured from Cantrip 0.13.0 with a three-line shell plugin that saved
+its stdin, then shortened. The settings carry the whole table, the host's own
+command included, so a plugin has to accept the host's keys. A deck is a book
+of one chapter per input file, front matter included. entries is the outline, chapters the text. plugin.files is an empty
 directory made for this run; anything written there is published under
 _generated slash the table name. features lists what this host offers beyond
 api 1: here generated files and MathML.
@@ -137,8 +143,8 @@ api 1: here generated files and MathML.
 | `api` | must be `1`; refuse a request with another number |
 | sparse | only the chapters you changed; a chapter the book lacks is an error |
 | no new chapters | the outline decides what a book holds |
-| exit status | not `0` stops the build; your stderr is the message |
-| stdout | the reply and nothing else; diagnostics go to stderr |
+| failure | a module throws; a program exits non-zero, its stderr the message |
+| stdout | a program's reply and nothing else; diagnostics go to stderr |
 | deterministic | same request, same reply, same file names |
 
 <!-- notes:
@@ -154,15 +160,15 @@ the whole book.
 
 ## One run, step by step
 
-![grimoire-mermaid in one build](plugin-run.png)
+![The Mermaid plugin in one build](plugin-run.png)
 
-1. The host writes the request to the plugin's stdin and waits
+1. The host hands the plugin the request: `reply(request)`, or a program's stdin
 2. The plugin hands each diagram to its renderer
 3. The renderer writes an SVG and a PNG into `plugin.files`
 4. The reply links them as `_generated/mermaid/<hash>.svg`
 
 <!-- notes:
-The picture was drawn by merman-cli, the renderer grimoire-mermaid runs, with
+The picture was drawn by merman-cli, the renderer the Mermaid plugin runs, with
 the same arguments the plugin uses. The host never sees the picture's bytes in
 the reply: it gets Markdown with an image link, and finds the file in the
 directory it handed out. Grimoire copies it into the site and the EPUB. The PDF
@@ -176,42 +182,41 @@ URL.
 
 ```text
 $ cantrip plugins talk.md
-preprocessor  mermaid  ->  /usr/bin/grimoire-mermaid  (found on PATH)
-preprocessor  katex    ->  /usr/bin/grimoire-katex  (found on PATH)
-
-$ cantrip build talk.md
-cantrip: warning: preprocessor mermaid: runs /usr/bin/grimoire-mermaid,
-         found on PATH rather than in this deck
+preprocessor  mermaid  ->  @jennifer/plugins/mermaid.j
+                           (module, ships with Cantrip)
+preprocessor  katex    ->  @jennifer/plugins/katex.j
+                           (module, ships with Cantrip)
 ```
 
-- Nothing is discovered: a program runs only when the file names it
+- Nothing is discovered: a plugin runs only when the file names it
 - It runs **with your permissions**; read a stranger's `cantrip.toml` first
 - From `PATH` or outside the tree: a warning on every build
-- `jennifer-tiny` cannot start a process, so it refuses such a build
+- `jennifer-tiny` runs a module unless it needs a capability; it starts no
+  program, so mermaid and katex need the default `jennifer`
 
 <!-- notes:
-The security model is honesty, not a sandbox. The table in the configuration
-is the gate, and both tools say out loud which program answers to each name and
-where it came from. A plugin shipped with Grimoire, or kept inside the book's
-own tree, passes quietly because reading the repository shows it. Grimoire
-itself fetches nothing while it builds; a plugin that needs the network or a
-binary says so in its README and a NEEDS file.
+The listing is a real run, wrapped to fit. The security model is honesty, not
+a sandbox. The table in the configuration
+is the gate, and both tools say out loud which code answers to each name and
+where it came from. A plugin that ships with the tool, or is kept inside the
+book's own tree, passes quietly because reading the repository shows it; one
+found on PATH or outside the tree is named on every build. Grimoire itself
+fetches nothing while it builds; a plugin that needs a program says so in its
+documentation, and what to install when it is missing.
 -->
 
 ---
 
 ## A skeleton: grimoire-shout
 
-```text
-code/bin/grimoire-shout     the launcher: stdin in, exit status out
-code/src/shout.j            the module: every step of the contract
-code/src/shout_test.j       ten tests, spliced in by jennifer test
-```
-
 ```jennifer excerpt
-export func run(text as string) {
+export func reply(text as string) as string {
+    return replyFor(request($text));
+}
+
+export func run(text as string) as int {
     try {
-        io.printf("%s", replyFor(request($text)));
+        io.printf("%s", reply($text));
         return 0;
     } catch (e) {
         io.eprintf("%s: %s\n", NAME, $e.message);
@@ -221,11 +226,14 @@ export func run(text as string) {
 ```
 
 <!-- notes:
+In the code folder, src/shout.j holds every step of the contract,
+bin/grimoire-shout runs it as a program, and src/shout_test.j has eleven tests.
 The skeleton rewrites every shout fence by handing its text to awk, which
 upper-cases it, and puts the output back as a text fence. That is useless on
-purpose: what matters is the frame around it. The launcher only reads stdin and
-exits with run's status. The module never calls exit, because jennifer test
-loads it, and an exit inside a module would end the test runner too.
+purpose: what matters is the frame around it. A host loading the module calls
+reply and catches what it throws; the launcher reads stdin and exits with run's
+status. The module never calls exit, because jennifer test loads it, and an
+exit inside a module would end the test runner too.
 -->
 
 ---
@@ -251,8 +259,8 @@ for (def key in json.keys($req, "/plugin/settings")) {
 Refuse what you do not understand. Another api number means the request may
 have another shape, so guessing is worse than stopping. An unknown setting is a
 typo or a key meant for another plugin, and building without it would quietly
-draw something nobody asked for. Allow the host's own command and args keys:
-Grimoire and Cantrip pass the whole table through, those two included.
+draw something nobody asked for. Allow the hosts' own keys, command, args,
+module and timeout: the hosts pass the table through, some of those included.
 -->
 
 ---
@@ -278,7 +286,8 @@ this one is an example, inside a longer fence
 <!-- notes:
 The first fence is rewritten, the second is not: it sits inside a four-backtick
 fence, so it is the text of an example. Both real plugins rely on Grimoire's
-plugin kit for this, which also handles indentation inside list items; the
+plugin kit, @jennifer/plugins/pluginkit.j, for this, which also handles
+indentation inside list items; the
 skeleton does the same with two regular expressions. An unclosed fence would
 otherwise swallow the rest of the chapter, so it stops the build at the line
 where it opened.
@@ -301,20 +310,22 @@ while (not os.poll($p)) {
 }
 ```
 
-The hosts wait for a plugin **without a timeout**, and so does `os.run`: bound
-your own child processes, and cap input and output sizes.
+A module has **no time limit** in either host, and `os.run` has none either:
+bound your own child processes, and cap input and output sizes.
 
 <!-- notes:
-Neither Grimoire nor Cantrip puts a clock on a plugin: both call os.run and wait.
-A plugin that starts a renderer has to bound it itself. In Jennifer 0.27.0
-that is os.spawn with a poll loop and os.kill, as here; os.spawn takes no stdin,
-so the input goes in a temporary file. Caps throw the generic kind limit, the
+Grimoire stops a program plugin after its table's timeout, 600 seconds by
+default; a module runs inside the build, and Cantrip puts no clock on either.
+So a plugin that starts a renderer bounds it itself. That is os.spawn with a
+poll loop and os.kill, as here, or os.waitTimeout; os.spawn takes no stdin, so
+the input goes in a temporary file. The skeleton's own limit is timeoutMs,
+because timeout is Grimoire's key. Caps throw the generic kind limit, the
 timeout the generic kind timeout, so a caller can tell them from a plain refusal.
 -->
 
 ---
 
-## grimoire-mermaid: a fence becomes a picture
+## mermaid: a fence becomes a picture
 
 ````markdown
 ```mermaid
@@ -344,7 +355,7 @@ and refuses a host that lacks it.
 
 ---
 
-## grimoire-mermaid: names and determinism
+## mermaid: names and determinism
 
 ```jennifer excerpt
 return kit.contentName(
@@ -372,7 +383,7 @@ parallel; the reply does not depend on which finishes first.
 
 ---
 
-## grimoire-katex: TeX in, MathML out
+## katex: TeX in, MathML out
 
 ````markdown
 Inline maths sits in the line: $`a^2 + b^2 = c^2`$.
@@ -398,7 +409,7 @@ so characters it would treat as emphasis or links become entities.
 
 ---
 
-## grimoire-katex: safe by construction
+## katex: safe by construction
 
 ```jennifer excerpt
 def out as list of string init [
@@ -427,24 +438,25 @@ into an error. Each distinct formula is typeset once.
 
 ```text
 $ cantrip build talk.md
-cantrip: preprocessor katex: exited 1: grimoire-katex: talk.md:16:
-  KaTeX parse error: Unexpected end of input in a macro argument,
-  expected '}' at end of input: ...2\,dx = \frac{1
+cantrip: preprocessor katex: talk.md:3: KaTeX parse error: Unexpected
+  end of input in a macro argument, expected '}' at end of input:
+  ...2\,dx = \frac{1 (at talk.md:3)
 
-cantrip: preprocessor mermaid: exited 1: grimoire-mermaid: talk.md:8:
-  merman-cli: Diagram parse error (flowchart-v2): unexpected end
-  of input
+cantrip: preprocessor mermaid: talk.md:3: merman-cli: Diagram parse
+  error (flowchart-v2): unexpected end of input; expected node
+  identifier, edge label (at talk.md:3)
 
-cantrip: preprocessor mermaid: exited 1: grimoire-mermaid:
-  unknown setting `bogus`; the settings are renderer, program, ...
+cantrip: preprocessor mermaid: unknown setting `bogus`; the settings
+  are renderer, program, theme, font, png, scale, jobs
 ```
 
 <!-- notes:
-These are real runs, wrapped to fit. The host prefixes its own words, the
-plugin names itself, then the chapter and the line of the fence, then the
-renderer's first message line. KaTeX prints a Node™ stack trace; the plugin
-keeps only the ParseError line. That chain is the whole user interface of a
-plugin, so make every refusal name the place in the book and what to change.
+These are real runs of Cantrip 0.13.0, wrapped to fit. The host prefixes its
+own words, then the plugin's message: the chapter and the line of the fence,
+then the renderer's first message line, and where the error was thrown. KaTeX
+prints a Node™ stack trace; the plugin keeps only the ParseError line. That
+chain is the whole user interface of a plugin, so make every refusal name the
+place in the book and what to change.
 -->
 
 ---
@@ -457,10 +469,10 @@ plugin, so make every refusal name the place in the book and what to change.
 | refusals | `testing.assertThrows("unclosed", "plugin")` |
 | the renderer's side | `tests/fake-renderer`, a shell stand-in set as `program` |
 | real output | same bytes twice, when the real tool is installed |
-| end to end | `scripts/check-example.sh`: build `examples/book` |
+| end to end | Grimoire's `scripts/check-katex.sh`: build `examples/katex` |
 
 ```sh
-jennifer test src/shout_test.j        # from code/: 10 passed
+jennifer test src/shout_test.j        # from code/: 11 passed
 ```
 
 <!-- notes:
@@ -478,43 +490,45 @@ the build with the tool's message.
 
 ```text
 bin/grimoire-NAME     the launcher
-src/NAME.j            the module
+src/NAME.j            the module: reply(request) and run(request)
 src/NAME_test.j       its tests
-src/pluginkit.j       a copy of Grimoire's kit, if you use it
-deck.toml             unscoped name, bin = "bin/grimoire-NAME"
-NEEDS                 one required command per line
+deck.toml             unscoped name, bin = "bin/grimoire-NAME",
+                      [decks] "@jennifer/plugins" for the kit
 ```
 
 ```sh
-jvc app install https://github.com/mplx/grimoire-katex
+jvc app install https://github.com/you/grimoire-NAME
 ```
 
 <!-- notes:
 That layout is a Jennifer app, which is how jvc installs a program onto PATH.
 The package name becomes the command, and the command is what the host looks
-for, so renaming the package breaks every book that uses it. The kit is copied,
-not imported from the Grimoire deck, which would vendor all of Grimoire. Tag the
-repository grimoire-plugin, and list in the README and NEEDS what a build now
-needs that it did not before.
+for, so renaming the package breaks every book that uses it. The kit is the
+@jennifer/plugins deck, taken from its repository through sources, the way
+Grimoire and Cantrip take it; the mermaid and katex plugins started this way,
+as apps of their own, and now ship in that deck. Tag the repository
+grimoire-plugin, and say in the README what a build now needs that it did not
+before.
 -->
 
 ---
 
 ## Read more
 
-- The contract: [Grimoire's plugin chapter](https://grimoire.jennifer-lang.dev/plugins.html)
-  and [Cantrip's](https://cantrip.jennifer-lang.dev/plugins.html)
-- The plugins: [grimoire-mermaid](https://github.com/mplx/grimoire-mermaid),
-  [grimoire-katex](https://github.com/mplx/grimoire-katex)
+- The contract: [Grimoire's plugin chapter](https://grimoire.jennifer-lang.dev/docs/plugins.html)
+  and [Cantrip's](https://cantrip.jennifer-lang.dev/docs/plugins.html)
+- The plugins: [shared-plugins](https://github.com/jennifer-language/shared-plugins),
+  the kit and the nine preprocessors that ship
 - Others: [topic grimoire-plugin](https://github.com/topics/grimoire-plugin)
 - The skeleton: this talk's code folder
 
-Based on Jennifer 0.27.0, Grimoire 0.6.1, Cantrip 0.7.3, November 2026.
+Based on Jennifer 0.30.0, Grimoire 0.11.0, Cantrip 0.13.0, December 2026.
 
 <!-- notes:
 Both manuals document the same contract; Grimoire's has the full field list,
 the plugin kit's functions and the versioning rules, Cantrip's what a deck puts
-in the request. The two plugin repositories are the best reading after this
-talk: six to eight hundred lines of module each, plus their tests. The skeleton in the code
-folder builds with Grimoire and Cantrip as they are released.
+in the request. The shared-plugins repository is the best reading after this
+talk: the kit, and mermaid.j and katex.j at six to eight hundred lines each,
+plus their tests and the fake renderers they run against. The skeleton in the
+code folder builds with Grimoire and Cantrip as they are released.
 -->

@@ -1,2 +1,3 @@
 [preprocessor.shout]
-timeout = 5000
+module = "../src/shout.j"
+timeoutMs = 5000

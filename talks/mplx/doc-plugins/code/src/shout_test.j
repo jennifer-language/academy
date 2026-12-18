@@ -20,11 +20,11 @@ func unknownKey() {
 }
 
 func zeroTimeout() {
-    settingsOf(req('{"timeout":0}', ""));
+    settingsOf(req('{"timeoutMs":0}', ""));
 }
 
 func textTimeout() {
-    settingsOf(req('{"timeout":"10s"}', ""));
+    settingsOf(req('{"timeoutMs":"10s"}', ""));
 }
 
 func unclosed() {
@@ -57,6 +57,21 @@ func testBadSettingsAreRefused() {
 func testTheHostsOwnKeysAreAccepted() {
     def s as Settings init settingsOf(req('{"command":"bin/grimoire-shout","args":[]}', ""));
     testing.assertEqual($s.program, "awk");
+    # Cantrip passes `module` through; `timeout` is Grimoire's, in seconds.
+    $s = settingsOf(req('{"module":"src/shout.j","timeout":60}', ""));
+    testing.assertEqual($s.timeoutMs, DEFAULT_TIMEOUT);
+}
+
+func refusedInProcess() {
+    reply('{"api":2,"kind":"preprocessor"}');
+}
+
+# In-process the reply comes back as a value, and a refusal throws.
+func testReplyAnswersInProcess() {
+    def r as string init reply('{"api":1,"kind":"preprocessor","plugin":{"name":"shout",' +
+        '"settings":{}},"chapters":[{"src":"a.md","content":"```shout\nhi\n```"}]}');
+    testing.assertContains($r, "HI");
+    testing.assertThrows("refusedInProcess", "plugin");
 }
 
 func testOnlyShoutFencesCount() {
