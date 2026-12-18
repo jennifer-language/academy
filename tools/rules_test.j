@@ -1400,7 +1400,7 @@ func testAllowedPluginsPass() {
     testing.assertEqual(len(checkPlugins($none)), 0);
     fs.removeAll($none);
     testing.assertEqual(PLUGINS, ["mermaid", "katex"]);
-    testing.assertEqual(PLUGIN_CANTRIP, "0.6.0");
+    testing.assertEqual(PLUGIN_CANTRIP, "0.13.0");
 }
 
 func testATalkCannotChooseTheProgram() {
@@ -1423,15 +1423,6 @@ func testOnlyAllowlistedPluginsAndTablesPass() {
     testing.assertContains(pluginFindings("[preprocessor]\nmermaid = 1\n")[0], "must be a table");
 }
 
-func testThePathNoticeIsNotAFault() {
-    testing.assertTrue(isPluginNotice(
-        "cantrip: warning: preprocessor mermaid: runs /opt/p/bin/grimoire-mermaid, " +
-            "found on PATH rather than in this deck"));
-    testing.assertFalse(isPluginNotice(
-        "cantrip: warning: preprocessor other: runs /x, found on PATH rather than in this deck"));
-    testing.assertFalse(isPluginNotice("cantrip: warning: 2 slide(s) took 3 pages"));
-}
-
 # cantrip.toml is a file a talk may hold, and the prepared copy carries it.
 func testTheConfigIsAllowedAndPrepared() {
     def dir as string init makeTalk("ada", "diagrams", GOOD);
@@ -1450,6 +1441,6 @@ func testTheConfigIsAllowedAndPrepared() {
 func testAMissingPluginIsNamed() {
     testing.assertEqual(
         pluginMissing("preprocessor  mermaid  ->  cantrip-mermaid  (not found)"),
-        "plugin \"mermaid\" is not installed: Cantrip found neither cantrip-mermaid nor " +
-            "grimoire-mermaid on PATH (see CONTRIBUTING.md, \"Diagrams and maths\")");
+        "plugin \"mermaid\" was not found: it ships with Cantrip 0.13.0 or later " +
+            "(see CONTRIBUTING.md, \"Diagrams and maths\")");
 }

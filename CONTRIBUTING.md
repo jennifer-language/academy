@@ -270,19 +270,20 @@ flowchart LR
 ```
 ````
 
-They are [`grimoire-mermaid`](https://github.com/mplx/grimoire-mermaid) and
-[`grimoire-katex`](https://github.com/mplx/grimoire-katex), which Cantrip runs
-before it builds the talk. The slideshow carries the diagram inside the page
+Both ship with Cantrip 0.13.0 or later, from the
+[`@jennifer/plugins`](https://github.com/jennifer-language/shared-plugins) deck,
+and run before it builds the talk. The slideshow carries the diagram inside the page
 and the maths as MathML; the PDF draws the diagram and prints the TeX source of
 the maths in monospace. A table may set the plugin's own options (`theme`,
-`scale`, `inline`, ... see each plugin's README); it may not set `command`,
+`scale`, `inline`, ... see
+[Grimoire's manual](https://grimoire.jennifer-lang.dev/docs/plugins.html#what-ships)); it may not set `command`,
 `args` or `program`, and no other plugin may be named, because CI runs the
-programs it installed and nothing a pull request chose. The PDF fonts' Windows-1252 rule
+plugins Cantrip ships and nothing a pull request chose. The PDF fonts' Windows-1252 rule
 (rule 9) applies to the TeX source as to any other text.
 
-To build such a talk locally, install the two plugins and what they need
-(`merman-cli` and a font for diagrams, `katex` for maths; their READMEs say
-how) and Cantrip 0.6.0 or later. `cantrip plugins talk.md` shows what the talk
+To build such a talk locally, install Cantrip 0.13.0 or later and what the
+plugins run: `merman-cli` and a font for diagrams, `katex` for maths
+(`npm install -g katex`). `cantrip plugins talk.md` shows what the talk
 would run.
 
 ## Who you are

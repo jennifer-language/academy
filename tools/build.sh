@@ -33,10 +33,6 @@ log="$(mktemp)"
 work="$(mktemp -d)"
 trap 'rm -rf "$log" "$work"' EXIT
 
-# The notice that an allowlisted plugin (tools/rules.j, PLUGINS) came from
-# PATH: in CI that is where they are installed, so it is not a fault.
-plugin_notice='^cantrip: warning: preprocessor (mermaid|katex): runs .*, found on PATH rather than in this deck$'
-
 # Run cantrip and fail on an error or on any other warning (an overflowing
 # slide).
 cantrip() {
@@ -44,7 +40,7 @@ cantrip() {
         cat "$log" >&2
         exit 1
     fi
-    if grep '^cantrip: warning:' "$log" | grep -qvE "$plugin_notice"; then
+    if grep -q '^cantrip: warning:' "$log"; then
         cat "$log" >&2
         echo "build: cantrip warned; fix the talk (see CONTRIBUTING.md)" >&2
         exit 1

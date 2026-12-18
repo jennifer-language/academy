@@ -74,25 +74,25 @@ export def const PLUGIN_CONFIG as string init "cantrip.toml";
 
 /**
  * The preprocessors a talk may name in `cantrip.toml`, `[preprocessor.NAME]`.
- * CI installs exactly these (`grimoire-mermaid`, `grimoire-katex`, and what
- * they need), so a talk can draw diagrams and typeset maths and run nothing
- * else.
+ * Both ship with Cantrip (`PLUGIN_CANTRIP`), and CI installs the programs they
+ * run, so a talk can draw diagrams and typeset maths and run nothing else.
  */
 export def const PLUGINS as list of string init ["mermaid", "katex"];
 
 /**
  * Keys a talk's plugin table may not set: they choose the program that runs,
- * and in CI that has to be the plugin CI installed. `command` and `args` pick
+ * and in CI that has to be the plugin Cantrip ships. `command` and `args` pick
  * the plugin; `program` is the renderer each plugin runs (`merman-cli`,
  * `katex`).
  */
 export def const PLUGIN_RESERVED as list of string init ["command", "args", "program"];
 
 /**
- * The first Cantrip release that runs preprocessors. A Cantrip before it
- * ignores `cantrip.toml` and would publish a `mermaid` fence as code.
+ * The first Cantrip release that ships the `PLUGINS`. One from 0.6.0 runs
+ * preprocessors but finds these only on `PATH`; one before 0.6.0 ignores
+ * `cantrip.toml` and would publish a `mermaid` fence as code.
  */
-export def const PLUGIN_CANTRIP as string init "0.6.0";
+export def const PLUGIN_CANTRIP as string init "0.13.0";
 
 /** The most slides a talk may have (rule 11); 15 to 20 is the aim. */
 export def const MAX_SLIDES as int init 25;
@@ -1383,7 +1383,7 @@ func checkBuild(file as string, dir as string, m as meta.Meta, v as meta.Version
     $argv[] = path.join($tmp, "out");
     def r as os.Result init os.run($argv);
     for (def line in strings.split($r.stderr, "\n")) {
-        if (strings.startsWith($line, "cantrip: warning:") and not isPluginNotice($line)) {
+        if (strings.startsWith($line, "cantrip: warning:")) {
             $out[] = finding($file, 0, "build", $line);
         }
     }
@@ -1392,23 +1392,6 @@ func checkBuild(file as string, dir as string, m as meta.Meta, v as meta.Version
         $out[] = finding($file, 0, "build", "cantrip failed (exit {$r.exitCode}): {$why}");
     }
     return $out;
-}
-
-/**
- * Whether a Cantrip warning is only the notice that an allowlisted plugin came
- * from PATH. In CI that is where the plugins are installed, so it is no fault
- * of the talk; any other warning still fails rule 4.
- * @param {string} line one line of Cantrip's standard error
- * @return {bool} true for that notice
- */
-export func isPluginNotice(line as string) {
-    for (def name in PLUGINS) {
-        if (strings.startsWith($line, "cantrip: warning: preprocessor " + $name + ": runs ") and
-            strings.endsWith($line, ", found on PATH rather than in this deck")) {
-            return true;
-        }
-    }
-    return false;
 }
 
 /**
@@ -1425,8 +1408,8 @@ export func pluginMissing(line as string) {
             break;
         }
     }
-    return "plugin \"" + $name + "\" is not installed: Cantrip found neither cantrip-" + $name +
-        " nor grimoire-" + $name + " on PATH (see CONTRIBUTING.md, \"Diagrams and maths\")";
+    return "plugin \"" + $name + "\" was not found: it ships with Cantrip " + PLUGIN_CANTRIP +
+        " or later (see CONTRIBUTING.md, \"Diagrams and maths\")";
 }
 
 # checkPluginsInstalled asks cantrip what the prepared talk would run. A cantrip
