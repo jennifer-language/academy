@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * The academy's own pages, as strings: the front page, one page per author
@@ -327,7 +327,7 @@ export def struct Talk {
  * When the published talk last changed, for machines: the git day when known,
  * else the author's month (`updated`, else `date`). Readers see the month.
  */
-export func modifiedOf(t as Talk) {
+export func modifiedOf(t as Talk) as string {
     if ($t.modified != "") {
         return $t.modified;
     }
@@ -365,7 +365,7 @@ func levelFirst(t as Talk) {
  * @param {list of Talk} talks the talks in any order
  * @return {list of Talk} sorted
  */
-export func shown(talks as list of Talk) {
+export func shown(talks as list of Talk) as list of Talk {
     return lists.sortBy($talks, levelFirst);
 }
 
@@ -374,7 +374,7 @@ export func shown(talks as list of Talk) {
  * @param {list of Talk} talks the talks in any order
  * @return {list of Talk} sorted
  */
-export func sorted(talks as list of Talk) {
+export func sorted(talks as list of Talk) as list of Talk {
     return lists.sortBy($talks, newestFirst);
 }
 
@@ -406,12 +406,12 @@ export def const RESERVED_NAMES as list of string init [
 ];
 
 /** An author's page below the site root, with a trailing slash. */
-export func userPath(user as string) {
+export func userPath(user as string) as string {
     return TALKS_DIR + $user + "/";
 }
 
 /** The path of a talk below the site root, with a trailing slash. */
-export func talkPath(t as Talk) {
+export func talkPath(t as Talk) as string {
     return userPath($t.user) + $t.topic + "/";
 }
 
@@ -437,7 +437,7 @@ func versionHandout(t as Talk, v as meta.Version) {
  * Whether a talk had an address before talks moved into TALKS_DIR, so its old
  * address gets a redirect.
  */
-export func isLegacy(t as Talk) {
+export func isLegacy(t as Talk) as bool {
     return $t.meta.date <= LEGACY_UNTIL and not lists.contains(RESERVED_NAMES, $t.user);
 }
 
@@ -446,7 +446,7 @@ export func isLegacy(t as Talk) {
  * @param {string} target the absolute URL to go to
  * @return {string} index.html for the old address
  */
-export func redirectPage(target as string) {
+export func redirectPage(target as string) as string {
     def dest as string init esc($target);
     return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
         "<title>Moved</title>\n<link rel=\"canonical\" href=\"" + $dest + "\">\n" +
@@ -563,7 +563,7 @@ func cards(talks as list of Talk, base as string, withLevel as bool, currentTag 
 }
 
 /** Every tag used, sorted. */
-export func tagsOf(talks as list of Talk) {
+export func tagsOf(talks as list of Talk) as list of string {
     def out as list of string;
     for (def t in $talks) {
         for (def tag in $t.meta.tags) {
@@ -653,7 +653,7 @@ func option(value as string, shown as string, n as int) {
 }
 
 /** Every language a talk is in, sorted. */
-export func langsIn(talks as list of Talk) {
+export func langsIn(talks as list of Talk) as list of string {
     def out as list of string;
     for (def t in $talks) {
         for (def lang in langsOf($t)) {
@@ -666,7 +666,7 @@ export func langsIn(talks as list of Talk) {
 }
 
 /** The JSON-LD description of a list of talks, for search engines. */
-export func jsonLd(talks as list of Talk) {
+export func jsonLd(talks as list of Talk) as string {
     def items as json.Value init json.list([]);
     def n as int init 0;
     for (def t in shown($talks)) {
@@ -779,7 +779,7 @@ func keywordsOf(talks as list of Talk) {
  * @param {list of Talk} talks sorted talks
  * @return {string} index.html
  */
-export func indexPage(talks as list of Talk) {
+export func indexPage(talks as list of Talk) as string {
     def links as string init "<p class=\"links\"><a href=\"" + REPO_URL +
         "/blob/main/CONTRIBUTING.md\">";
     $links = $links +
@@ -833,7 +833,7 @@ func byLevel(talks as list of Talk, level as string) {
 }
 
 /** Every level that has a talk, in the order of meta.LEVELS. */
-export func levelsOf(talks as list of Talk) {
+export func levelsOf(talks as list of Talk) as list of string {
     def out as list of string;
     for (def level in meta.LEVELS) {
         if (len(byLevel($talks, $level)) > 0) {
@@ -908,7 +908,7 @@ func levelNav(talks as list of Talk, level as string, n as int) {
  * @param {string} level one of meta.LEVELS
  * @return {string} index.html
  */
-export func levelPage(talks as list of Talk, level as string) {
+export func levelPage(talks as list of Talk, level as string) as string {
     def mine as list of Talk init byLevel($talks, $level);
     def name as string init levelName($level);
     def body as string init "<h1>" + esc($name) + " talks</h1>\n<p class=\"intro\">" +
@@ -927,7 +927,7 @@ export func levelPage(talks as list of Talk, level as string) {
  * @param {list of Talk} talks all sorted talks
  * @return {string} llms.txt
  */
-export func llmsTxt(talks as list of Talk) {
+export func llmsTxt(talks as list of Talk) as string {
     def out as string init "# " + SITE_TITLE + "\n\n> " + SITE_DESCRIPTION + "\n\n";
     $out = $out +
         "Each talk is a slideshow (HTML, with speaker notes) and a PDF, licensed CC BY 4.0 ";
@@ -979,7 +979,7 @@ func byTag(talks as list of Talk, tag as string) {
  * @param {string} user the namespace
  * @return {string} index.html
  */
-export func userPage(talks as list of Talk, user as string) {
+export func userPage(talks as list of Talk, user as string) as string {
     def mine as list of Talk init byUser($talks, $user);
     def profile as string init esc(html.safeUrl("https://github.com/" + $user));
     def body as string init "<h1>Talks by <a href=\"" + $profile + "\">@" + esc($user) +
@@ -1004,7 +1004,7 @@ export func userPage(talks as list of Talk, user as string) {
  * @param {string} tag the tag
  * @return {string} index.html
  */
-export func tagPage(talks as list of Talk, tag as string) {
+export func tagPage(talks as list of Talk, tag as string) as string {
     def mine as list of Talk init byTag($talks, $tag);
     def body as string init "<h1>Talks tagged " + esc($tag) + "</h1>\n" +
         "<nav class=\"pagenav\" aria-label=\"Talks\"><p class=\"count\">" + talksCount(len($mine)) +
@@ -1022,7 +1022,7 @@ export func tagPage(talks as list of Talk, tag as string) {
  * @param {string} source legal.md
  * @return {string} legal/index.html
  */
-export func legalPage(source as string) {
+export func legalPage(source as string) as string {
     def body as string init "<div class=\"prose\">\n" + markdown.toHtml($source);
     $body = $body + "\n<h2>Disclaimer</h2>\n<p>" + DISCLAIMER + "</p>\n</div>\n";
     def description as string init "Responsibility, reporting and disclaimer: Jennifer Academy.";
@@ -1049,7 +1049,7 @@ func loc(url as string, month as string) {
  * @param {list of Talk} talks all sorted talks
  * @return {string} the sitemap
  */
-export func sitemap(talks as list of Talk) {
+export func sitemap(talks as list of Talk) as string {
     def out as string init '<?xml version="1.0" encoding="UTF-8"?>' + "\n";
     $out = $out + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ';
     $out = $out + 'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "\n";
@@ -1097,7 +1097,7 @@ func alternatesXml(t as Talk) {
  * robots.txt: everything may be crawled; the sitemap is named.
  * @return {string} the file
  */
-export func robots() {
+export func robots() as string {
     return "User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n";
 }
 
@@ -1106,7 +1106,7 @@ export func robots() {
  * @param {list of Talk} talks all sorted talks
  * @return {string} pretty-printed JSON
  */
-export func catalogue(talks as list of Talk) {
+export func catalogue(talks as list of Talk) as string {
     def list2 as json.Value init json.list([]);
     for (def t in $talks) {
         def m as meta.Meta init $t.meta;
@@ -1161,7 +1161,7 @@ export func catalogue(talks as list of Talk) {
  * @param {meta.Version} v the version this page is
  * @return {string} the HTML with the links right after `<head>`
  */
-export func withHead(page as string, t as Talk, v as meta.Version) {
+export func withHead(page as string, t as Talk, v as meta.Version) as string {
     if (not strings.contains($page, "<head>")) {
         return $page;
     }
@@ -1186,17 +1186,17 @@ export func withHead(page as string, t as Talk, v as meta.Version) {
 export def const ZIP_MTIME as int init 315532800;
 
 /** Does the talk have a code folder? */
-export func hasCode(t as Talk) {
+export func hasCode(t as Talk) as bool {
     return len($t.code) > 0;
 }
 
 /** The code folder's listing below the site root, with a trailing slash. */
-export func codePath(t as Talk) {
+export func codePath(t as Talk) as string {
     return talkPath($t) + "code/";
 }
 
 /** The code folder's zip below the site root. */
-export func zipPath(t as Talk) {
+export func zipPath(t as Talk) as string {
     return talkPath($t) + $t.topic + "-code.zip";
 }
 
@@ -1205,7 +1205,7 @@ export func zipPath(t as Talk) {
  * `code/<path>.html`. GitHub Pages serves a `.j` as a download, so each text
  * file gets a page that shows it; the file itself stays the raw copy.
  */
-export func viewPath(f as CodeFile) {
+export func viewPath(f as CodeFile) as string {
     return $f.path + ".html";
 }
 
@@ -1214,7 +1214,7 @@ export func viewPath(f as CodeFile) {
  * `app/.github/...`) is: the Pages upload leaves `.github` out and other hosts
  * refuse dotfiles, so the listing names it without a link.
  */
-export func zipOnly(f as CodeFile) {
+export func zipOnly(f as CodeFile) as bool {
     return strings.startsWith($f.path, ".") or strings.contains($f.path, "/.");
 }
 
@@ -1224,7 +1224,7 @@ func codeBase(rel as string) {
 }
 
 /** A size as people read it: "812 B", "3.4 KiB". */
-export func sizeText(n as int) {
+export func sizeText(n as int) as string {
     if ($n < 1024) {
         return convert.toString($n) + " B";
     }
@@ -1249,7 +1249,7 @@ func codeLinks(t as Talk, base as string) {
  * @param {string} readme the text of code/README.md ("" when there is none)
  * @return {string} index.html
  */
-export func codePage(t as Talk, readme as string) {
+export func codePage(t as Talk, readme as string) as string {
     def base as string init codeBase("index.html");
     def m as meta.Meta init $t.meta;
     def body as string init "<h1>Code: " + esc($m.title) + "</h1>\n" + codeLinks($t, $base);
@@ -1293,7 +1293,7 @@ export func codePage(t as Talk, readme as string) {
  *   text already escaped, with highlight.js class names; it goes in as it is
  * @return {string} the page for `code/<path>.html`
  */
-export func codeFilePage(t as Talk, f as CodeFile, code as string) {
+export func codeFilePage(t as Talk, f as CodeFile, code as string) as string {
     def base as string init codeBase($f.path);
     def up as string init strings.replicate("../", strings.count($f.path, "/"));
     if ($up == "") {
@@ -1334,7 +1334,7 @@ func memberName(e as archive.Entry) {
  * @param {list of archive.Entry} files each file's path below code/ and contents
  * @return {bytes} the zip
  */
-export func codeZip(t as Talk, files as list of archive.Entry) {
+export func codeZip(t as Talk, files as list of archive.Entry) as bytes {
     def out as list of archive.Entry;
     for (def e in lists.sortBy($files, memberName)) {
         $out[] = archive.Entry{

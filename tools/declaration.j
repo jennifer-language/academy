@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * The contributor declaration a pull request must carry, ticked.
@@ -26,7 +26,7 @@ export def const PHRASES as list of string init [
 ];
 
 /** The state of every item: "ticked", "unticked" or "missing", in order. */
-export func states(body as string) {
+export func states(body as string) as list of string {
     return statesOf($body, PHRASES);
 }
 
@@ -38,7 +38,7 @@ export func states(body as string) {
  * @param {list of string} phrases one lower-case phrase per item
  * @return {list of string} one state per phrase, in order
  */
-export func statesOf(body as string, phrases as list of string) {
+export func statesOf(body as string, phrases as list of string) as list of string {
     def found as list of string;
     for (def p in $phrases) {
         $found[] = "missing";
@@ -68,7 +68,7 @@ export func statesOf(body as string, phrases as list of string) {
  * @param {string} body the pull request description
  * @return {list of string} one message per item not ticked; empty when all are
  */
-export func problems(body as string) {
+export func problems(body as string) as list of string {
     def out as list of string;
     def st as list of string init states($body);
     for (def i in 0..len(PHRASES)) {

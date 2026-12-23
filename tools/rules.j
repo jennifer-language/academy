@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 # pragma-jennifer-capability: exec
 
 /**
@@ -327,7 +327,7 @@ func finding(file as string, line as int, rule as string, message as string) {
  * @param {string} name the directory name
  * @return {bool} true for 1 to 39 of `a-z0-9` and single inner hyphens
  */
-export func isValidUser(name as string) {
+export func isValidUser(name as string) as bool {
     if (len($name) < 1 or len($name) > 39) {
         return false;
     }
@@ -339,7 +339,7 @@ export func isValidUser(name as string) {
  * @param {string} name the directory name
  * @return {bool} true for lowercase `a-z0-9` words joined by single hyphens
  */
-export func isValidSlug(name as string) {
+export func isValidSlug(name as string) as bool {
     if (len($name) < 1 or len($name) > 64) {
         return false;
     }
@@ -367,7 +367,7 @@ func isInside(dir as string, child as string) {
  * @param {string} root the `talks` directory
  * @return {list of Finding} one per problem
  */
-export func checkLayout(root as string) {
+export func checkLayout(root as string) as list of Finding {
     def out as list of Finding;
     if (not fs.isDir($root)) {
         $out[] = finding($root, 0, "layout", "no talks directory");
@@ -413,7 +413,7 @@ export func checkLayout(root as string) {
  * @param {string} name a file name
  * @return {string} "", the code, or "-"
  */
-export func talkFileLang(name as string) {
+export func talkFileLang(name as string) as string {
     if ($name == "talk.md") {
         return "";
     }
@@ -425,7 +425,7 @@ export func talkFileLang(name as string) {
 }
 
 /** Is this a valid language code for a `talk.<lang>.md` name: ISO 639-1, lower case? */
-export func isTalkLang(code as string) {
+export func isTalkLang(code as string) as bool {
     return lists.contains(meta.ISO_CODES, $code);
 }
 
@@ -435,7 +435,7 @@ export func isTalkLang(code as string) {
  * @param {string} dir the talk directory
  * @return {list of string} file names
  */
-export func talkFiles(dir as string) {
+export func talkFiles(dir as string) as list of string {
     def out as list of string;
     for (def name in fs.list($dir)) {
         def lang as string init talkFileLang($name);
@@ -498,7 +498,7 @@ func checkTalkDir(dir as string) {
  * @param {list of string} lines the talk's lines
  * @return {FrontMatter} found is false when line 1 opens no closed block
  */
-export func frontMatter(lines as list of string) {
+export func frontMatter(lines as list of string) as FrontMatter {
     def fm as FrontMatter init FrontMatter{found: false, values: {}, lines: {}, bodyStart: 0};
     if (len($lines) == 0 or strings.trim($lines[0]) != "---") {
         return $fm;
@@ -574,7 +574,7 @@ func lineMatch(pattern as string, s as string) {
  * @param {list of string} lines the talk's lines
  * @return {Scan} the lines, a fenced flag per line, and the blocks
  */
-export func scan(lines as list of string) {
+export func scan(lines as list of string) as Scan {
     def fenced as list of bool;
     def blocks as list of Block;
     def open as string init "";
@@ -642,7 +642,7 @@ func fenceInfo(line as string) {
  * @param {string} line one line of prose
  * @return {string} the line with each span replaced by a space
  */
-export func stripCodeSpans(line as string) {
+export func stripCodeSpans(line as string) as string {
     def out as string init "";
     def i as int init 0;
     def n as int init len($line);
@@ -693,7 +693,7 @@ export func stripCodeSpans(line as string) {
  * @param {int} from the first body line (0-based, after the front matter)
  * @return {list of Slide} the slides, with their 1-based start lines
  */
-export func slides(sc as Scan, from as int) {
+export func slides(sc as Scan, from as int) as list of Slide {
     def out as list of Slide;
     def cur as Slide init Slide{
         line: $from + 1,
@@ -749,7 +749,7 @@ export func slides(sc as Scan, from as int) {
  * @param {string} line a line inside or opening a notes comment
  * @return {int} the number of words
  */
-export func noteWords(line as string) {
+export func noteWords(line as string) as int {
     def t as string init $line;
     def at as int init strings.indexOf($t, "<!-- notes:");
     if ($at >= 0) {
@@ -801,7 +801,7 @@ func urlsIn(pattern as string, text as string, line as int, image as bool) {
  * @param {Scan} sc the scanned talk
  * @return {list of UrlRef} in source order
  */
-export func findUrls(sc as Scan) {
+export func findUrls(sc as Scan) as list of UrlRef {
     def out as list of UrlRef;
     for (def i in 0..len($sc.lines)) {
         if ($sc.fenced[$i]) {
@@ -831,7 +831,7 @@ func unangle(s as string) {
  * @param {string} url a link target
  * @return {bool} false for a relative path or a `#fragment`
  */
-export func isExternal(url as string) {
+export func isExternal(url as string) as bool {
     if (strings.startsWith($url, "//") or strings.startsWith(strings.lower($url), "www.")) {
         return true;
     }
@@ -845,7 +845,7 @@ export func isExternal(url as string) {
  * @param {string} user the talk's namespace (its author's GitHub login)
  * @return {bool} true when the URL points into the Jennifer project
  */
-export func urlAllowed(url as string, user as string) {
+export func urlAllowed(url as string, user as string) as bool {
     def u as string init $url;
     if (strings.startsWith(strings.lower($u), "www.")) {
         $u = "https://" + $u;
@@ -913,7 +913,7 @@ func checkImage(file as string, dir as string, ref as UrlRef) {
  * Is this an http(s) URL on the reader's own machine (`localhost`,
  * `127.0.0.1`, `[::1]`), as a code folder's README names its servers?
  */
-export func isLoopback(url as string) {
+export func isLoopback(url as string) as bool {
     def host as string init '(localhost|127\.0\.0\.1|\[::1\])';
     return regex.matches('^(?i)https?://' + $host + '(:[0-9]+)?([/?#].*)?$', $url);
 }
@@ -963,7 +963,7 @@ def const MSG_NOT_PARSING as string init "(a deliberate fragment is marked ```je
  * @param {bytes} data its contents
  * @return {list of Finding} empty when the encoding is fine
  */
-export func checkEncoding(file as string, data as bytes) {
+export func checkEncoding(file as string, data as bytes) as list of Finding {
     def out as list of Finding;
     if (len($data) >= 3 and $data[0] == 0xef and $data[1] == 0xbb and $data[2] == 0xbf) {
         $out[] = finding($file, 1, "encoding", "remove the UTF-8 byte-order mark");
@@ -982,7 +982,7 @@ export func checkEncoding(file as string, data as bytes) {
  * @param {string} text its contents
  * @return {list of Finding} one per dash kind per line
  */
-export func checkDashes(file as string, text as string) {
+export func checkDashes(file as string, text as string) as list of Finding {
     def out as list of Finding;
     def lines as list of string init strings.split($text, "\n");
     for (def i in 0..len($lines)) {
@@ -1015,7 +1015,7 @@ def const RE_NOT_CP1252 as string init '[^\t\n\r\x{20}-\x{7e}\x{a0}-\x{ff}' +
  * @param {string} text its contents
  * @return {list of Finding} empty when every character can be shown
  */
-export func checkCharset(file as string, text as string) {
+export func checkCharset(file as string, text as string) as list of Finding {
     def out as list of Finding;
     def lines as list of string init strings.split($text, "\n");
     for (def i in 0..len($lines)) {
@@ -1135,7 +1135,7 @@ func checkVersion(file as string, m as meta.Meta, body as string) {
  * @param {string} user the namespace the talk is in
  * @return {meta.Checked} the entry and its problems
  */
-export func readMeta(dir as string, user as string) {
+export func readMeta(dir as string, user as string) as meta.Checked {
     def file as string init path.join($dir, "academy.toml");
     if (not fs.isFile($file)) {
         def m as meta.Meta;
@@ -1260,7 +1260,7 @@ func checkLength(file as string, sc as Scan, from as int) {
  * @param {string} info the fence's info string
  * @return {string} "" for another language, else "code" or "excerpt"
  */
-export func codeKind(info as string) {
+export func codeKind(info as string) as string {
     def words as list of string init regex.split('\s+', strings.trim($info));
     if (len($words) == 0 or $words[0] != "jennifer") {
         return "";
@@ -1322,7 +1322,7 @@ func firstLine(s as string) {
  * @param {string} lang the version's language
  * @return {string} the path
  */
-export func sourceFile(dir as string, lang as string) {
+export func sourceFile(dir as string, lang as string) as string {
     def single as string init path.join($dir, "talk.md");
     if (fs.isFile($single)) {
         return $single;
@@ -1340,7 +1340,7 @@ export func sourceFile(dir as string, lang as string) {
  * @param {string} out the directory to write (created)
  * @return {string} the path of the prepared talk.md
  */
-export func prepare(dir as string, m as meta.Meta, v as meta.Version, out as string) {
+export func prepare(dir as string, m as meta.Meta, v as meta.Version, out as string) as string {
     fs.mkdirAll($out);
     def lines as list of string init strings.split(fs.readString(sourceFile($dir, $v.lang)), "\n");
     def fm as FrontMatter init frontMatter($lines);
@@ -1400,7 +1400,7 @@ func checkBuild(file as string, dir as string, m as meta.Meta, v as meta.Version
  * @param {string} line one line of `cantrip plugins`
  * @return {string} the message
  */
-export func pluginMissing(line as string) {
+export func pluginMissing(line as string) as string {
     def name as string init "";
     for (def word in strings.split(strings.trim($line), " ")) {
         if ($word != "" and $word != "preprocessor") {
@@ -1443,7 +1443,7 @@ func checkPluginsInstalled(file as string, prepared as string, opts as Options) 
  * @param {string} dir the talk directory
  * @return {list of Finding} empty when the file is absent or passes
  */
-export func checkPlugins(dir as string) {
+export func checkPlugins(dir as string) as list of Finding {
     def file as string init path.join($dir, PLUGIN_CONFIG);
     def out as list of Finding;
     if (not fs.isFile($file)) {
@@ -1565,7 +1565,7 @@ func isLinked(p as string, real as string, rel as string) {
  * @param {string} code the code folder
  * @return {list of CodeEntry} files and directories, `rel` relative to it
  */
-export func codeEntries(code as string) {
+export func codeEntries(code as string) as list of CodeEntry {
     def out as list of CodeEntry;
     def real as string init fs.realpath($code);
     def pending as list of string init [""];
@@ -1599,7 +1599,7 @@ export func codeEntries(code as string) {
  * @param {string} code the code folder
  * @return {list of CodeEntry} the files only
  */
-export func codeFiles(code as string) {
+export func codeFiles(code as string) as list of CodeEntry {
     def out as list of CodeEntry;
     for (def e in codeEntries($code)) {
         if (not $e.isDir and not $e.isLink) {
@@ -1610,12 +1610,12 @@ export func codeFiles(code as string) {
 }
 
 /** Is this file name a dotenv file, `.env` or `.env.<name>`? */
-export func isDotenv(name as string) {
+export func isDotenv(name as string) as bool {
     return $name == ".env" or regex.matches('^\.env\.[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$', $name);
 }
 
 /** Is the file at `rel` below code/ a launcher: no extension, in a `bin/` folder? */
-export func isLauncher(rel as string) {
+export func isLauncher(rel as string) as bool {
     def parts as list of string init strings.split($rel, "/");
     def name as string init $parts[len($parts) - 1];
     return len($parts) >= 2 and $parts[len($parts) - 2] == CODE_LAUNCHER_DIR and
@@ -1623,14 +1623,14 @@ export func isLauncher(rel as string) {
 }
 
 /** Is the file at `rel` below code/ text (not an image)? */
-export func isCodeText(rel as string) {
+export func isCodeText(rel as string) as bool {
     def name as string init path.base($rel);
     return $rel == CODE_LICENSE or isDotenv($name) or isLauncher($rel) or
         lists.contains(CODE_TEXT_EXTENSIONS, lowerExt($name));
 }
 
 /** Is this `.j` file a program lint checks, rather than an `.inc.j` include? */
-export func isProgram(name as string) {
+export func isProgram(name as string) as bool {
     return lowerExt($name) == ".j" and not strings.endsWith(strings.lower($name), ".inc.j");
 }
 
@@ -1692,7 +1692,7 @@ func checkCodeEntry(p as string, e as CodeEntry) {
  * @param {string} text the file's contents
  * @return {string} the problem, or ""
  */
-export func mit0Problem(text as string) {
+export func mit0Problem(text as string) as string {
     def lines as list of string;
     for (def l in strings.split($text, "\n")) {
         if (strings.trim($l) != "") {
@@ -1913,7 +1913,7 @@ func lintPrograms(programs as list of string, opts as Options, pinned as string)
  * @param {Options} opts whether to lint, and with which interpreter
  * @return {list of Finding} empty when there is no code folder or it passes
  */
-export func checkCodeFolder(dir as string, user as string, opts as Options) {
+export func checkCodeFolder(dir as string, user as string, opts as Options) as list of Finding {
     return checkCodeFolderFor($dir, $user, $opts, "");
 }
 
@@ -1926,7 +1926,11 @@ export func checkCodeFolder(dir as string, user as string, opts as Options) {
  * @param {string} pinned the release the talk is based on, or ""
  * @return {list of Finding} empty when there is no code folder or it passes
  */
-export func checkCodeFolderFor(dir as string, user as string, opts as Options, pinned as string) {
+export func checkCodeFolderFor(
+    dir as string,
+    user as string,
+    opts as Options,
+    pinned as string) as list of Finding {
     def out as list of Finding;
     def code as string init path.join($dir, CODE_DIR);
     if (not fs.isDir($code) or isLinked($code, fs.realpath($dir), CODE_DIR)) {
@@ -1986,7 +1990,7 @@ export func checkCodeFolderFor(dir as string, user as string, opts as Options, p
  * @param {string} dir the talk directory
  * @return {list of string} their paths
  */
-export func deckPrograms(dir as string) {
+export func deckPrograms(dir as string) as list of string {
     def out as list of string;
     def code as string init path.join($dir, CODE_DIR);
     if (not fs.isDir($code)) {
@@ -2113,7 +2117,7 @@ func checkFile(
  * @param {Options} opts which slow checks to run, and with what
  * @return {list of Finding} empty when the talk passes
  */
-export func checkTalk(dir as string, user as string, opts as Options) {
+export func checkTalk(dir as string, user as string, opts as Options) as list of Finding {
     def out as list of Finding init checkMetaFile($dir, $user);
     for (def f in checkPlugins($dir)) {
         $out[] = $f;
@@ -2147,7 +2151,7 @@ export func checkTalk(dir as string, user as string, opts as Options) {
  * @param {Finding} f the finding
  * @return {string} one line for a terminal or a CI log
  */
-export func describe(f as Finding) {
+export func describe(f as Finding) as string {
     if ($f.line > 0) {
         return "{$f.file}:{$f.line}: {$f.rule}: {$f.message}";
     }

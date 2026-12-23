@@ -22,9 +22,10 @@ concurrency:
 env:
   # The interpreter CI runs against: a release (X.Y.Z, installed from its
   # checksummed .deb) or a commit of Jennifer's main branch (built with Go).
-  # The tools and cantrip need 0.26.0; a talk's code may need the newest release
-  # (lint enforces its pragma floor), so this follows the releases. Not named
-  # JENNIFER: the tools read that as the interpreter's path.
+  # The tools need 0.29.0 and cantrip 0.13.0 needs 0.30.0; a talk's code may
+  # need the newest release (lint enforces its pragma floor), so this follows
+  # the releases. Not named JENNIFER: the tools read that as the interpreter's
+  # path.
   JENNIFER_REF: "0.30.0"
   # The cantrip release the talks are built with; 0.13.0 is the first that ships
   # the plugins a talk may name in cantrip.toml (PLUGINS in tools/rules.j),

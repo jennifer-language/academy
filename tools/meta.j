@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * A talk's `academy.toml`: the catalogue entry the gallery is built from.
@@ -519,7 +519,7 @@ func translationsOf(doc as toml.Value, primary as string) {
  * @param {string} user the namespace the talk is in
  * @return {Checked} the entry, and its problems (empty when it is valid)
  */
-export func parse(source as string, user as string) {
+export func parse(source as string, user as string) as Checked {
     def m as Meta;
     def problems as list of string;
     def doc as toml.Value;
@@ -582,7 +582,7 @@ func quoted(v as string) {
  * @param {Meta} m an entry
  * @return {list of Version} at least the primary version
  */
-export func versionsOf(m as Meta) {
+export func versionsOf(m as Meta) as list of Version {
     def out as list of Version init [
         Version{
             lang: $m.lang,
@@ -612,7 +612,7 @@ export func versionsOf(m as Meta) {
  * @param {Version} v the language version being built
  * @return {list of string} `key: "value"` lines, without the `---` fences
  */
-export func frontMatterLines(m as Meta, v as Version) {
+export func frontMatterLines(m as Meta, v as Version) as list of string {
     def who as string init "@" + $m.author;
     if ($m.name != "") {
         $who = $m.name + " (@" + $m.author + ")";
@@ -649,7 +649,7 @@ export func frontMatterLines(m as Meta, v as Version) {
  * @param {Meta} m an entry
  * @return {string} YYYY-MM
  */
-export func latest(m as Meta) {
+export func latest(m as Meta) as string {
     if ($m.updated != "") {
         return $m.updated;
     }

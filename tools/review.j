@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * The translation review a pull request with non-English talk content needs.
@@ -87,7 +87,7 @@ func anyNotEnglish(langs as list of string) {
  * @param {list of string} changed the paths the pull request adds or changes
  * @return {list of string} those of them that need a translation review
  */
-export func nonEnglish(root as string, changed as list of string) {
+export func nonEnglish(root as string, changed as list of string) as list of string {
     def out as list of string;
     for (def file in $changed) {
         def parts as list of string init strings.split($file, "/");
@@ -119,7 +119,7 @@ export func nonEnglish(root as string, changed as list of string) {
  * @param {string} jsonl the reviews
  * @return {list of Review} in the API's order (oldest first)
  */
-export func parseReviews(jsonl as string) {
+export func parseReviews(jsonl as string) as list of Review {
     def out as list of Review;
     for (def line in strings.split($jsonl, "\n")) {
         if (strings.trim($line) == "") {
@@ -188,7 +188,7 @@ func approvalProblems(r as Review, head as string) {
  * @param {string} head the pull request's current head commit
  * @return {list of string} why not; empty when one maintainer's approval suffices
  */
-export func verdict(reviews as list of Review, author as string, head as string) {
+export func verdict(reviews as list of Review, author as string, head as string) as list of string {
     def problems as list of string;
     def candidates as int init 0;
     for (def r in latestPerReviewer($reviews)) {
