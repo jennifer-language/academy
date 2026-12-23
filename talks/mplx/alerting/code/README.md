@@ -9,6 +9,11 @@ Nothing here talks to the real services: `mock.j` stands in for all four on
 `127.0.0.1:28790`, and `.env.test` points every channel at it. The tokens and
 webhook URLs in the `.env.*` files are placeholders.
 
+git checks the `.env.*` files out at mode 0644, and from Jennifer 0.31.0 on
+`dotenv` refuses a file that others can read. `run.sh` makes them private;
+before running a program without it, do the same once:
+`chmod 600 .env.test .env.broken`.
+
 - `deck.toml`: the jvc manifest with the four decks ("Set up").
 - `alerts.j`: the module behind most slides. One `Alert`, routed to every
   configured channel; priority, chat id and parse mode, Block Kit, embeds;
