@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 import "zmq.j" as zmq;
 use io;
 use task;
@@ -25,19 +27,19 @@ def o as zmq.Options init zmq.defaultOptions();
 $o.mechanism = "PLAIN";
 $o.username = "ada";
 $o.password = "s3cret";
-def pl as zmq.Listener init zmq.listenWith("REP", "127.0.0.1:0", $o);
+def pl as zmq.Listener init zmq.listen("REP", "127.0.0.1:0", $o);
 def paddr as string init zmq.address($pl);
 def t2 as task of string init spawn {
     try { zmq.accept($pl); } catch (e) { return $e.kind + ": " + $e.message; }
     return "accepted";
 };
 $o.password = "guess";
-try { zmq.connectWith("REQ", $paddr, $o); } catch (e) {
+try { zmq.connect("REQ", $paddr, $o); } catch (e) {
     if ($e.kind == "zmq") { show("bad PLAIN", $e); }
 }
 io.printf("listener side: %s\n", task.wait($t2));
 $o.password = "";
-try { zmq.connectWith("REQ", $paddr, $o); } catch (e) {
+try { zmq.connect("REQ", $paddr, $o); } catch (e) {
     io.printf("empty password: kind %s, %s\n", $e.kind, $e.message);
 }
 # closed: peer goes away during receive

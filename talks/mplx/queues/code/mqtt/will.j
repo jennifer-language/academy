@@ -1,4 +1,4 @@
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 use io;
 use net;
@@ -8,7 +8,7 @@ import "transport.j" as transport;
 
 func opts(id as string) {
     return mqtt.Options{host: "127.0.0.1", port: 11883, clientId: $id,
-        keepalive: 30, security: transport.Security.None,
+        keepaliveSec: 30, security: transport.Security.None,
         username: "demo", password: "changeme"};
 }
 func show(c as mqtt.Client) {
@@ -22,7 +22,7 @@ def will as mqtt.Will init mqtt.Will{topic: "status/sensor7",
 def o as mqtt.Options init opts("sensor7");
 $o.will = $will;                # clean session: resumeSession stays false
 def sensor as mqtt.Client init mqtt.connect($o);
-mqtt.publishRetain($sensor, "status/sensor7", "online", true);
+mqtt.publish($sensor, "status/sensor7", "online", mqtt.PublishOptions{retain: true});
 
 def late as mqtt.Client init mqtt.connect(opts("late"));   # joins afterwards
 $late = mqtt.subscribe($late, "status/+");

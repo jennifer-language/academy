@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 import "zmq.j" as zmq;
 use io;
 
@@ -9,7 +11,7 @@ func ask(password as string) {
     $o.username = "ada";
     $o.password = $password;
     try {
-        def s as zmq.Socket init zmq.connectWith("REQ", ADDR, $o);
+        def s as zmq.Socket init zmq.connect("REQ", ADDR, $o);
         zmq.sendText($s, "hello");
         io.printf("%s\n", zmq.text(zmq.receive($s)));
         zmq.close($s);

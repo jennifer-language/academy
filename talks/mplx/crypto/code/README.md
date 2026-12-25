@@ -1,6 +1,6 @@
 # Hashes, keys, tokens and certificates: the code
 
-The programs behind the slides, for Jennifer 0.30.0. Most use only the
+The programs behind the slides, for Jennifer 0.31.0. Most use only the
 `hash` and `crypto` libraries and the bundled `totp`, `jwt`, `oauth` and
 `acme` modules. `seal.j` uses the `@deckyard/sealbox` deck listed in
 `deck.toml`: run `jvc install` once in this folder to fill `vendor/`. Run
@@ -20,10 +20,10 @@ generated fresh on each run.
   Run: `jennifer run enrol.j`
 - `verify2fa.j`: a +/-1 step window and refusing a code a second time ("TOTP:
   a window, and no second use"). Run: `jennifer run verify2fa.j`
-- `jwt1.j`: sign with Ed25519, then `verifyWith` a policy ("JWT: sign, then
+- `jwt1.j`: sign with Ed25519, then `verify` against a policy ("JWT: sign, then
   verify against a policy"). Run: `jennifer run jwt1.j`
 - `jwt2.j`: `alg: none`, algorithm confusion, a tampered token, all refused
-  ("JWT: what `verifyWith` refuses"). Run: `jennifer run jwt2.j`
+  ("JWT: what `verify` refuses"). Run: `jennifer run jwt2.j`
 - `misuse.j`: the `"value"` errors of `jwt` and `totp` for bad parameters
   ("Errors and their kinds"). Run: `jennifer run misuse.j`
 - `authsrv.j`: a fake OAuth2 authorization server on `127.0.0.1:9400`,

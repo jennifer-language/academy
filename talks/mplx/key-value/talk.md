@@ -12,7 +12,7 @@ One store in the process, two servers on the network, and one line to switch
 between them.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.28.0**
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 Almost every service ends up needing a small, fast place for state that is not
@@ -304,7 +304,7 @@ published before the server handled it reaches nobody, and publish says zero.
 ```text
 redis ERR: ERR value is not an integer or out of range
 redis WRONGTYPE: WRONGTYPE Operation against a key holding the wrong ...
-net: net.connectWith: 127.0.0.1:16999: dial tcp 127.0.0.1:16999: connect: ...
+net: net.connect: 127.0.0.1:16999: dial tcp 127.0.0.1:16999: connect: ...
 redis WRONGPASS
 redis NOAUTH
 timeout: net.readBytes: read timed out

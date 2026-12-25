@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use fs;
 use crypto;
@@ -31,8 +33,8 @@ func stopServer(srvArg as httpd.Server, webArg as task of null) {
     }
 }
 
-func notValidated(a as acme.Authorization) {
-    io.eprintf("%s: authorization %s\n", $a.domain, $a.status);
+func notValidated(e as acme.AcmeError) {
+    io.eprintf("%s\n%s\n", $e.message, $e.problemType);
     exit 1;
 }
 
@@ -62,14 +64,16 @@ def web as task of null init spawn {
     serveChallenge($srv, $ch.token, $answer);
 };
 acme.accept($c, $ch.url);
-def done as acme.Authorization init acme.pollAuthorization($c, $o.authorizations[0], 1000, 30);
-stopServer($srv, $web);
-if ($done.status != "valid") {
-    notValidated($done);
+try {
+    acme.waitAuthorization($c, $o.authorizations[0]);
+} catch (e) {
+    stopServer($srv, $web);
+    notValidated($e);
 }
+stopServer($srv, $web);
 def certKey as crypto.Keypair init crypto.keypair("p256");
 def csr as bytes init crypto.csr($certKey.private, [DOMAIN]);
-$o = acme.finalize($c, $o, $csr, 1000, 30);
+$o = acme.finalizeOrder($c, $o, $csr);
 def pem as string init acme.downloadCertificate($c, $o);
 fs.writeString("cert.pem", $pem);
 fs.writeNew("key.pem", "");

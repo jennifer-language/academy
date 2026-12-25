@@ -13,7 +13,7 @@ devices, and ZeroMQ™ without any broker: four modules that ship with the
 interpreter.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.30.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk is about handing work to someone else and trusting that it gets
@@ -21,10 +21,11 @@ done. Jennifer ships four modules for that in its standard module directory:
 resque for job queues on Redis, amqp for RabbitMQ and other AMQP 0-9-1
 brokers, mqtt for MQTT 3.1.1, and zmq, which speaks ZeroMQ's wire protocol
 with no server at all. Every program and every output on these slides was
-run with Jennifer 0.27.0 against Redis 7, RabbitMQ 4, Mosquitto™ 2 and pyzmq
+run with Jennifer 0.27.0, the changed ones again with 0.31.0, against Redis 7, RabbitMQ 4, Mosquitto™ 2 and pyzmq
 27.3 with libzmq 4.3.5 in local containers. The passwords are placeholders.
 The rebase on 0.29.0 changed one call: the last will moved into the Options.
-The rebase on 0.30.0 changed no code.
+The rebase on 0.30.0 changed no code. On 0.31.0 an operation has one name: the
+QoS, the retain flag and the ZeroMQ options are an optional last argument.
 -->
 
 ---
@@ -180,7 +181,7 @@ amqp.bindQueue($c, "billing", "orders", "order.*");
 amqp.confirmSelect($c);
 def p as amqp.Properties init amqp.Properties{persistent: true,
     contentType: "application/json", correlationId: "", replyTo: ""};
-amqp.publishWith($c, "orders", "order.created", $body, $p);
+amqp.publish($c, "orders", "order.created", $body, $p);
 io.printf("order %d confirmed: %t\n", $id, amqp.waitConfirm($c));
 ```
 
@@ -320,8 +321,8 @@ def pub as mqtt.Client init open("sensors");
 mqtt.publish($pub, "home/kitchen/temp", "21.5");
 mqtt.publish($pub, "home/kitchen/humidity", "48");
 mqtt.publish($pub, "home/garage/temp", "9.0");
-mqtt.publishQos1($pub, "alarm/garage/door",
-    encoding.encode("utf-8", "open"), false);
+mqtt.publish($pub, "alarm/garage/door", "open",
+    mqtt.PublishOptions{qos: 1});
 ```
 
 ```text
@@ -343,7 +344,7 @@ returns a list of zero or one Message within the given milliseconds.
 
 ## QoS 0 and QoS 1
 
-| | QoS 0 (`publish`) | QoS 1 (`publishQos1`) |
+| | QoS 0 (default) | QoS 1 (`PublishOptions{qos: 1}`) |
 | --- | --- | --- |
 | Handshake | none, fire and forget | PUBACK from the broker |
 | No answer | message may be gone | resent with DUP, 5 tries, 5 s apart |
@@ -353,13 +354,13 @@ returns a list of zero or one Message within the given milliseconds.
 - A subscriber gets the lower of the publish QoS and its granted QoS
 - `receive` / `poll` send the PUBACK before they return the message
 - One client may do both: a message that arrives during `subscribe` or
-  `publishQos1` is queued and returned first by `receive` / `poll`
+  a QoS 1 `publish` is queued and returned first by `receive` / `poll`
 
 <!-- notes:
 QoS 2, exactly once, is out of scope for this module, and so are MQTT 5
-properties. publishQos1 blocks until the broker's PUBACK, so only one message
+properties. A QoS 1 publish blocks until the broker's PUBACK, so only one message
 is in flight. A message the broker delivers while subscribe waits for its
-SUBACK, or publishQos1 for its PUBACK, is acknowledged and queued on the
+SUBACK, or publish for its PUBACK, is acknowledged and queued on the
 Client: up to 1000 messages and 64 MiB by default, maxPending and
 maxPendingBytes in the Options, and past that the call throws kind limit.
 -->
@@ -375,7 +376,8 @@ def will as mqtt.Will init mqtt.Will{topic: "status/sensor7",
 def o as mqtt.Options init opts("sensor7");
 $o.will = $will;
 def sensor as mqtt.Client init mqtt.connect($o);
-mqtt.publishRetain($sensor, "status/sensor7", "online", true);
+mqtt.publish($sensor, "status/sensor7", "online",
+    mqtt.PublishOptions{retain: true});
 def late as mqtt.Client init mqtt.connect(opts("late"));
 $late = mqtt.subscribe($late, "status/+");
 show($late);                    # status/sensor7 = online
@@ -505,7 +507,7 @@ def o as zmq.Options init zmq.defaultOptions();
 $o.mechanism = "PLAIN";      # user and password in clear text
 $o.username = "ada";
 $o.password = $password;
-def s as zmq.Socket init zmq.connectWith("REQ", ADDR, $o);
+def s as zmq.Socket init zmq.connect("REQ", ADDR, $o);
 ```
 
 - Nothing is stored in between: no connected peer, no message

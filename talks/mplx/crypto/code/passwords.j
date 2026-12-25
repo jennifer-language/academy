@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use crypto;
 use strings;
@@ -22,6 +24,6 @@ if (crypto.verifyPassword($pw, $old) and strings.startsWith($old, "$2")) {
     $old = crypto.hashPassword("argon2id", $pw);
 }
 io.printf("now %s...\n", $old[0..30]);
-def policy as password.Schema init password.withLength(password.schema(), 12, 64);
+def policy as password.Schema init password.withLength(password.Schema{}, 12, 64);
 def r as password.Report init password.validate($policy, "hunter2");
 io.printf("%t %s\n", $r.valid, strings.join($r.reasons, "; "));

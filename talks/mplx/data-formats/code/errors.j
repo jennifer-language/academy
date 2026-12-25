@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use json;
 use toml;
@@ -18,6 +20,6 @@ try { xml.decode("<a><b></a>"); } catch (e) { show("xml", $e); }
 try { xml.decode("<a>&nbsp;</a>"); } catch (e) { show("xml", $e); }
 def o as json.DecodeOptions;
 $o.maxDepth = 3;
-try { json.decodeWith("[[[[1]]]]", $o); } catch (e) { show("json", $e); }
+try { json.decode("[[[[1]]]]", $o); } catch (e) { show("json", $e); }
 try { json.asInt(json.decode('{"n": 1.0}'), "/n"); } catch (e) { show("json", $e); }
 try { json.asString(json.decode('{"n": 1}'), "/m"); } catch (e) { show("json", $e); }

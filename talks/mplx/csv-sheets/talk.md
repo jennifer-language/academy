@@ -12,7 +12,7 @@ From a messy till export to an XLSX with formulas and number formats: the
 `csv` module and the `@deckyard/sheets` deck.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 Almost every program that touches business data meets a CSV file sooner or
@@ -30,7 +30,7 @@ output on these slides is from a real run.
 
 | Step | Tool |
 | --- | --- |
-| Read a messy CSV, strictly | `csv.parseDialect`, `csv.reader` |
+| Read a messy CSV, strictly | `csv.parse`, `csv.reader` |
 | Clean and total it | `csv.toRecords`, `convert` |
 | Hand a CSV back safely | `csv.formatSafe` |
 | Build an XLSX with a formula and formats | `sheet.sheetOf`, `sheet.save` |
@@ -138,7 +138,7 @@ def d as csv.Dialect init csv.dialect(";");
 $d.comment = "#";
 $d.trim = true;
 def rows as list of list of string init
-    csv.parseDialect(fs.readString("sales.csv"), $d);
+    csv.parse(fs.readString("sales.csv"), $d);
 for (def r in $rows) { io.printf("%s\n", csv.format([$r])); }
 ```
 
@@ -166,7 +166,7 @@ four fields.
 
 ```jennifer excerpt
 def r as csv.Reader init
-    csv.readerDialect(fs.open("bad.csv", "read"), csv.dialect(";"));
+    csv.reader(fs.open("bad.csv", "read"), csv.dialect(";"));
 while (not csv.readerEof($r)) {
     try { io.printf("ok:   %s\n", csv.readRow($r)[0]); }
     catch (e) { io.printf("skip: %s (%s)\n", $e.message, $e.kind); }
@@ -183,8 +183,8 @@ ok:   East
 ```
 
 <!-- notes:
-For a file too large to hold in memory, `csv.reader` wraps an open file, and
-`csv.readerDialect` does the same with a dialect; each returns one record per
+For a file too large to hold in memory, `csv.reader` wraps an open file, with
+the same optional dialect as `csv.parse`, and returns one record per
 `readRow`. A malformed record is consumed before its
 error is thrown, so a loop that catches the error can log it and read on. Here
 a row with an inch mark in a product name and a row missing its price are
@@ -198,7 +198,7 @@ Whether to skip or to stop is your decision, not the parser's.
 
 ```jennifer excerpt
 def recs as list of map of string to string init
-    csv.toRecords(csv.parseDialect(fs.readString("sales.csv"), $d));
+    csv.toRecords(csv.parse(fs.readString("sales.csv"), $d));
 def revenue as map of string to float init {};
 for (def rec in $recs) {
     def b as string init $rec["branch"];
@@ -345,7 +345,7 @@ sheet.save($wb, "week44.xlsx");
 ```
 
 ```text
-wrote week44.xlsx, 2727 bytes
+wrote week44.xlsx, 2825 bytes
 ```
 
 - `save` picks the format from the extension: `.xlsx`, `.ods`, `.gnumeric`
@@ -489,7 +489,7 @@ refuses a sheet above 100,000 rows with kind "limit".
 - Guides there: streaming, number formats, evaluation, untrusted files
 - This talk: in the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

@@ -1,5 +1,6 @@
 # adduser.j - create an API user; the password is read from standard input
 # usage: echo PASSWORD | jennifer run adduser.j NAME "orders:read orders:write"
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: sql
 
 use sql;
@@ -16,7 +17,7 @@ if (len(os.ARGS) != 3) {
 def pw as string init strings.trim(io.readLine());
 # 12 to 128 characters, at least one lowercase, uppercase and digit
 def policy as password.Schema init password.withMinimums(
-    password.withLength(password.schema(), 12, 128), 1, 1, 1, 0);
+    password.withLength(password.Schema{}, 12, 128), 1, 1, 1, 0);
 def report as password.Report init password.validate($policy, $pw);
 if (not $report.valid) {
     io.eprintf("adduser: %s\n", strings.join($report.reasons, "; "));

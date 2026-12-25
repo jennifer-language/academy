@@ -12,7 +12,7 @@ One small config in four formats: how each maps to Jennifer values, where
 they differ, and what happens when the input is wrong or hostile.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 Most programs read some kind of configuration or exchange data with another
@@ -20,7 +20,7 @@ program, and the four formats you meet most are JSON, TOML, YAML and XML. All
 four ship with the interpreter. We take one small config, write it in each
 format, read it back into the same typed struct, and then look at the places
 where the formats really differ. Every output in this talk comes from running
-the code with Jennifer 0.27.0.
+the code with Jennifer 0.31.0.
 -->
 
 ---
@@ -391,7 +391,7 @@ def o as json.DecodeOptions;
 $o.maxDepth = 32;
 $o.maxNodes = 10000;          # options only lower a cap
 try {
-    $doc = json.decodeWith($text, $o);
+    $doc = json.decode($text, $o);
 } catch (e) {
     if ($e.kind == "limit") { ... }   # too big
     else { ... }                      # malformed: kind "runtime"
@@ -401,7 +401,7 @@ try {
 <!-- notes:
 Match on the kind, never on the message text. A reached cap is kind limit, a
 broken document is kind runtime. For a service that accepts JSON from
-strangers, json.decodeWith lowers the caps per call: in our test, a list of
+strangers, a DecodeOptions lowers the caps per call: in our test, a list of
 twenty thousand numbers already hit the ten thousand node limit. The options can only lower a
 cap; asking for more than the default is itself an error.
 -->
@@ -438,7 +438,8 @@ edge of the program, and let the rest of the code work with typed values.
 - The interpreter: [jennifer-language/jennifer](https://github.com/jennifer-language/jennifer)
 - More talks: the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
+December 2026.
 
 <!-- notes:
 The library pages cover what this talk left out: JSON merge patch and

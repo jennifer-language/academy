@@ -16,4 +16,4 @@ docker run --rm -d --name academy-crypto-pebble --network host \
     -config /test/config/pebble-config.json -dnsserver 127.0.0.1:8053
 # pebble's throwaway test root, for SSL_CERT_FILE
 curl -fsS -o pebble-root.pem \
-    https://raw.githubusercontent.com/letsencrypt/pebble/main/test/certs/pebble.minica.pem
+    https://raw.githubusercontent.com/letsencrypt/pebble/v2.8.0/test/certs/pebble.minica.pem

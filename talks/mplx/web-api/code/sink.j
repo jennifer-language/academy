@@ -1,5 +1,6 @@
 # sink.j - a webhook receiver standing in for a subscriber of the shop
 # usage: SHOP_HOOK_SECRET=... jennifer run sink.j
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: net
 
 use os;
@@ -16,7 +17,7 @@ func receive(ctx as web.Context) {
     def body as string init encoding.decode("utf-8", web.body($ctx));
     def sig as string init web.header($ctx, "Shop-Signature");
     def now as int init time.unix(time.now());
-    if (not webhook.stripeVerify($secret, $body, $sig, 300, $now)) {
+    if (not webhook.verifyStripe($body, $sig, $secret, 300, $now)) {
         io.printf("sink: refused, bad signature\n");
         web.text($ctx, 401, "bad signature\n");
         return;

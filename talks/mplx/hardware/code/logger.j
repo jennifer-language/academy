@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use os;
 use fs;
@@ -33,7 +35,7 @@ func sample(portArg as serial.Port) {
     return convert.toFloat($reply[5..]);
 }
 
-def port as serial.Port init serial.open(os.getEnv("MCU_TTY"), 115200);
+def port as serial.Port init serial.open(os.getEnv("MCU_TTY"), serial.Options{baud: 115200});
 gpio.setup(LED, gpio.OUT);
 while (true) { # lint-disable: L105
     def now as string init time.format(time.now(), "%H:%M:%S");

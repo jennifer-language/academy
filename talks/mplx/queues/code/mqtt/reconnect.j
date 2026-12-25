@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use time;
 use encoding;
@@ -26,7 +28,7 @@ def c as mqtt.Client init mqtt.connect(mqtt.Options{
     host: "127.0.0.1",
     port: 11883,
     clientId: "logger",
-    keepalive: 30,
+    keepaliveSec: 30,
     security: transport.Security.None,
     username: "demo",
     password: "changeme"

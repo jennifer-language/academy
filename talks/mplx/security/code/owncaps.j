@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 # "Your own caps: the input's size, not the machine's": each capped call
 # with a cap chosen for the input, on small local inputs (a loopback server
 # in a task stands in for the network), then json.decodeWith refusing fifty
@@ -34,14 +36,14 @@ def url as string init "http://" + net.address($ln) + "/";
 def upload as bytes init images.encode("png", images.create(16, 16));
 def raw as bytes init compress.pack("gzip", encoding.encode("utf-8", "data"));
 
-def img as images.Image init images.decodeWith($upload, images.DecodeOptions{maxPixels: 4000000}); # 4 Mpx
-def data as bytes init compress.unpackWith(
+def img as images.Image init images.decode($upload, images.DecodeOptions{maxPixels: 4000000}); # 4 Mpx
+def data as bytes init compress.unpack(
     "gzip",
     $raw,
     compress.UnpackOptions{maxBytes: 16777216}); # 16 MiB
 def conn as net.Conn init net.connect(net.address($ln));
 net.setIdleTimeout($conn, 5000); # 5 s
-def got as bytes init net.readAllWith($conn, net.ReadOptions{maxBytes: 65536}); # 64 KiB
+def got as bytes init net.readAll($conn, net.ReadOptions{maxBytes: 65536}); # 64 KiB
 net.close($conn);
 def r as http.Response init http.send(
     "GET",
@@ -62,7 +64,7 @@ io.printf(
 def text as string init strings.replicate("[", 50);
 def opts as json.DecodeOptions init json.DecodeOptions{maxDepth: 20, maxNodes: 10000};
 try {
-    json.decodeWith($text, $opts);
+    json.decode($text, $opts);
 } catch (e) {
     io.printf("%s | %s\n", $e.kind, $e.message);
 }

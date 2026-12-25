@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 import "amqp.j" as amqp;
 import "mqtt.j" as mqtt;
@@ -20,7 +22,7 @@ tryAmqp("no queue", 25672, "changeme", "jobs");
 func tryMqtt(label as string, port as int, password as string) {
     try {
         mqtt.connect(mqtt.Options{host: "127.0.0.1", port: $port,
-            clientId: "err", keepalive: 30, security: transport.Security.None,
+            clientId: "err", keepaliveSec: 30, security: transport.Security.None,
             username: "demo", password: $password});
     } catch (e) {
         io.printf("%s -> %s: %s\n", $label, $e.kind, $e.message);

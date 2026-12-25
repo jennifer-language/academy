@@ -12,14 +12,14 @@ transition: slide
 Caps, bounded parsing, deadlines, server defaults, and what decks promise.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.30.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk is for people who write servers, parsers and decks that read data
 somebody else controls: an upload, a request body, the reply of a server you
 call, a file a user hands you. It covers what Jennifer guarantees, what it
 leaves to you, and how to keep both straight. Every output on these slides
-was produced with Jennifer 0.30.0 and its bundled modules; network demos ran
+was produced with Jennifer 0.31.0 and its bundled modules; network demos ran
 against fake servers on 127.0.0.1. Long file paths are shortened to the file
 name.
 -->
@@ -112,7 +112,7 @@ try { images.decode($png); } catch (e) { report(len($png), $e); }
 def zeros as bytes init binary.make(64 * 1024 * 1024);
 def zip as bytes init compress.pack("gzip", $zeros);
 try {
-    compress.unpackWith("gzip", $zip,
+    compress.unpack("gzip", $zip,
         compress.UnpackOptions{maxBytes: 1048576});
 } catch (e) { report(len($zip), $e); }
 ```
@@ -121,7 +121,7 @@ try {
 75 bytes: limit
   images.decode: a 100000x100000 image exceeds the 67108864-pixel limit
 131573 bytes: limit
-  compress.unpackWith: decompressed size exceeds the 1048576-byte limit
+  compress.unpack: decompressed size exceeds the 1048576-byte limit
 ```
 
 <!-- notes:
@@ -140,10 +140,10 @@ same kind as the YAML budget.
 
 | Where | Default cap | Lower it with |
 | --- | --- | --- |
-| `json` / `toml` / `xml` / `asn1` | 1000 levels, shared node budget | `json.decodeWith` |
+| `json` / `toml` / `xml` / `asn1` | 1000 levels, shared node budget | `json.DecodeOptions` |
 | `yaml` | 128 levels, 4 MiB input | |
-| `images.decode` | 64 Mpx | `images.decodeWith` |
-| `compress.unpack`, `net.readAll` | 256 MiB | `unpackWith`, `readAllWith` |
+| `images.decode` | 64 Mpx | `images.DecodeOptions` |
+| `compress.unpack`, `net.readAll` | 256 MiB | `UnpackOptions`, `ReadOptions` |
 | `http` client | 64 MiB body, 1 MiB head | `http.Options` |
 | `httpd` / `web` server | 10 MiB body, 64 KiB head, 256 in flight | `httpd.Options` |
 | call depth | 10000 nested calls | |
@@ -165,21 +165,21 @@ budgets. Each module's page lists its numbers.
 ## Your own caps: the input's size, not the machine's
 
 ```jennifer excerpt
-images.decodeWith($upload,
+images.decode($upload,
     images.DecodeOptions{maxPixels: 4000000});            # 4 Mpx
-compress.unpackWith("gzip", $raw,
+compress.unpack("gzip", $raw,
     compress.UnpackOptions{maxBytes: 16777216});          # 16 MiB
 net.setIdleTimeout($conn, 5000);                          # 5 s
-net.readAllWith($conn, net.ReadOptions{maxBytes: 65536}); # 64 KiB
+net.readAll($conn, net.ReadOptions{maxBytes: 65536});     # 64 KiB
 http.send("GET", $url, {}, "",
     http.Options{timeoutMs: 5000, maxBytes: 1048576});    # 5 s, 1 MiB
 def opts as json.DecodeOptions init
     json.DecodeOptions{maxDepth: 20, maxNodes: 10000};
-json.decodeWith($text, $opts);
+json.decode($text, $opts);
 ```
 
 ```text
-limit | json.decodeWith: nesting exceeds 20 levels at line 1, column 21
+limit | json.decode: nesting exceeds 20 levels at line 1, column 21
 ```
 
 <!-- notes:
@@ -189,7 +189,7 @@ health check reply fits in a few kilobytes. The 5000 for net.setIdleTimeout
 is an idle timeout in milliseconds, as timeoutMs is for http.send. Each cap
 goes in the call's options struct. A tight cap bounds memory per
 request, so the worst case of many requests at once stays predictable. The
-output line is json.decodeWith with these options on fifty opening brackets.
+output line is json.decode with these options on fifty opening brackets.
 Leave the default where the input really can be large, such as a backup
 download from a server you run yourself.
 -->
@@ -384,7 +384,7 @@ cancelled, and its socket is closed on the way out.
 ## The server side: limits answered with a status
 
 ```jennifer excerpt
-def srv as httpd.Server init httpd.listenWith("127.0.0.1:0",
+def srv as httpd.Server init httpd.listen("127.0.0.1:0",
     httpd.Options{maxBodyBytes: 1024, bodyTimeoutMs: 1000});
 def worker as task of null init spawn { web.serveOn($app, $srv); };
 ```
@@ -399,11 +399,11 @@ slow   -> HTTP/1.1 408 Request Timeout
 Defaults: 10 MiB body, 64 KiB head, 256 in flight, 60 s for a body, 60 s to answer.
 
 <!-- notes:
-A web app served with web.serveOn on a server opened by httpd.listenWith.
+A web app served with web.serveOn on a server opened by httpd.listen.
 The four requests are a 100-byte body, a 4096-byte body, a 70 KB header and
 a slow body.
 The engine buffers each body before a handler sees it, so the body cap and
-the in-flight limit together bound memory, and listenWith refuses a
+the in-flight limit together bound memory, and listen refuses a
 combination over the process budget. The last client promised 100 bytes and
 sent 10: after the one second body timeout it got 408, which is what stops a
 slowloris attack. A handler slower than its respond timeout gets a 503 from
@@ -543,7 +543,7 @@ further.
 - Decks: [jvc](https://jvc.jennifer-lang.dev/) and the [registry](https://registry.jennifer-lang.dev/)
 - Companion: [Errors done right](https://academy.jennifer-lang.dev/talks/mplx/errors/)
 
-Rebased on Jennifer 0.30.0, December 2026
+Rebased on Jennifer 0.31.0, December 2026
 
 <!-- notes:
 The security model page explains the trusted script in more depth, with the

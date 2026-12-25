@@ -12,7 +12,7 @@ Versioned routes, migrations, contracts, idempotency, a lifecycle,
 signed webhooks, logs and end-to-end tests.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.30.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk builds the order API of a small shop, the kind of service other
@@ -66,16 +66,14 @@ $api = webapi.get($api, "/orders", listOrders, webapi.Spec{
     scopes: ["orders:read"], rateLimit: 600,
     rules: {"state": [validate.oneOf(STATES)],
         "customer": [validate.maxLen(254)]}});
-func apiGuard(ctx as web.Context) { return webapi.guard($api, $ctx); }
-$app = webapi.install($api, $app, apiGuard);
+$app = webapi.attach($app, $api);
 ```
 
 <!-- notes:
 The Spec says what a route needs: a bearer token, scopes, rules for its flat
-parameters and a rate limit per caller and minute. install registers every
-route under every mount and adds the guard as middleware. The one-line
-apiGuard shim exists because Jennifer has no closures yet: the guard needs
-the built Api, so the entry program binds it. The guard runs before the
+parameters and a rate limit per caller and minute. attach registers every
+route under every mount and adds the guard as middleware. It binds a copy of
+the Api, so attach comes after the last route. The guard runs before the
 handler, so a handler only ever sees authenticated, permitted, validated
 requests. countHit is ratelimit.check over a sliding window in a kvstore.
 -->
@@ -114,8 +112,8 @@ the webapi page calls it a 500-envelope handler.
 def v1 as webapi.Api init webapi.deprecate(webapi.mount(webapi.new(),
     1, "/v1"), 1, "2027-06-30");
 def v2 as webapi.Api init webapi.mount(webapi.new(), 2, "/v2");
-$app = webapi.install($v1, $app, guard1);
-$app = webapi.install($v2, $app, guard2);
+$app = webapi.attach($app, $v1);
+$app = webapi.attach($app, $v2);
 ```
 
 ```text
@@ -127,7 +125,7 @@ GET /v1  {"registry":"shop","spec":"1.0","apis":[{"version":1,
 <!-- notes:
 mount serves every route of an Api under each of its paths, and alias adds
 the bare root. That suits a version that only moves. A breaking v2 is a
-second Api with its own routes and its own guard shim, installed on the same
+second Api with its own routes and its own guard, attached to the same
 app; each guard passes requests it does not own. deprecate only shows up in
 the discovery document: no Sunset or Deprecation header is sent, so add one
 in a middleware if clients should see it. The discovery output is the shop's
@@ -147,7 +145,7 @@ export def const MIGRATIONS as list of mig.Migration init [
         down: ["DROP TABLE api_tokens", "DROP TABLE api_users"]},
     mig.Migration{version: "002", description: "orders",
         up: ["CREATE TABLE orders (...)",
-            orm.createIndex("orders_state", "orders", ["state"], false)],
+            "CREATE INDEX orders_state ON orders (state)"],
         down: ["DROP TABLE orders"]},
     # 003 idempotency_keys
 ];
@@ -155,8 +153,8 @@ export def const MIGRATIONS as list of mig.Migration init [
 
 <!-- notes:
 A migration is a version, a description and lists of statements. Write them
-out, or use orm's DDL helpers like createIndex, but never build an old
-migration from the live orm schema: when the schema grows a column,
+out: orm's DDL helpers, createIndex among them, build from a schema, and an
+old migration must not follow the live one. When the schema grows a column,
 migration 002 would silently change. On PostgreSQL DDL is transactional, so a
 failed step rolls back completely. On MariaDB™ each CREATE commits on its own,
 so a step that fails halfway keeps what already ran and stays unrecorded: keep
@@ -217,7 +215,7 @@ SELECT COUNT(*) AS n FROM orders WHERE state = $1      params ["new"]
 <!-- notes:
 Each builder returns a new Query; toSql renders it with placeholders in the
 schema's dialect, and values only travel as parameters. The count reuses the
-same filter with orm.count over an empty projection. orm.all returns rows as
+same filter with orm.countRows, which leaves out ordering and paging. orm.all returns rows as
 maps of strings. Identifiers and operators are checked against allowlists,
 again at render time, so a hand-built Query struct with a connector other
 than AND or OR, or a negative limit or offset, is refused too. Build queries
@@ -262,7 +260,7 @@ The Location header of a new order is built the same way.
 ```jennifer excerpt
 # adduser.j: the password comes from standard input
 def policy as password.Schema init password.withMinimums(
-    password.withLength(password.schema(), 12, 128), 1, 1, 1, 0);
+    password.withLength(password.Schema{}, 12, 128), 1, 1, 1, 0);
 def report as password.Report init password.validate($policy, $pw);
 if (not $report.valid) {
     io.eprintf("adduser: %s\n", strings.join($report.reasons, "; "));
@@ -371,7 +369,7 @@ failures list. So a client sees the same envelope
 whether the guard refused a query parameter or the schema refused the body,
 and it gets every failure at once, not just the first. A body that is not
 JSON at all is a 400 before this. The body is capped by the server at 64 KiB
-with httpd.listenWith, far below the 10 MiB default. The JSON encoder writes
+with httpd.listen, far below the 10 MiB default. The JSON encoder writes
 the greater-than sign as an escape.
 -->
 
@@ -534,7 +532,7 @@ task.discard($t);
 # deliver:
 def headers as map of string to string init {
     "Content-Type": "application/json",
-    "Shop-Signature": webhook.stripeSign($hookSecret, $body, $now)};
+    "Shop-Signature": webhook.signStripe($body, $hookSecret, $now)};
 def r as http.Response init
     http.send("POST", $hookUrl, $headers, $body, HOOK_LIMITS);
 ```
@@ -562,8 +560,8 @@ worker with retries.
 
 ```jennifer excerpt
 def body as string init encoding.decode("utf-8", web.body($ctx));
-if (not webhook.stripeVerify($paySecret, $body,
-    web.header($ctx, "Payment-Signature"), 300, $now)) {
+if (not webhook.verifyStripe($body,
+    web.header($ctx, "Payment-Signature"), $paySecret, 300, $now)) {
     webapi.fail($ctx, 401, "bad signature");
     return;
 }
@@ -579,7 +577,7 @@ $ jennifer run pay.j 3 --tamper     401 {"error":"bad signature"}
 
 <!-- notes:
 The payment provider calls us. Verify the exact bytes you received, before
-parsing: re-encoded JSON would not match the signature. stripeVerify compares
+parsing: re-encoded JSON would not match the signature. verifyStripe compares
 in constant time and refuses a timestamp more than 300 seconds off. Providers
 retry until they get a 2xx, so a payment for an order already paid is a
 success, not a 409. pay.j stands in for the provider; with --tamper it signs
@@ -626,7 +624,7 @@ func fresh() {                # e2e_test.j
     sql.exec($admin, "CREATE DATABASE " + $name);
     os.setEnv("SHOP_DB_DSN", $server + $name + "?sslmode=disable");
     os.run(["jennifer", "run", "migrate.j"]);   # and adduser.j
-    def app as os.Process init os.spawnWith(["jennifer", "run", "app.j"],
+    def app as os.Process init os.spawn(["jennifer", "run", "app.j"],
         os.SpawnOptions{stdout: "discard", stderr: "discard"});
     # ... poll /healthz, return the Fixture ...
 }
@@ -663,7 +661,7 @@ or webapi.evaluate, deserve fast unit tests beside these.
   [sqlmigrate](https://docs.jennifer-lang.dev/modules/sqlmigrate.html),
   the [web app talk](https://academy.jennifer-lang.dev/talks/mplx/web-app/)
 
-First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.30.0,
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

@@ -12,7 +12,7 @@ bin-dir = ""
 [package.urls]
 
 [engines]
-jennifer = ">=0.29.0"
+jennifer = ">=0.31.0"
 
 [decks]
 "@deckyard/jsonschema" = "^0.2.0"

@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use json;
 import "kvstore.j" as kvstore;
@@ -19,4 +21,4 @@ for (def i in 0..3) {
     io.printf("%v ", $r.allowed);
     $r = ratelimit.check($lim, "ip:203.0.113.7");
 }
-io.printf("%v, retry after %d s\n", $r.allowed, $r.retryAfter);
+io.printf("%v, retry after %d s\n", $r.allowed, $r.retryAfterSec);

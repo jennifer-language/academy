@@ -1,6 +1,7 @@
 # e2e_test.j - the real app, as a process, against a throwaway database
 # usage: SHOP_TEST_DSN='postgres://shop:secret@127.0.0.1:15432/' \
 #        jennifer test e2e_test.j
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: net
 # pragma-jennifer-capability: sql
 # pragma-jennifer-capability: exec
@@ -35,7 +36,7 @@ func fresh() {
     testing.assertEqual(os.run(["jennifer", "run", "migrate.j"]).exitCode, 0);
     os.run(["jennifer", "run", "adduser.j", "clerk", "orders:read orders:write"],
         "Test-Password-123\n");
-    def app as os.Process init os.spawnWith(["jennifer", "run", "app.j"],
+    def app as os.Process init os.spawn(["jennifer", "run", "app.j"],
         os.SpawnOptions{stdout: "discard", stderr: "discard"});
     def f as Fixture init Fixture{admin: $admin, name: $name, app: $app};
     for (def i in 0..50) {          # up to 5 s for the app to listen

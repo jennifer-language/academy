@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 # "The server side: limits answered with a status": a web app on a server
 # opened with tight httpd.Options, and four clients against it.
 import "web.j" as web;
@@ -41,7 +43,7 @@ func slowBody(addrArg as string) {
 def app as web.App init web.new();
 $app = web.post($app, "/upload", upload);
 
-def srv as httpd.Server init httpd.listenWith(
+def srv as httpd.Server init httpd.listen(
     "127.0.0.1:0",
     httpd.Options{maxBodyBytes: 1024, bodyTimeoutMs: 1000});
 def worker as task of null init spawn {

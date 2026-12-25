@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use json;
 use time;
@@ -13,6 +15,6 @@ def token as string init jwt.sign("EdDSA", $claims, $kp.private);
 io.printf("%s...\n", $token[0..60]);
 
 def policy as jwt.Policy init jwt.Policy{iss: "https://shelf.example.org",
-    aud: "shelf-api", requireExp: true, leeway: 30};
-def back as json.Value init jwt.verifyWith("EdDSA", $token, $kp.public, $policy);
+    aud: "shelf-api", requireExp: true, leewaySec: 30};
+def back as json.Value init jwt.verify("EdDSA", $token, $kp.public, $policy);
 io.printf("sub=%s\n", json.asString($back, "/sub"));

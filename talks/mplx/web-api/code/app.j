@@ -1,5 +1,5 @@
 # app.j - the shop's order API
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: net
 # pragma-jennifer-capability: sql
 
@@ -163,7 +163,7 @@ func deliver(body as string, reqId as string) {
     def now as int init time.unix(time.now());
     def headers as map of string to string init {
         "Content-Type": "application/json",
-        "Shop-Signature": webhook.stripeSign($hookSecret, $body, $now)};
+        "Shop-Signature": webhook.signStripe($body, $hookSecret, $now)};
     def l as log.Logger init log.with($lg, {"req": $reqId, "hook": $hookUrl});
     try {
         def r as http.Response init
@@ -403,8 +403,8 @@ func fireEvent(ctx as web.Context) {
 func paymentHook(ctx as web.Context) {
     def body as string init encoding.decode("utf-8", web.body($ctx));
     def now as int init time.unix(time.now());
-    if (not webhook.stripeVerify($paySecret, $body,
-        web.header($ctx, "Payment-Signature"), 300, $now)) {
+    if (not webhook.verifyStripe($body,
+        web.header($ctx, "Payment-Signature"), $paySecret, 300, $now)) {
         log.warn(reqLog($ctx), "payment hook: bad signature", {});
         webapi.fail($ctx, 401, "bad signature");
         return;
@@ -453,17 +453,15 @@ $api = webapi.get($api, "/schemas/order.json", orderSchema, webapi.public());
 $api = webapi.get($api, "", discover, webapi.public());
 $api = webapi.feature($api, "discovery");
 
-func apiGuard(ctx as web.Context) { return webapi.guard($api, $ctx); }
-
 def app as web.App init web.new();
 $app = web.before($app, stamp);
 $app = web.get($app, "/healthz", health);
-$app = webapi.install($api, $app, apiGuard);
+$app = webapi.attach($app, $api);
 $app = webapi.onError($app, failed);
 
 # --- serving ------------------------------------------------------------------
 
-def srv as httpd.Server init httpd.listenWith($addr,
+def srv as httpd.Server init httpd.listen($addr,
     httpd.Options{maxBodyBytes: 65536, maxInFlight: 64});
 os.catchSignal("term");
 os.catchSignal("int");

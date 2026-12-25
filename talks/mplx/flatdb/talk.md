@@ -12,7 +12,7 @@ Load a JSON file, query and edit it with JSON Pointer, save it crash-atomically,
 and know when a single file is no longer enough.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 Many small programs need to remember something between runs: a few settings, a
@@ -187,9 +187,8 @@ func addItem(db as flatdb.DB) {     # argv: add URL TITLE TAG...
 
 <!-- notes:
 addItem is a transform: it takes a DB and returns the edited DB, and does no
-input or output itself. We will hand it to flatdb.update in a moment. Jennifer
-has no closures, so the function reads the command line from a top-level
-variable, argv, which is os.ARGS without the script name. The record is built from a map literal, then the tags list is set
+input or output itself. We will hand it to flatdb.update in a moment. The
+function reads the command line from a top-level variable, argv, which is os.ARGS without the script name. The record is built from a map literal, then the tags list is set
 into it, and the id counter moves on.
 -->
 
@@ -276,7 +275,7 @@ renaming a file whose data is not on disk yet.
 def opts as flatdb.SaveOptions init flatdb.saveDefaults();
 $opts.pretty = true;    # indented, for a file people edit
 $opts.backup = true;    # keep the previous content as t.json.bak
-$db = flatdb.saveWith($db, $opts);
+$db = flatdb.save($db, $opts);
 ```
 
 ```text
@@ -381,17 +380,17 @@ not do slow network calls while it holds the lock.
 | --- | --- |
 | `openString(text)` | a store from a string or HTTP body: **read-only**, `save` throws |
 | `saveAs(db, path)` | write a copy and get a `DB` bound to the new path |
-| `openWith(path, Options{maxBytes})` | refuse a file over `maxBytes` before decoding it |
+| `open(path, Options{maxBytes})` | refuse a file over `maxBytes` before decoding it |
 | `lock` / `unlock` | a multi-step transaction by hand; prefer `update` |
 
 ```text
-limit: flatdb.openWith: big.json is larger than 10 bytes
+limit: flatdb.open: big.json is larger than 10 bytes
 json: json.decode: expected string key in object at line 1, column 9
 ```
 
 <!-- notes:
 openString lets you load a store you fetched yourself; flatdb never does
-network I/O, which keeps it usable on the tiny binary. openWith is for a file
+network I/O, which keeps it usable on the tiny binary. maxBytes is for a file
 someone else controls: it reads at most one byte more than the limit, and a
 larger file is the generic kind limit. A corrupt file is not repaired or skipped: open throws the json decode error,
 and you decide whether to restore the backup.
@@ -453,7 +452,7 @@ a server, which is the real price to weigh.
 - The interpreter and its modules: [jennifer-language/jennifer](https://github.com/jennifer-language/jennifer)
 - More talks: the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.29.0,
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

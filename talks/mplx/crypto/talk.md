@@ -13,7 +13,7 @@ Hashes, MACs, ciphers and signatures, passwords, two-factor codes, JWT,
 OAuth2, ACME certificates and sealed secrets.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.30.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk is for people who already write services in Jennifer and now have
@@ -159,7 +159,7 @@ Passwords are bytes: utf8 is encoding.encode with utf-8.
 ```jennifer excerpt
 def secret as string init totp.generateSecret();
 def link as string init
-    totp.uri("Shelf", "ada@example.org", $secret, $o);
+    totp.keyUri($secret, "Shelf", "ada@example.org", $o);
 def qr as barcode.Symbol init barcode.encode("qr", $link, $bo);
 fs.writeBytes("enrol.png", barcode.png($qr, $bo));
 ```
@@ -168,7 +168,7 @@ fs.writeBytes("enrol.png", barcode.png($qr, $bo));
 
 <!-- notes:
 generateSecret draws 20 random bytes, the length RFC 6238 recommends, as
-base32. uri builds the otpauth link authenticator apps understand, and the
+base32. keyUri builds the otpauth link authenticator apps understand, and the
 bundled barcode module turns it into a PNG without any image library; the
 image is the real output, and a phone app scans it. The secret here is a
 throwaway from the demo run. The program also prints the link: the otpauth scheme, the label
@@ -221,9 +221,9 @@ $claims = json.set($claims, "/exp", $now + 900);
 def token as string init jwt.sign("EdDSA", $claims, $kp.private);
 def policy as jwt.Policy init jwt.Policy{
     iss: "https://shelf.example.org",
-    aud: "shelf-api", requireExp: true, leeway: 30};
+    aud: "shelf-api", requireExp: true, leewaySec: 30};
 def back as json.Value init
-    jwt.verifyWith("EdDSA", $token, $kp.public, $policy);
+    jwt.verify("EdDSA", $token, $kp.public, $policy);
 ```
 
 ```text
@@ -243,7 +243,7 @@ fifteen minutes here.
 
 ---
 
-## JWT: what `verifyWith` refuses
+## JWT: what `verify` refuses
 
 ```jennifer excerpt
 attempt("none", b64('{"alg":"none"}') + "." + $body + ".",
@@ -269,7 +269,7 @@ verifier's public key. none is not even a known algorithm: jwt.verify("none",
 ...) throws unsupported algorithm. The tampered token swaps the claims and
 keeps the signature. Every refusal is kind value; answer 401 and log the
 message, never the token. attempt catches the error and prints the
-message. A token for another audience fails the same way, in verifyWith.
+message. A token for another audience fails the same way.
 -->
 
 ---
@@ -407,27 +407,29 @@ root is given to Jennifer with SSL_CERT_FILE. The prints are left out.
 
 ```jennifer excerpt
 acme.accept($c, $ch.url);
-def done as acme.Authorization init
-    acme.pollAuthorization($c, $o.authorizations[0], 1000, 30);
+try { acme.waitAuthorization($c, $o.authorizations[0]); }
+catch (e) { stopServer($srv, $web); notValidated($e); }
 stopServer($srv, $web);
-if ($done.status != "valid") { notValidated($done); }
 def certKey as crypto.Keypair init crypto.keypair("p256");
 def csr as bytes init crypto.csr($certKey.private, [DOMAIN]);
-$o = acme.finalize($c, $o, $csr, 1000, 30);
+$o = acme.finalizeOrder($c, $o, $csr);
 def pem as string init acme.downloadCertificate($c, $o);
 ```
 
 ```text
 order valid, 2063 bytes of PEM
 # the same program, serving a wrong answer:
-shelf.example.test: authorization invalid
+acme.waitAuthorization: the authorization for "shelf.example.test" is
+  invalid: The key authorization file from the server did not match ...
+urn:ietf:params:acme:error:unauthorized
 ```
 
 <!-- notes:
-accept tells the CA to look, and pollAuthorization waits for a result. In
-0.26.0 it returns as soon as the status leaves pending, an invalid one
-included, so the status check is yours to write; the last line is the
-same program answering a wrong body; notValidated prints and exits 1. A
+accept tells the CA to look, and waitAuthorization polls for a result; a
+PollOptions sets the interval and the tries. It returns a valid authorization;
+one that settles as anything else throws an AcmeError with the CA's problem
+type and detail. The last lines are the same program answering a wrong body;
+notValidated prints them and exits 1. A
 CA may also reuse an earlier valid authorization: the order then arrives
 ready, and accepting its challenge again is refused, so check the status
 before you accept. The certificate key is a second key,
@@ -540,13 +542,13 @@ placeholder keys.
 | `crypto.decrypt` | `"runtime"` | one vague message |
 | `totp`, `jwt` | `"totp"`, `"value"` | a message |
 | `oauth` | `"oauth"`: `OAuthError` | `errorCode`, `status` |
-| `acme` | `"acme"`: `AcmeError` | `problemType`, `retryAfter` |
+| `acme` | `"acme"`: `AcmeError` | `problemType`, `retryAfterSec` |
 | `@deckyard/sealbox` | `"sealbox"` | one vague message |
 | `http` underneath | `net`, `timeout`, `limit`, `closed` | passed on |
 
 <!-- notes:
 Dispatch on kind, then read the fields of the module's struct; never parse
-a message. A rate-limited ACME client reads retryAfter, an OAuth client
+a message. A rate-limited ACME client reads retryAfterSec, an OAuth client
 treats invalid_grant as a lost login, and both let the generic kinds through
 to the retry logic. Crypto failures are deliberately vague: telling a wrong
 key from a changed byte helps an attacker. Log the kind and message, answer
@@ -587,7 +589,7 @@ where a key lives. Those are the places where real systems break.
   and [A web app from scratch](https://academy.jennifer-lang.dev/talks/mplx/web-app/)
 - Next: [Post-quantum cryptography (PQC) with Jennifer](https://academy.jennifer-lang.dev/talks/mplx/post-quantum/)
 
-First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.30.0,
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

@@ -1,4 +1,5 @@
 # store.j - the schema, its migrations, and every query of the shop API
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: sql
 
 use sql;
@@ -6,7 +7,6 @@ use strings;
 use hash;
 use encoding;
 use crypto;
-use convert;
 import "orm.j" as orm;
 import "sqlmigrate.j" as mig;
 
@@ -26,7 +26,7 @@ export def const MIGRATIONS as list of mig.Migration init [
             " customer TEXT NOT NULL, lines TEXT NOT NULL," +
             " total_cents INT NOT NULL, state TEXT NOT NULL," +
             " created_by INT NOT NULL REFERENCES api_users(id))",
-            orm.createIndex("orders_state", "orders", ["state"], false)],
+            "CREATE INDEX orders_state ON orders (state)"],
         down: ["DROP TABLE orders"]},
     mig.Migration{version: "003", description: "idempotency keys",
         up: ["CREATE TABLE idempotency_keys (user_id INT NOT NULL," +
@@ -38,7 +38,7 @@ export def const MIGRATIONS as list of mig.Migration init [
 ];
 
 # The orders table as orm sees it: queries and CRUD, not DDL.
-export func orders() {
+export func orders() as orm.Schema {
     def s as orm.Schema init orm.schema("orders", "id", orm.Dialect.Postgres);
     $s = orm.column($s, "id", orm.ColumnKind.Int);
     $s = orm.column($s, "customer", orm.ColumnKind.String);
@@ -56,7 +56,7 @@ export def struct Filter {
 };
 
 # The query behind GET /v1/orders, without paging (for the count).
-export func filtered(f as Filter) {
+export func filtered(f as Filter) as orm.Query {
     def q as orm.Query init orm.from(orders());
     if ($f.state != "") { $q = orm.where($q, "state", "=", $f.state); }
     if ($f.customer != "") {
@@ -65,26 +65,20 @@ export func filtered(f as Filter) {
     return $q;
 }
 
-export func listQuery(f as Filter) {
+export func listQuery(f as Filter) as orm.Query {
     def q as orm.Query init orm.orderBy(filtered($f), "id", "desc");
     return orm.offset(orm.limit($q, $f.limit), $f.offset);
 }
 
-export func countQuery(f as Filter) {
-    return orm.count(orm.select(filtered($f), []), "n");
-}
-
-export func listOrders(conn as sql.Connection, f as Filter) {
+export func listOrders(conn as sql.Connection, f as Filter) as list of map of string to string {
     return orm.all(orm.session($conn), listQuery($f));
 }
 
-export func countOrders(conn as sql.Connection, f as Filter) {
-    def row as map of string to string init
-        orm.first(orm.session($conn), countQuery($f));
-    return convert.toInt($row["n"]);
+export func countOrders(conn as sql.Connection, f as Filter) as int {
+    return orm.countRows(orm.session($conn), filtered($f));
 }
 
-export func findOrder(conn as sql.Connection, id as string) {
+export func findOrder(conn as sql.Connection, id as string) as map of string to string {
     return orm.findBy(orm.session($conn), orders(), "id", $id);
 }
 
@@ -104,7 +98,7 @@ export def const DUMMY_HASH as string init
     'IKFRWzomJT7xNYPmC7QATHJ/Ko+eu6f549Y0QyH6tWU';
 
 export func addUser(conn as sql.Connection, name as string, pw as string,
-    scopes as string) {
+    scopes as string) as int {
     def h as string init
         crypto.hashPassword("argon2id", encoding.encode("utf-8", $pw));
     def rows as sql.Rows init sql.query($conn,
@@ -116,7 +110,7 @@ export func addUser(conn as sql.Connection, name as string, pw as string,
 }
 
 # The user id for a name and password, or 0.
-export func login(conn as sql.Connection, name as string, pw as string) {
+export func login(conn as sql.Connection, name as string, pw as string) as int {
     def rows as sql.Rows init sql.query($conn,
         "SELECT id, pwhash FROM api_users WHERE name = $1", $name);
     defer sql.closeRows($rows);
@@ -131,13 +125,13 @@ export func login(conn as sql.Connection, name as string, pw as string) {
     return sql.asInt($rows, "id");
 }
 
-export func tokenHash(token as string) {
+export func tokenHash(token as string) as string {
     return encoding.toText("hex",
         hash.compute("sha256", encoding.encode("utf-8", $token)));
 }
 
 # Mint a token: the caller sees it once, the database keeps its hash.
-export func newToken(conn as sql.Connection, userId as int) {
+export func newToken(conn as sql.Connection, userId as int) as string {
     def token as string init "shp_" +
         encoding.toText("hex", crypto.randBytes(24));
     sql.exec($conn, "INSERT INTO api_tokens (hash, user_id)" +
@@ -145,7 +139,7 @@ export func newToken(conn as sql.Connection, userId as int) {
     return $token;
 }
 
-export func caller(conn as sql.Connection, token as string) {
+export func caller(conn as sql.Connection, token as string) as Caller {
     def rows as sql.Rows init sql.query($conn,
         "SELECT u.id, u.name, u.scopes FROM api_tokens t" +
         " JOIN api_users u ON u.id = t.user_id WHERE t.hash = $1",
@@ -164,7 +158,7 @@ export func caller(conn as sql.Connection, token as string) {
 
 # Claim a key inside the caller's transaction: true when it is new. A second
 # request with the same key waits here until the first one commits.
-export func claimKey(tx as sql.Tx, uid as int, key as string, reqHash as string) {
+export func claimKey(tx as sql.Tx, uid as int, key as string, reqHash as string) as bool {
     def r as sql.Result init sql.exec($tx,
         "INSERT INTO idempotency_keys (user_id, key, request_hash, status, body)" +
         " VALUES ($1, $2, $3, 0, '') ON CONFLICT DO NOTHING",
@@ -173,7 +167,7 @@ export func claimKey(tx as sql.Tx, uid as int, key as string, reqHash as string)
 }
 
 export func saveResponse(tx as sql.Tx, uid as int, key as string, status as int,
-    body as string) {
+    body as string) as null {
     sql.exec($tx, "UPDATE idempotency_keys SET status = $3, body = $4" +
         " WHERE user_id = $1 AND key = $2", $uid, $key, $status, $body);
 }
@@ -184,7 +178,7 @@ export def struct Saved {
     body as string
 };
 
-export func savedResponse(conn as sql.Connection, uid as int, key as string) {
+export func savedResponse(conn as sql.Connection, uid as int, key as string) as Saved {
     def rows as sql.Rows init sql.query($conn,
         "SELECT request_hash, status, body FROM idempotency_keys" +
         " WHERE user_id = $1 AND key = $2", $uid, $key);
@@ -195,7 +189,7 @@ export func savedResponse(conn as sql.Connection, uid as int, key as string) {
 }
 
 # The order row, locked until the transaction ends; {} when there is none.
-export func lockOrder(tx as sql.Tx, id as string) {
+export func lockOrder(tx as sql.Tx, id as string) as map of string to string {
     def rows as sql.Rows init sql.query($tx,
         "SELECT * FROM orders WHERE id = $1 FOR UPDATE", $id);
     defer sql.closeRows($rows);

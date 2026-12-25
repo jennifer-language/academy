@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use json;
 use fs;
@@ -43,14 +45,14 @@ try { flatdb.save($ro); } catch (e) { io.printf("%s: %s\n", $e.kind, $e.message)
 
 # size cap
 fs.writeString("big.json", "[" + "1,1,1,1,1,1,1,1,1," + "1]");
-try { flatdb.openWith("big.json", flatdb.Options{maxBytes: 10}); } catch (e) { io.printf("%s: %s\n", $e.kind, $e.message); }
+try { flatdb.open("big.json", flatdb.Options{maxBytes: 10}); } catch (e) { io.printf("%s: %s\n", $e.kind, $e.message); }
 
 # backup + pretty
 def opts as flatdb.SaveOptions init flatdb.saveDefaults();
 $opts.pretty = true;
 $opts.backup = true;
 def p as flatdb.DB init flatdb.open("t.json");
-$p = flatdb.saveWith(flatdb.set($p, "/n", json.decode("7")), $opts);
+$p = flatdb.save(flatdb.set($p, "/n", json.decode("7")), $opts);
 io.printf("%s\n---\n%s\n", fs.readString("t.json"), fs.readString("t.json.bak"));
 # corrupt file
 fs.writeString("bad.json", '{"n": 1,');

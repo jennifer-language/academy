@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use json;
 
@@ -6,7 +8,7 @@ func loadUntrusted(text as string) {
     $o.maxDepth = 32;
     $o.maxNodes = 10000;
     try {
-        return json.decodeWith($text, $o);
+        return json.decode($text, $o);
     } catch (e) {
         if ($e.kind == "limit") {
             io.printf("too big: %s\n", $e.message);

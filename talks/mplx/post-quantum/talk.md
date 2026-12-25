@@ -14,7 +14,7 @@ ML-KEM (Kyber), hybrid HPKE, ML-DSA (Dilithium), quantum-safe TLS, and a
 migration checklist.
 
 December 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.29.0**
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk is for people who already use the crypto library and want to know
@@ -444,7 +444,7 @@ def opts as httpd.Options init httpd.Options{
     certPem: fs.readBytes("cert.pem"),
     keyPem: fs.readBytes("key.pem")
 };
-def srv as httpd.Server init httpd.listenWith("127.0.0.1:8443", $opts);
+def srv as httpd.Server init httpd.listen("127.0.0.1:8443", $opts);
 ```
 
 ```text
@@ -476,7 +476,8 @@ curl then reports id-ml-dsa-65. The curl lines are wrapped.
 ```jennifer excerpt
 def opts as net.TLSOptions init
     net.TLSOptions{caCert: fs.readBytes("cert.pem")};
-def conn as net.Conn init net.connectTLS("127.0.0.1:8444", $opts);
+def conn as net.Conn init net.connect("127.0.0.1:8444",
+    net.ConnectOptions{tls: true, tlsOptions: $opts});
 ```
 
 ```text
@@ -489,7 +490,7 @@ handshake ok, read 5 bytes
 ```
 
 <!-- notes:
-The client side is the same: net.connectTLS, and so the http module, the
+The client side is the same: net.connect with tls, and so the http module, the
 mail clients and everything else on top of net, offers the hybrid groups
 first. The OpenSSL test server allows nothing but X25519MLKEM768, so the
 handshake succeeds only because the client offers it; the server log

@@ -12,7 +12,7 @@ Blink an LED, read a button, a sensor, an ADC and a microcontroller from a
 Raspberry Pi™, and test all of it on a laptop.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk is for people who have a Raspberry Pi or a similar Linux™ board in a
@@ -326,7 +326,7 @@ seven.
 ## SPI: read the channels
 
 ```jennifer excerpt
-def dev as spi.Device init spi.openWith("/dev/spidev0.0", # CE0
+def dev as spi.Device init spi.open("/dev/spidev0.0", # CE0
     spi.Options{mode: 0, speedHz: 1000000}); # mode 0, 1 MHz
 defer spi.close($dev);
 for (def ch in 0..2) {
@@ -345,7 +345,7 @@ ch1 1023  3.30 V
 The output is illustrative, not measured: it is what this script prints for an
 MCP3008 on spidev0.0, powered and referenced at 3.3 V, with a potentiometer at
 half travel on channel 0 and channel 1 tied to 3.3 V. Without a Pi,
-spi.openWith fails with "no such file or directory". Mode 0 and 1 MHz are inside the chip's
+spi.open fails with "no such file or directory". Mode 0 and 1 MHz are inside the chip's
 limits at 3.3 V. Power the chip from 3.3 V, not 5 V: its MISO line then never
 drives more than the Pi can take.
 -->
@@ -355,14 +355,14 @@ drives more than the Pi can take.
 ## Serial: a line protocol to a microcontroller
 
 ```jennifer excerpt
-func ask(port as serial.Port, cmd as string) {
-    serial.write($port, encoding.encode("utf-8", $cmd + "\n"));
-    serial.setReadDeadline($port, 500); # the whole reply
+func ask(portArg as serial.Port, cmd as string) {
+    serial.write($portArg, encoding.encode("utf-8", $cmd + "\n"));
+    serial.setReadDeadline($portArg, 500); # the whole reply
     def buf as bytes;
     while (not binary.contains($buf, NL)) {
-        $buf = binary.concat($buf, serial.read($port, 64));
+        $buf = binary.concat($buf, serial.read($portArg, 64));
     }
-    serial.setReadDeadline($port, 0);
+    serial.setReadDeadline($portArg, 0);
     return strings.trim(encoding.decode("utf-8", $buf));
 }
 ```
@@ -381,7 +381,8 @@ a loop is fine for short lines.
 ## Serial: answers and timeouts
 
 ```jennifer excerpt
-def port as serial.Port init serial.open(os.getEnv("MCU_TTY"), 115200);
+def port as serial.Port init serial.open(os.getEnv("MCU_TTY"),
+    serial.Options{baud: 115200});
 defer serial.close($port);
 serial.flush($port);
 ```
@@ -493,8 +494,8 @@ func sample(portArg as serial.Port) {
     }
     return convert.toFloat($reply[5..]);
 }
-
-def port as serial.Port init serial.open(os.getEnv("MCU_TTY"), 115200);
+def port as serial.Port init serial.open(os.getEnv("MCU_TTY"),
+    serial.Options{baud: 115200});
 gpio.setup(LED, gpio.OUT);
 ```
 

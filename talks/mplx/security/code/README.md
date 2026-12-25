@@ -1,6 +1,6 @@
 # Jennifer facing hostile input: the code
 
-The programs behind the slides. They run with Jennifer 0.30.0 from this
+The programs behind the slides. They run with Jennifer 0.31.0 from this
 folder and need nothing else: every network demo starts its own fake server
 in a task on a free 127.0.0.1 port. Error messages print full file paths
 where the slides shorten them to the file name.
@@ -14,7 +14,7 @@ where the slides shorten them to the file name.
   (5000 opening brackets, 1000 / 1001 and 128 / 129 levels) and the call
   depth limit. Run: `jennifer run caps.j`
 - `owncaps.j`: "Your own caps", each call of the slide with its cap on a
-  small local input, then the `json.decodeWith` line of the output.
+  small local input, then the `json.decode` line of the output.
   Run: `jennifer run owncaps.j`
 - `wrapper/config.j` and `wrapper/config_test.j`: "A cap must survive your
   wrappers, so test it", the naive wrapper; `testCapStaysLimit` fails on
@@ -33,7 +33,7 @@ where the slides shorten them to the file name.
   milliseconds printed depend on the machine (2000 or a little more).
   Run: `jennifer run drip.j`
 - `server.j`: "The server side: limits answered with a status", the four
-  clients against `httpd.listenWith` and `web.serveOn`.
+  clients against `httpd.listen` and `web.serveOn`.
   Run: `jennifer run server.j`
 - `web15.j`: "What web does for you at the boundary", the handler error on
   stderr, the client's bare 500 and the session cookie. Run:

@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use encoding;
 import "amqp.j" as amqp;
@@ -13,7 +15,7 @@ def p as amqp.Properties init amqp.Properties{contentType: "application/json",
     persistent: true, correlationId: "", replyTo: ""};
 for (def id in [17, 18, 19]) {
     def body as string init "\{\"order\": {$id}\}";
-    amqp.publishWith($c, "orders", "order.created",
+    amqp.publish($c, "orders", "order.created",
         encoding.encode("utf-8", $body), $p);
     io.printf("order %d confirmed: %t\n", $id, amqp.waitConfirm($c));
 }

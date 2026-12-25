@@ -1,6 +1,6 @@
 # Post-quantum cryptography (PQC) with Jennifer: the code
 
-The programs behind the slides, for Jennifer 0.29.0. Everything post-quantum
+The programs behind the slides, for Jennifer 0.31.0. Everything post-quantum
 is in the default `jennifer` binary only; `jennifer-tiny` refuses the
 algorithm names. Run each from this folder with `jennifer run <file>.j`. Keys
 are generated fresh on every run; the secrets are placeholders.
@@ -35,7 +35,7 @@ are generated fresh on every run; the secrets are placeholders.
   `curl -sv --curves X25519 --cacert cert.pem https://127.0.0.1:8443/`; the
   `SSL connection using` line names the key exchange. Needs a curl and an
   OpenSSL that know `X25519MLKEM768` (the slides used OpenSSL 4.1).
-- `tlsclient.j`: `net.connectTLS` to a TLS server that allows only
+- `tlsclient.j`: `net.connect` with `tls: true` to a TLS server that allows only
   `X25519MLKEM768` ("TLS for free: the client"). Start the server in a second
   terminal with
   `openssl s_server -accept 127.0.0.1:8444 -cert cert.pem -key key.pem -groups X25519MLKEM768 -tls1_3 -naccept 1 -rev`,

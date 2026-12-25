@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use os;
 use serial;
@@ -19,7 +21,7 @@ func ask(portArg as serial.Port, cmd as string) {
     return strings.trim(encoding.decode("utf-8", $buf));
 }
 
-def port as serial.Port init serial.open(os.getEnv("MCU_TTY"), 115200);
+def port as serial.Port init serial.open(os.getEnv("MCU_TTY"), serial.Options{baud: 115200});
 defer serial.close($port);
 serial.flush($port);
 for (def cmd in ["PING", "TEMP?", "LED 1", "HELLO", "SLEEP"]) {

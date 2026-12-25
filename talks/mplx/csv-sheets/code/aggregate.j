@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use fs;
 use convert;
@@ -8,7 +10,7 @@ def d as csv.Dialect init csv.dialect(";");
 $d.comment = "#";
 $d.trim = true;
 def recs as list of map of string to string init
-    csv.toRecords(csv.parseDialect(fs.readString("sales.csv"), $d));
+    csv.toRecords(csv.parse(fs.readString("sales.csv"), $d));
 
 def revenue as map of string to float init {};
 for (def rec in $recs) {

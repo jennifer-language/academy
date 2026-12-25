@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use json;
 use time;
@@ -13,7 +15,7 @@ func b64(s as string) {
 
 func attempt(name as string, token as string, key as bytes, pArg as jwt.Policy) {
     try {
-        jwt.verifyWith("EdDSA", $token, $key, $pArg);
+        jwt.verify("EdDSA", $token, $key, $pArg);
         io.printf("%s: accepted\n", $name);
     } catch (e) {
         io.printf("%s: %s\n", $name, $e.message);
@@ -21,7 +23,7 @@ func attempt(name as string, token as string, key as bytes, pArg as jwt.Policy) 
 }
 
 def kp as crypto.Keypair init crypto.keypair("ed25519");
-def p as jwt.Policy init jwt.Policy{iss: "", aud: "shelf-api", requireExp: true, leeway: 0};
+def p as jwt.Policy init jwt.Policy{iss: "", aud: "shelf-api", requireExp: true, leewaySec: 0};
 def now as int init time.unix(time.now());
 def c as json.Value init json.decode('{"sub":"ada","aud":"shelf-api"}');
 $c = json.set($c, "/exp", $now + 900);

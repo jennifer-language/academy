@@ -9,4 +9,4 @@ authors = ["demo <demo@example.com>"]
 capabilities = []
 
 [engines]
-jennifer = ">=0.26.0"
+jennifer = ">=0.31.0"

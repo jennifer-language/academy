@@ -19,7 +19,7 @@ if ($a.done) { io.printf("%s\n", $a.helpText); exit 0; }
 def order as int init convert.toInt(args.asString($a, "order"));
 def body as string init "\{\"order\": {$order}, \"status\": \"succeeded\"\}";
 def now as int init time.unix(time.now());
-def sig as string init webhook.stripeSign(os.getEnv("SHOP_PAY_SECRET"), $body, $now);
+def sig as string init webhook.signStripe($body, os.getEnv("SHOP_PAY_SECRET"), $now);
 if (args.asBool($a, "tamper")) {
     $body = "\{\"order\": {$order + 1}, \"status\": \"succeeded\"\}";
 }
