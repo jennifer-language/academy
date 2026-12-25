@@ -107,7 +107,8 @@ func annotate(findingsArg as list of rules.Finding) {
     if (not os.hasEnv("GITHUB_STEP_SUMMARY") or len($findingsArg) == 0) {
         return;
     }
-    def md as string init "## Talk checks: " + convert.toString(len($findingsArg)) + " problem(s)\n";
+    def md as string init "## Talk checks: " + convert.toString(len($findingsArg)) +
+        " problem(s)\n";
     for (def g in $groups) {
         $md = $md + "\n### `" + $g + "`\n\n";
         for (def f in $findingsArg) {

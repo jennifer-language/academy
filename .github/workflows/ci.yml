@@ -26,7 +26,7 @@ env:
   # need the newest release (lint enforces its pragma floor), so this follows
   # the releases. Not named JENNIFER: the tools read that as the interpreter's
   # path.
-  JENNIFER_REF: "0.30.0"
+  JENNIFER_REF: "0.31.0"
   # The cantrip release the talks are built with; 0.13.0 is the first that ships
   # the plugins a talk may name in cantrip.toml (PLUGINS in tools/rules.j),
   # from @jennifer/plugins, and takes its themes from @jennifer/themes (both
