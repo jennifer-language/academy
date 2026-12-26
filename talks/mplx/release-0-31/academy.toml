@@ -1,0 +1,9 @@
+title = "Jennifer 0.31: what's new, what breaks"
+description = "The 0.31.0 release for people who write Jennifer: func literals, struct field defaults and optional options, one name per operation with jennifer fix for the old ones, a reworked orm, Gantt charts, credentials refused over plaintext, and how to upgrade. Based on Jennifer 0.31.0."
+author = "mplx"
+license = "CC-BY-4.0"
+lang = "en"
+jennifer = "0.31.0"
+date = "2026-12"
+level = "jennifer"
+tags = ["jennifer-inside", "release", "upgrade", "language", "database", "security", "performance"]
