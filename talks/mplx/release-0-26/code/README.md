@@ -1,7 +1,10 @@
 # Jennifer 0.26: the code
 
 The programs behind the slides. They need no server, no network and no decks,
-and run with Jennifer 0.26.0 from this folder.
+and run with Jennifer 0.26.0 from this folder. They keep the names of that
+release: 0.28.0 removed `convert.bytesFromString`, `convert.stringFromBytes`
+and `strings.repeat`, and 0.30.0 the scale argument of `decimal.div`. On a
+later release, `jennifer lint` names each replacement.
 
 - `name-first.j`: the algorithm, format or codec name comes first
   (`hash.compute("sha256", b)`, `encoding.toText("hex", b)`) ("Breaking: the

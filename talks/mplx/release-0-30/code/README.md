@@ -20,7 +20,9 @@ and run with Jennifer 0.30.0 from this folder.
 - `page.j`: Markdown with maths and YAML front matter, a `doctree.transform`,
   a standalone HTML page and the `#id` link `layoutPdf` cannot resolve ("New:
   one tree with metadata and positions", "New: PDF links and tagged PDF").
-  Run: `jennifer run page.j`
+  Run: `jennifer run page.j`. `markdown.parseWith` is the 0.30.0 name; from
+  0.31.0 on it is `markdown.parse` (0.32.0 removes the old one), which
+  `jennifer fix` rewrites.
 - `api.j`: reads `jennifer doc --json`, searches the builtins' summaries and
   lists what 0.30.0 removed with the replacements ("New: the symbol index").
   Run: `jennifer run api.j` (it runs the `jennifer` on `PATH`; set

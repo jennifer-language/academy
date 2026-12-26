@@ -21,7 +21,8 @@ without one.
 - `spawn-group.j`: `os.spawnWith` with `cleanEnv`, `env` and `group`,
   `os.waitTimeout`, and `os.signal` stopping a shell and its background job
   (Unix only; "New: bounded child processes"). Run: `jennifer run
-  spawn-group.j`
+  spawn-group.j`. `os.spawnWith` is the 0.28.0 name; from 0.31.0 on it is
+  `os.spawn` (0.32.0 removes the old one), which `jennifer fix` rewrites.
 - `seek.j`: a durable rename with `fs.sync` and `fs.syncDir`, then `fs.tell`
   and `fs.seek` to resume a read ("New: bounded child processes"). It writes
   and removes `demo-seek/` in this folder. Run: `jennifer run seek.j`
