@@ -11,7 +11,7 @@ transition: zoom
 One Markdown file in, a browser slideshow and a PDF out.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.26.0** and Cantrip 0.4.0
+Rebased on **Jennifer 0.31.0** and Cantrip 0.14.0, December 2026
 
 <!-- notes:
 Cantrip is the slide tool of the Jennifer project, a program written in
@@ -19,7 +19,7 @@ Jennifer. Every talk in this academy, this one included, is a Cantrip deck.
 We go through the whole format: slides, front matter, notes, themes, code and
 pictures, then the keys for presenting, the PDF, and how the academy builds
 and checks its talks with it. The outputs shown come from real runs of
-Cantrip 0.4.0.
+Cantrip 0.14.0.
 -->
 
 ---
@@ -28,7 +28,7 @@ Cantrip 0.4.0.
 
 ```text
 $ cantrip build talk.md -v
-wrote talk.html (4 slide(s), 31831 bytes)
+wrote talk.html (4 slide(s), 42728 bytes)
 wrote talk.pdf (4 slide(s), 3199 bytes)
 ```
 
@@ -37,7 +37,7 @@ wrote talk.pdf (4 slide(s), 3199 bytes)
 - **PDF**: one page per slide at the deck's ratio, bookmarks, running footer
 
 <!-- notes:
-The slideshow is a single HTML file of about thirty kilobytes for a small deck.
+The slideshow is a single HTML file of about forty kilobytes for a small deck.
 It loads no fonts, no scripts and no styles from anywhere, so it opens the same
 on a conference laptop with no Wi-Fi. The PDF is the handout: one page per
 slide, the size of the slide rather than a sheet of paper, so a viewer shows
@@ -53,23 +53,25 @@ jvc app install https://github.com/jennifer-language/cantrip
 cantrip build talk.md
 ```
 
-Or from a checkout, no build step:
+Or from a checkout:
 
 ```sh
 git clone https://github.com/jennifer-language/cantrip
+./cantrip/scripts/vendor.sh     # its themes and plugins, once
 ./cantrip/bin/cantrip build talk.md
 ```
 
-Needs Jennifer 0.26.0 or newer; no `net`, `exec` or `sql`, so it runs on
-`jennifer-tiny` too.
+Needs Jennifer 0.31.0 or newer. Builds decks on `jennifer-tiny` too; the
+`serve` preview and plugins that are programs need the default binary.
 
 <!-- notes:
 jvc, Jennifer's package manager, installs Cantrip as an app: a command on your
 PATH. From a git checkout you run the launcher directly, which is what this
-academy's checker does. Cantrip uses only modules that ship with the
+academy's checker does; the vendor script fetches the two shared decks git does
+not carry, the themes and the plugins. The rest are modules that ship with the
 interpreter: markdown to parse and lay out, pdf to write the file, html to
-escape, args for the command line. It never touches the network, which is why
-the small embeddable interpreter can run it.
+escape, args for the command line. A build never touches the network, which is
+why the small embeddable interpreter can run it.
 -->
 
 ---
@@ -156,22 +158,22 @@ goes to the audience, so notes are out. Each flag flips one of them.
 
 ## Themes and modes
 
-- **13 themes**, each with a light and a dark palette
-- Cantrip's own: `plain` (default), `solar`, `contrast`
-- Grimoire's, same names and colours: `carbon` `ember` `grimoire` `ivy`
-  `meridian` `nordic` `obsidian` `orchid` `sepia` `terminal`
+- **28 themes**, each with a light and a dark palette; `plain` is the default
+- The same ones as Grimoire's: `carbon` `contrast` `ember` `ivy` `nordic`
+  `sepia` `solar` `terminal` ... `cantrip themes` lists them all
+- Your own: `theme:` takes a `.toml` theme file
 - `mode: dark` opens dark; the viewer flips with <kbd>m</kbd>
 
 ```text
 $ cantrip html talk.md --theme nosuch
-cantrip: unknown theme "nosuch"; known: plain, solar, contrast, carbon, ...
+cantrip: unknown theme "nosuch"; known: brass, carbon, contrast, crimson, ...
 ```
 
 <!-- notes:
 A theme is two palettes, three font stacks and a corner radius. The fonts are
 system fonts, so nothing is downloaded. contrast is the one for a bad
-projector in a bright room. The ten Grimoire themes let a talk wear the same
-look as the manual beside it. An unknown name stops the build with exit code 1
+projector in a bright room. The themes come from a package
+shared with Grimoire, so a talk can wear the same look as the manual beside it. An unknown name stops the build with exit code 1
 and lists the real ones instead of silently falling back. This talk uses
 ember.
 -->
@@ -273,6 +275,7 @@ script into your page. Wrap an address in angle brackets to make it a link.
 | digits, then <kbd>Enter</kbd> | jump to a slide |
 | <kbd>o</kbd> | overview |
 | <kbd>s</kbd> / <kbd>m</kbd> / <kbd>f</kbd> | notes / mode / fullscreen |
+| <kbd>b</kbd> / <kbd>t</kbd> | black screen / restart the talk clock |
 | <kbd>?</kbd> | all shortcuts |
 
 The slide number is in the URL: `talk.html#4`; `?notes=1` opens the notes.
@@ -335,13 +338,16 @@ cantrip html talk.md --no-notes -o public/talk.html  # audience
 cantrip pdf talk.md --notes -o talk-presenter.pdf    # you
 cantrip build talk.md --theme contrast --ratio 4:3   # projector
 cantrip build intro.md part2.md -o dist/talk         # one deck
-cantrip themes
+cantrip handout talk.md                              # three to an A4 page
+cantrip serve talk.md                                # reloads on save
 ```
 
 Exit code `2`: the command line was wrong. `1`: the deck could not be built.
 
 <!-- notes:
-build writes both files, html and pdf one each. For build, --out is a path
+build writes both files, html and pdf one each. handout prints three slides to a
+page with ruled lines beside them for notes, and serve shows the deck in a
+browser on this machine while you write it. For build, --out is a path
 without the extension, since two files come out; Cantrip never creates
 directories, and never writes over an input file. Several input files make one
 deck, numbered straight through, with the first file's front matter. The two
@@ -381,12 +387,13 @@ because of the PDF fonts, and Jennifer code that parses.
 - A deck that explains the format by being it: [sample](https://cantrip.jennifer-lang.dev/sample.html)
 - Write a talk yourself: [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.26.0, November 2026.
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
+December 2026.
 
 <!-- notes:
 The manual is a Grimoire book and covers every flag and key shown here in more
-detail. The sample deck is built and published on every push to Cantrip, so it
-always matches the current code. And the academy's contributing guide is
+detail. The sample deck is built and published with every Cantrip release, so
+it always matches the version you install. And the academy's contributing guide is
 the shortest way from reading talks to giving one: fork, write talk.md and
 academy.toml, run the check, open a pull request.
 -->

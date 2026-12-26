@@ -70,4 +70,4 @@ term
 | :--- | :----: | ----: |
 | a    | b      | c     |
 
-[^1]: Cantrip 0.4.0 numbers and links them.
+[^1]: Cantrip numbers and links them.

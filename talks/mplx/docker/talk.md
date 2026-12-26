@@ -136,7 +136,7 @@ succeeds, it just carries something it should not.
 ```dockerfile
 # syntax=docker/dockerfile:1
 ARG JENNIFER_IMAGE=ghcr.io/jennifer-language/jennifer:0.30.0
-ARG GRIMOIRE_IMAGE=ghcr.io/jennifer-language/grimoire:0.5.0
+ARG GRIMOIRE_IMAGE=ghcr.io/jennifer-language/grimoire:0.12.0
 
 FROM ${GRIMOIRE_IMAGE} AS docs
 COPY grimoire.toml ./

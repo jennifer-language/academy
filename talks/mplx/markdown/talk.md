@@ -297,7 +297,8 @@ exactly that way.
 - Cantrip's slide format: [cantrip.jennifer-lang.dev](https://cantrip.jennifer-lang.dev/)
 - Write a talk yourself: the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.26.0, November 2026.
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
+December 2026.
 
 <!-- notes:
 Both tools render Markdown through the markdown module that ships with

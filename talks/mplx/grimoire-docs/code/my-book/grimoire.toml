@@ -5,7 +5,7 @@ title = "My Book"
 src = "docs"
 
 [html]
-theme = "nordic"            # grimoire themes lists all eleven
+theme = "nordic"            # grimoire themes lists all 28
 editUrl = "https://github.com/me/book/edit/main/docs/{path}"
 
 [highlight]

@@ -12,7 +12,7 @@ One workflow file, three forges: fmt, lint, docblocks, tests and the
 docs, for a small Jennifer app.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 GitHub™ Actions, Gitea™ Actions and Forgejo Actions all read the same workflow
@@ -21,7 +21,7 @@ though: the forges differ in where they look for workflows, where an action
 comes from, what a runner label means, what the token is called and which
 GitHub features exist at all. This talk builds the pipeline for a small app
 step by step and then goes through those differences. Every command and every
-output on the slides was run with the Jennifer 0.27.0 release; the forge facts
+output on the slides was run with the Jennifer 0.31.0 release; the forge facts
 come from each forge's own documentation.
 -->
 
@@ -65,7 +65,7 @@ use convert;
  * @param total {int} the duration in seconds, not negative
  * @return {string} the duration, for example `1h30m`; `0s` for zero
  */
-export func duration(total as int) {
+export func duration(total as int) as string {
     def h as int init $total // 3600;
     def m as int init $total % 3600 // 60;
     return convert.toString($h) + "h" + convert.toString($m) + "m";
@@ -236,22 +236,26 @@ set -eu
 git clone -q -c advice.detachedHead=false \
     --depth 1 --branch "$1" \
     https://github.com/jennifer-language/grimoire.git .ci/grimoire
+JENNIFER=jennifer .ci/grimoire/scripts/vendor.sh
 jennifer run .ci/grimoire/bin/grimoire build
 ```
 
 ```text
-$ tools/docs.sh 0.5.0
-built 2 pages into site/ (62 KiB, 0 assets) in 9 ms
+$ tools/docs.sh 0.12.0
+installed 2 deck(s) from camcorder.lock:
+  ...
+built 2 pages into site/ (62 KiB, 0 assets) in 11 ms
   search index: 2 sections
 ```
 
 <!-- notes:
 Grimoire is itself a Jennifer program, so the interpreter that just ran the
 tests can also build the book: clone the release tag and run its launcher.
-Grimoire 0.5.0 needs no decks, so there is nothing to vendor. The container
-image is the other way, but a job that starts its own containers needs Docker™
-on the runner, which a forge runner does not always offer. Pinning the version
-keeps next year's build identical to today's.
+Its themes and preprocessors are decks that git does not carry, so its own
+vendor script fetches them at the pinned commits first. The container image is
+the other way, but a job that starts its own containers needs Docker™ on the
+runner, which a forge runner does not always offer. Pinning the version keeps
+next year's build identical to today's.
 -->
 
 ---
@@ -263,7 +267,7 @@ on:
   push: { branches: [main] }
   pull_request:
 permissions: { contents: read }
-env: { JENNIFER_VERSION: 0.27.0, GRIMOIRE_VERSION: 0.5.0 }
+env: { JENNIFER_VERSION: 0.31.0, GRIMOIRE_VERSION: 0.12.0 }
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -496,7 +500,8 @@ its action from.
   `forgejo.org/docs/latest/user/actions`
 - More talks: the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
+December 2026.
 
 <!-- notes:
 The Gitea documentation has a page comparing Gitea Actions with GitHub Actions,

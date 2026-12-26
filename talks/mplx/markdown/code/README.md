@@ -2,8 +2,8 @@
 
 Sample inputs for the two tools the talk is about: a small Grimoire book and
 a small Cantrip deck, together holding every construct the slides show. There
-is no Jennifer program here. Built and checked with Jennifer 0.26.0, Cantrip
-0.4.0 and Grimoire 0.5.0, each installed with
+is no Jennifer program here. Built and checked with Jennifer 0.31.0, Cantrip
+0.14.0 and Grimoire 0.12.0, each installed with
 `jvc app install https://github.com/jennifer-language/cantrip` (or
 `.../grimoire`) or run from a checkout as `<checkout>/bin/cantrip`. The build
 output (`site/`, `deck.html`, `deck.pdf`) is not kept here.
@@ -33,7 +33,7 @@ output (`site/`, `deck.html`, `deck.pdf`) is not kept here.
 
 What the two tools do with the less common cases, as built here:
 
-| Input | Cantrip 0.4.0 | Grimoire 0.5.0 |
+| Input | Cantrip 0.14.0 | Grimoire 0.12.0 |
 | --- | --- | --- |
 | `<kbd>Ctrl</kbd>` | a key cap | escaped, shown as text |
 | other inline HTML | escaped, unless `--raw-html` | always escaped |

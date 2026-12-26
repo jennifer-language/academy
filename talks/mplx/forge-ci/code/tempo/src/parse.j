@@ -14,7 +14,7 @@ use regex;
  * @return {int} the duration in seconds
  * @throws {Error} kind `tempo` when the text is not a duration
  */
-export func seconds(text as string) {
+export func seconds(text as string) as int {
     if (not regex.matches("^([0-9]+h)?([0-9]+m)?([0-9]+s)?$", $text) or $text == "") {
         throw Error{kind: "tempo", message: "not a duration: " + $text};
     }

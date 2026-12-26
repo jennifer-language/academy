@@ -1,11 +1,12 @@
 # Docs that build themselves with Grimoire: the code
 
-The sample books behind the slides, built and checked with Grimoire 0.5.0 on
-Jennifer 0.26.0. Get Grimoire with
+The sample books behind the slides, built and checked with Grimoire 0.12.0 on
+Jennifer 0.31.0. Get Grimoire with
 `jvc app install https://github.com/jennifer-language/grimoire`, from a
-checkout (`git clone --branch 0.5.0
-https://github.com/jennifer-language/grimoire`, then `grimoire/bin/grimoire`),
-or use the container image `ghcr.io/jennifer-language/grimoire:0.5.0` with no
+checkout (`git clone --branch 0.12.0
+https://github.com/jennifer-language/grimoire`, then
+`grimoire/scripts/vendor.sh` once and `grimoire/bin/grimoire`),
+or use the container image `ghcr.io/jennifer-language/grimoire:0.12.0` with no
 install. Build output (`site/`, the PDFs, the EPUB) is not kept here.
 
 - `my-book/`: the book `grimoire init my-book` writes, with the
@@ -35,8 +36,8 @@ install. Build output (`site/`, the PDFs, the EPUB) is not kept here.
   `github-pages` environment must allow tags.
 - `plugins-book/`: a one-page book that names the `include` preprocessor and
   the `sitemap` renderer; `docs/index.md` includes
-  `docs/examples/hello.j` (include paths are relative to `docs/`) ("Plugins
-  are programs", "Know what a book will run").
+  `docs/examples/hello.j` (include paths are relative to `docs/`) ("Plugins:
+  modules and programs", "Know what a book will run").
   Run, from `plugins-book/`: `grimoire plugins`, then `grimoire build`
   (writes `site/sitemap.xml` and `site/robots.txt`);
   `jennifer run docs/examples/hello.j` runs the included program.
@@ -46,9 +47,9 @@ from `my-book/`:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
-    ghcr.io/jennifer-language/grimoire:0.5.0 build --pdf
+    ghcr.io/jennifer-language/grimoire:0.12.0 build --pdf
 docker run --rm --user "$(id -u):$(id -g)" -p 127.0.0.1:8080:8080 \
-    -v "$PWD:/work" ghcr.io/jennifer-language/grimoire:0.5.0 \
+    -v "$PWD:/work" ghcr.io/jennifer-language/grimoire:0.12.0 \
     serve --watch --addr 0.0.0.0:8080
 ```
 

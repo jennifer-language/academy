@@ -12,7 +12,7 @@ use convert;
  * @param total {int} the duration in seconds, not negative
  * @return {string} the duration, for example `1h30m`; `0s` for zero
  */
-export func duration(total as int) {
+export func duration(total as int) as string {
     if ($total == 0) {
         return "0s";
     }

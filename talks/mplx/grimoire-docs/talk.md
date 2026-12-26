@@ -12,7 +12,7 @@ A folder of Markdown in, a searchable website, a printed book and an EPUB
 out, rebuilt by CI on every release.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.26.0** and Grimoire 0.5.0
+Rebased on **Jennifer 0.31.0** and Grimoire 0.12.0, December 2026
 
 <!-- notes:
 Grimoire is the documentation builder of the Jennifer project, written in
@@ -20,7 +20,7 @@ Jennifer. It builds the language manual, the module reference, Cantrip's
 manual and its own. This talk goes from an empty directory to a book on the
 web: the outline, the configuration, the PDF and the EPUB, several books from one tree,
 plugins, the container image and the CI workflow that publishes it all from a
-release tag. Outputs shown are from real runs of Grimoire 0.5.0.
+release tag. Outputs shown are from real runs of Grimoire 0.12.0.
 -->
 
 ---
@@ -51,17 +51,17 @@ which keeps a deployment diff honest.
 
 ```sh
 jvc app install https://github.com/jennifer-language/grimoire
-grimoire --version            # grimoire 0.5.0
+grimoire --version            # grimoire 0.12.0
 ```
 
 Or no install at all, only a container runtime:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" \
-    ghcr.io/jennifer-language/grimoire:0.5.0 build --pdf
+    ghcr.io/jennifer-language/grimoire:0.12.0 build --pdf
 ```
 
-Needs Jennifer 0.26.0 or newer; `serve` needs the default binary.
+Needs Jennifer 0.31.0 or newer; `serve` needs the default binary.
 
 <!-- notes:
 jvc, the Jennifer package manager, installs Grimoire as an app, a program with
@@ -86,7 +86,7 @@ initialising a Grimoire book in my-book/
   wrote   my-book/docs/getting-started/first-steps.md
 
 $ cd my-book && grimoire build --pdf
-built 3 pages into site/ (74 KiB, 0 assets) in 35 ms
+built 3 pages into site/ (74 KiB, 0 assets) in 20 ms
   search index: 3 sections
   pdf: site/my-book.pdf (4 KiB)
 ```
@@ -95,10 +95,10 @@ built 3 pages into site/ (74 KiB, 0 assets) in 35 ms
 init writes a configuration with every key commented, an outline and three
 chapters, and never overwrites a file that is already there, so running it
 again puts back what you deleted. build writes the site into site/, and with
---pdf the printable book beside it. Thirty-five milliseconds is for three tiny
-chapters. Grimoire's performance page measures the Jennifer manual, 155
-chapters: the site takes under five seconds on an eight-core machine, because
-chapters render in parallel, and the 727-page PDF about half a minute.
+--pdf the printable book beside it. Twenty milliseconds is for three tiny
+chapters. The Jennifer manual has 171: its site takes about five seconds on
+an eight-core machine, because chapters render in parallel, and its PDF about
+half a minute.
 -->
 
 ---
@@ -138,7 +138,7 @@ title = "My Book"
 src = "docs"
 
 [html]
-theme = "nordic"            # grimoire themes lists all eleven
+theme = "nordic"            # grimoire themes lists all 28
 editUrl = "https://github.com/me/book/edit/main/docs/{path}"
 
 [highlight]
@@ -158,20 +158,20 @@ an edit-this-page link on every chapter, with the chapter's path filled in.
 
 ---
 
-## Eleven themes, each light and dark
+## 28 themes, each light and dark
 
 ![The nordic theme, light and dark](theme-nordic.png)
 
-`carbon` `ember` `grimoire` `ivy` `meridian` `nordic` `obsidian` `orchid`
-`sepia` `sixtyfour` `terminal`
+`carbon` `crimson` `ember` `grimoire` `ivy` `nordic` `obsidian` `sepia`
+`solar` `terminal` ... `grimoire themes` lists them all
 
 <!-- notes:
 The picture is the nordic theme, the same page in light and dark. Every theme
 must ship both palettes, so no theme can have a broken dark mode. The reader
 picks light, dark or follow-the-system in the top bar, and the choice is
 applied before the first paint, so there is no white flash between pages.
-The Cantrip themes of the same names use the same colours, so slides can
-match the manual next to them.
+Cantrip has the same themes from the same shared package, so slides can match
+the manual next to them. A theme file of your own works too.
 -->
 
 ---
@@ -212,7 +212,7 @@ stylesheet = "assets/epub.css"  # optional, a default is built in
 
 ```text
 $ grimoire build --pdf --verbose
-  plugin  renderer epub  ->  .../grimoire-epub
+  plugin  renderer epub  ->  .../epub.j  (module)
   render  epub  ->  my-book.epub
 ```
 
@@ -272,7 +272,7 @@ $ grimoire build --pdf --verbose
   skipped reference/options.md (excluded from the PDF)
   assets  stylesheet, runtime, search index, llms.txt
   copied  0 files from docs
-built 5 pages into site/ (88 KiB, 0 assets) in 63 ms
+built 5 pages into site/ (88 KiB, 0 assets) in 69 ms
   search index: 6 sections
   pdf: site/my-book.pdf (4 KiB)
 
@@ -290,7 +290,7 @@ site directory, because the second file does not set a different output.
 
 ---
 
-## Plugins are programs
+## Plugins: modules and programs
 
 ```toml
 [preprocessor.include]
@@ -310,10 +310,11 @@ baseUrl = "https://docs.example.org/"
 - **Renderer**: runs on the finished site: sitemap, EPUB, link check, feed
 
 <!-- notes:
-A plugin is any executable named grimoire-NAME, found beside Grimoire and
-then on PATH, or given by a command path in the table. Twelve ship with
-Grimoire, among them include, apiref, glossary, macros, sitemap, epub and
-linkcheck, and none runs unless the book names it. include is the cure for
+A plugin is a Jennifer module that Grimoire loads into the build, or a program
+in any language. Fourteen ship with Grimoire, all of them modules, among them
+include, apiref, glossary, macros, sitemap, epub and linkcheck, and none runs
+unless the book names it. Your own is a module when its table sets module, and
+otherwise a program named grimoire-NAME on PATH, or a command path. include is the cure for
 stale examples: the code in the chapter is read from the real file at build
 time, so it is either right or the build fails.
 -->
@@ -324,18 +325,18 @@ time, so it is either right or the build fails.
 
 ```text
 $ grimoire plugins
-Programs this book runs, from grimoire.toml:
+Plugins this book runs, from grimoire.toml:
 
-  preprocessor  include  ->  .../grimoire-include  (ships with Grimoire)
-  renderer      sitemap  ->  .../grimoire-sitemap  (ships with Grimoire)
+  preprocessor  include  ->  .../include.j  (ships with Grimoire, module)
+  renderer      sitemap  ->  .../sitemap.j  (ships with Grimoire, module)
 
 Each one runs with your permissions and can do anything you can.
-Nothing is discovered: every program above is named in the file.
+Nothing is discovered: every plugin above is named in the file.
 ```
 
 <!-- notes:
 A plugin runs with your permissions, so before building somebody else's book,
-ask Grimoire what it would start. A program found on PATH or elsewhere on the
+ask Grimoire what it would run. A plugin found on PATH or elsewhere on the
 machine is reported as a build warning; one that ships with Grimoire or lives
 inside the book passes quietly. The paths are shortened here; the real output
 prints them in full. Grimoire itself never touches the network while it
@@ -346,11 +347,13 @@ builds.
 
 ## Writing your own plugin
 
-- Request on **stdin**: one JSON object with `api`, `kind`, `book`,
+- A **program** reads the request on stdin and replies on stdout; a
+  **module** exports `reply(request) as string`
+- Request: one JSON object with `api`, `kind`, `book`,
   `entries` (the outline) and `chapters` (`src`, `content`)
-- Reply on **stdout**: the chapters you changed, or for a renderer the files
+- Reply: the chapters you changed, or for a renderer the files
   you `written` and any `warnings`
-- Any language; in Jennifer, copy `src/pluginkit.j` from Grimoire 0.5.0
+- In Jennifer, `pluginkit.j` from `@jennifer/plugins` does the plumbing
 - Must be **deterministic**: same request, same reply
 - Publish it with the [grimoire-plugin](https://github.com/topics/grimoire-plugin) topic on GitHub
 
@@ -370,19 +373,19 @@ a plugin that adds a timestamp breaks that promise for the whole book.
 ```sh
 # preview with live reload
 docker run --rm --user "$(id -u):$(id -g)" -p 8080:8080 \
-    -v "$PWD:/work" ghcr.io/jennifer-language/grimoire:0.5.0 \
+    -v "$PWD:/work" ghcr.io/jennifer-language/grimoire:0.12.0 \
     serve --watch --addr 0.0.0.0:8080
 ```
 
 | Tag | Is |
 | --- | --- |
-| `0.5.0` | one release, never changes |
-| `0.5` | newest release of that line |
+| `0.12.0` | one release, never changes |
+| `0.12` | newest release of that line |
 | `latest` | the highest release |
 | `dev` | the tip of the default branch |
 
 <!-- notes:
-The image is multi-arch, amd64 and arm64, and carries the twelve bundled
+The image is multi-arch, amd64 and arm64, and carries the fourteen bundled
 plugins. serve binds 127.0.0.1 by default, which inside a container is the
 container's own loopback, hence the explicit address. With --watch every save
 rebuilds and the open browser tab reloads itself; the reload script is added
@@ -402,9 +405,9 @@ on:
 jobs:
   pages:
     permissions: { contents: read, pages: write, id-token: write }
-    uses: jennifer-language/grimoire/.github/workflows/docs-pages.yml@0.5.0
+    uses: jennifer-language/grimoire/.github/workflows/docs-pages.yml@0.12.0
     with:
-      image: ghcr.io/jennifer-language/grimoire:0.5.0
+      image: ghcr.io/jennifer-language/grimoire:0.12.0
       args: --pdf
 ```
 
@@ -451,12 +454,13 @@ what "docs that build themselves" means here.
 - Plugins by others: [topic grimoire-plugin](https://github.com/topics/grimoire-plugin)
 - A book built with it: [docs.jennifer-lang.dev](https://docs.jennifer-lang.dev/)
 
-Based on Jennifer 0.26.0, November 2026.
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
+December 2026.
 
 <!-- notes:
 Grimoire's own manual is a Grimoire book, published by the same workflow from
 its latest release, and its PDF is linked from the first page. The Jennifer
-documentation is the large example: 155 chapters, generated
+documentation is the large example: 171 chapters, generated
 API pages, two PDFs and a coverage report. Every site also carries llms.txt
 and a JSON search index, so programs can read the book as easily as people.
 -->

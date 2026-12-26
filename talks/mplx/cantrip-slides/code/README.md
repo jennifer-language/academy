@@ -1,10 +1,11 @@
 # Slides with Cantrip: the code
 
 Sample decks for every command the slides run, built and checked with
-Cantrip 0.4.0 on Jennifer 0.26.0. Install Cantrip with
+Cantrip 0.14.0 on Jennifer 0.31.0. Install Cantrip with
 `jvc app install https://github.com/jennifer-language/cantrip`, or clone it
-(`git clone --branch 0.4.0 https://github.com/jennifer-language/cantrip`) and
-run `./cantrip/bin/cantrip` instead of `cantrip`. Run every command from
+(`git clone --branch 0.14.0 https://github.com/jennifer-language/cantrip`),
+run `./cantrip/scripts/vendor.sh` once and `./cantrip/bin/cantrip` instead of
+`cantrip`. Run every command from
 this folder; Cantrip writes its output beside the deck (`*.html`, `*.pdf`,
 not kept here) and never creates directories, so make `public/` and `dist/`
 first for the commands that write there.
@@ -41,6 +42,8 @@ mkdir -p public
 cantrip html talk.md --no-notes -o public/talk.html  # audience
 cantrip pdf talk.md --notes -o talk-presenter.pdf    # you
 cantrip build talk.md --theme contrast --ratio 4:3   # projector
+cantrip handout talk.md                              # three to an A4 page
+cantrip serve talk.md                                # live preview
 cantrip themes
 ```
 
