@@ -1,6 +1,6 @@
 # Code for "Your own small blog with Jennifer"
 
-All programs run with a plain Jennifer 0.26.0 (`jennifer run`), from inside
+All programs run with a plain Jennifer 0.31.0 (`jennifer run`), from inside
 this `code/` folder. No decks, servers or settings are needed.
 
 | File | Slides | Run |

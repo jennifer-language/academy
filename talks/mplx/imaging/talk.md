@@ -12,16 +12,15 @@ Pictures with `images` and ImageMagick™, barcodes you can scan, labels a
 printer understands, a scanner that hands you a PDF.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk follows a parcel through a small warehouse office: a photo is shrunk
 for a web shop, a tracking code is printed as a barcode, a label goes to a
 thermal printer, and the signed delivery note comes back through a network
-scanner as a PDF. Every program shown was run with Jennifer 0.27.0 and again
-with 0.29.0 for the rebase, and every output and picture is what it printed or
-wrote. The rebase changed two calls to their Options forms, the JPEG encode
-and the capped decode. There is no label printer or
+scanner as a PDF. Every program shown was run with Jennifer 0.27.0, and
+every output and picture is what it printed or wrote; the programs the rebase
+on 0.31.0 changed were run again. There is no label printer or
 scanner on the desk: those two are played by small loopback stand-ins, which
 the notes point out where they appear.
 -->
@@ -59,7 +58,7 @@ def photo as images.Image init images.decode($data);
 def thumb as images.Image init images.fit($photo, 320, 320);
 io.printf("%v\n", $thumb);
 def jpeg as images.EncodeOptions init images.EncodeOptions{quality: 85};
-fs.writeBytes("thumb.jpg", images.encodeWith("jpeg", $thumb, $jpeg));
+fs.writeBytes("thumb.jpg", images.encode("jpeg", $thumb, $jpeg));
 fs.writeBytes("thumb.png", images.encode("png", $thumb));
 ```
 
@@ -110,7 +109,7 @@ create and draw, so the picture on this slide is the program's own output.
 def data as bytes init fs.readBytes("bomb.png"); # 75 bytes
 io.printf("%v\n", images.info($data));
 try {
-    images.decodeWith($data, # 4 Mpx, for uploads
+    images.decode($data, # 4 Mpx, for uploads
         images.DecodeOptions{maxPixels: 4000000});
 } catch (e) {
     if ($e.kind != "limit") { throw $e; }
@@ -120,7 +119,7 @@ try {
 
 ```text
 images.Info{format: "png", width: 100000, height: 100000}
-images.decodeWith: a 100000x100000 image exceeds the 4000000-pixel limit
+images.decode: a 100000x100000 image exceeds the 4000000-pixel limit
 ```
 
 <!-- notes:
@@ -171,7 +170,7 @@ position included.
 
 ```jennifer excerpt
 import "barcode.j" as barcode;
-def opts as barcode.Options init barcode.defaults();
+def opts as barcode.Options init barcode.Options{};
 $opts.scale = 4;
 for (def ec in ["L", "M", "Q", "H"]) {
     $opts.ecLevel = $ec;
@@ -230,7 +229,7 @@ reader like this in CI, not with your own eyes.
 ## Four more symbologies
 
 ```jennifer excerpt
-def o as barcode.Options init barcode.defaults();
+def o as barcode.Options init barcode.Options{};
 $o.scale = 3;
 def jobs as list of list of string init [
     ["code128", "JN-2026-0042"],
@@ -313,8 +312,8 @@ def b as label.BarcodeOptions;
 $b.height = 10.0;
 def l as label.Label init label.new(50.0, 30.0); # millimetres
 $l = label.box($l, 1.0, 1.0, 48.0, 28.0, 0.4);
-$l = label.text($l, 4.0, 4.0, $t, "Shelf A-17");
-$l = label.barcode($l, "code128", 4.0, 12.0, $b, "A17-0042");
+$l = label.textAt($l, "Shelf A-17", 4.0, 4.0, $t);
+$l = label.barcodeAt($l, "code128", "A17-0042", 4.0, 12.0, $b);
 $l = label.quantity($l, 2);
 io.printf("%s\n", label.render($l, label.zpl(203)));
 io.printf("%s", label.render($l, label.cab()));
@@ -471,11 +470,11 @@ func zplLabel(s as Shipment) {
     $l = label.box($l, 3.0, 12.0, 94.0, 50.0, 0.5);
     def y as float init 16.0;
     for (def line in $s.lines) {
-        $l = label.text($l, 7.0, $y, $big, $line);
+        $l = label.textAt($l, $line, 7.0, $y, $big);
         $y = $y + 10.0;
     }
-    $l = label.barcode($l, "code128", 7.0, 70.0, $bar, $s.tracking);
-    return label.barcode($l, "qr", 60.0, 105.0, $qr, $s.url);
+    $l = label.barcodeAt($l, "code128", $s.tracking, 7.0, 70.0, $bar);
+    return label.barcodeAt($l, "qr", $s.url, 60.0, 105.0, $qr);
 }
 ```
 
@@ -494,7 +493,7 @@ seventy lines.
 
 ```jennifer excerpt
 func embed(name as string, kind as string, data as string, n as int) {
-    def o as barcode.Options init barcode.defaults();
+    def o as barcode.Options init barcode.Options{};
     $o.scale = $n; # pixels (= points) per module
     $o.height = 50; # bar height in modules
     $o.ecLevel = "Q";
@@ -574,7 +573,7 @@ minus five.
 - [Making PDFs with Jennifer](https://academy.jennifer-lang.dev/talks/mplx/pdf-reports/),
   the companion talk
 
-First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

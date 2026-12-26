@@ -12,7 +12,7 @@ Music tags, film data, a Jellyfin™ server and the Steam™ pile of shame,
 with four community decks and a picker for tonight at the end.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.30.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 Everyone has a media library, and most of them are a bit of a mess: MP3s with
@@ -532,7 +532,7 @@ STEAM_API_KEY=PLACEHOLDER-STEAM-KEY \
   ./run-offline.sh jennifer run tonight.j --minutes 100
 ```
 
-- `fakeapi.j`: about 130 lines on `httpd.listenWith`, invented films and games
+- `fakeapi.j`: about 130 lines on `httpd.listen`, invented films and games
 - A private namespace: `/etc/hosts` sends the API hosts to 127.0.0.1
 - `SSL_CERT_FILE` trusts a throwaway test certificate authority
 - The decks run unchanged; Jellyfin is the real server in Docker

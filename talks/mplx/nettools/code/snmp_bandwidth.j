@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 import "snmp.j" as snmp;
 use io;
 use time;
@@ -18,7 +20,7 @@ func sample(cArg as snmp.Client, i as string) {
     return snmp.get($cArg, [UPTIME, IN + $i, OUT + $i]);
 }
 
-def c as snmp.Client init snmp.clientWith(
+def c as snmp.Client init snmp.client(
     "127.0.0.1",
     "public",
     snmp.Options{port: 16161, timeoutMs: 2000, attempts: 2});

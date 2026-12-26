@@ -12,7 +12,7 @@ Routes, forms, a database, logins, templates and CSRF protection, with
 nothing but the modules that ship with the interpreter.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.30.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 We build Shelf, a reading list for a book club: members sign in, add books,
@@ -160,7 +160,7 @@ server; a container makes that painless, as the test slides show. The
 connection handle is a pool and is safe to use from concurrent handlers, so
 we open it once, at the top level. Every query and exec runs under a 30
 second client deadline by default, adjustable with queryTimeoutMs in the
-options of sql.openWith.
+options of sql.open.
 -->
 
 ---
@@ -552,7 +552,7 @@ SIGTERM.
   [sql](https://docs.jennifer-lang.dev/libraries/sql.html), and the
   [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.30.0,
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

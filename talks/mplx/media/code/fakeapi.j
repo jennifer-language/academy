@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 # fakeapi.j - a local stand-in for the few TMDB and Steam endpoints the talk
 # calls, with invented films and games. HTTPS on 127.0.0.1:443, so run it as
 # run-offline.sh does: in a private namespace whose /etc/hosts points
@@ -113,7 +115,7 @@ func steam(req as httpd.Request, p as string) {
     return ["404", "<html><body>Not Found</body></html>"];
 }
 
-def srv as httpd.Server init httpd.listenWith("127.0.0.1:443",
+def srv as httpd.Server init httpd.listen("127.0.0.1:443",
     httpd.Options{certPem: fs.readBytes(os.ARGS[len(os.ARGS) - 2]),
         keyPem: fs.readBytes(os.ARGS[len(os.ARGS) - 1])});
 io.eprintf("fakeapi: listening on %s\n", httpd.address($srv));

@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: CC-BY-4.0
+# pragma-jennifer-version: >=0.31.0
+
 # A fragment-analysis run (.fsa) with @deckyard/abif: dyes, raw traces and
 # a naive peak count per dye, plus a plot written to out/fragments.svg.
 #
@@ -55,14 +57,14 @@ for (def d in abif.dyes($f)) {
     $s.color = $colors[$d.number - 1];
     $series[] = $s;
 }
-def opts as plot.Options init plot.defaults();
+def opts as plot.Options init plot.Options{};
 $opts.width = 760;
 $opts.height = 300;
 $opts.title = "test.fsa, raw signal, scans 3000-5500";
 $opts.xLabel = "scan";
 $opts.yLabel = "signal";
 fs.mkdirAll("out");
-plot.save(plot.chart($series, $opts), "out/fragments.svg");
+plot.writeFile("out/fragments.svg", plot.chart($series, $opts));
 io.printf("wrote out/fragments.svg\n");
 try {
     abif.calls($f);

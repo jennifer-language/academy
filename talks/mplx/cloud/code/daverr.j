@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use encoding;
 use io;
 use os;
@@ -12,11 +14,11 @@ func attempt(cArg as webdav.Client, what as string) {
         match ($what) {
             when "stale" {
                 $o.ifMatch = "\"0bad\"";
-                webdav.putWith($cArg, FILE, $data, $o);
+                webdav.put($cArg, FILE, $data, $o);
             }
             when "new" {
                 $o.onlyIfNew = true;
-                webdav.putWith($cArg, FILE, $data, $o);
+                webdav.put($cArg, FILE, $data, $o);
             }
             when "missing" { webdav.get($cArg, "/nope.txt"); }
             when "parent" { webdav.put($cArg, "/no/dir/a.txt", $data); }

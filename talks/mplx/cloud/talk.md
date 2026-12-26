@@ -12,7 +12,7 @@ Object storage, a file protocol and two file-sync services from one
 Jennifer program, and a backup job that mirrors a folder to two of them.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk puts files into four kinds of cloud storage from Jennifer: an S3
@@ -55,7 +55,7 @@ reads the data: a machine, a person, or both.
 
 ## The setup
 
-| Backend | In Jennifer 0.26.0 | For this talk, on 127.0.0.1 |
+| Backend | In Jennifer 0.31.0 | For this talk, on 127.0.0.1 |
 | --- | --- | --- |
 | S3 | `import "s3.j"`, bundled | MinIO (Bitnami™ image) |
 | WebDAV | `import "webdav.j"`, bundled | Apache httpd 2.4 with `mod_dav` |
@@ -85,7 +85,7 @@ placeholder.
 ```jennifer excerpt
 def r as http.Response init s3.put($c, BUCKET, "notes/todo.txt",
     "buy milk\n");
-$r = s3.putWith($c, BUCKET, "photos/2026/cat.txt", "meow\n",
+$r = s3.put($c, BUCKET, "photos/2026/cat.txt", "meow\n",
     s3.PutOptions{contentType: "text/plain",
         metadata: {"owner": "alice", "source": "phone"}});
 $r = s3.head($c, BUCKET, "photos/2026/cat.txt");
@@ -103,7 +103,7 @@ head 200 text/plain owner=alice
 
 <!-- notes:
 The client comes from s3.connect with the endpoint, the region and the key
-pair, all read from the environment. putWith signs a content type and
+pair, all read from the environment. PutOptions sign a content type and
 metadata, which S3 stores as x-amz-meta headers and head returns. The
 listing comes back as ListObjectsV2 XML; objectKeys pulls out the keys. The
 0.26.0 module has no prefix or delimiter parameter, so the program filters
@@ -266,7 +266,7 @@ a locked file shows up as status 423.
 func save(c as webdav.Client, p as string, s as string, t as string) {
     def o as webdav.PutOptions;
     $o.ifMatch = $t;                      # only if nobody changed it
-    webdav.putWith($c, $p, encoding.encode("utf-8", $s), $o);
+    webdav.put($c, $p, encoding.encode("utf-8", $s), $o);
 }
 def mine as string init webdav.stat($c, $p).etag;
 save($c, $p, "buy milk and bread\n", $mine);      # another writer
@@ -517,7 +517,7 @@ would.
 | | Download cap | Large uploads |
 | --- | --- | --- |
 | S3 | none | multipart, 5 MiB parts |
-| WebDAV | `get(c, p)`: 64 MiB; `getWith` sets `maxBytes` | one PUT from `bytes` |
+| WebDAV | `get(c, p, opts?)`: 64 MiB unless `maxBytes` | one PUT from `bytes` |
 | Koofr | `get(..., maxBytes)`: 0 means 64 MiB | one POST from `bytes` |
 | Seafile | `get(..., maxBytes)`: 0 means 64 MiB | `putResumable`, 8 MiB chunks |
 
@@ -627,7 +627,7 @@ s3: 1 sent, 1 removed, 1 unchanged
 webdav: 1 sent, 1 removed, 1 unchanged
 $ jennifer run backup.j docs          # the WebDAV server is stopped
 s3: 1 sent, 0 removed, 1 unchanged
-webdav: [net] net.connectWith: 127.0.0.1:18081: dial tcp 127.0.0.1:18081:
+webdav: [net] net.connect: 127.0.0.1:18081: dial tcp 127.0.0.1:18081:
   connect: connection refused
 exit 1
 ```
@@ -658,7 +658,7 @@ exit status of the successful runs were added and left out for the slide.
 - [The alerting talk](https://academy.jennifer-lang.dev/talks/mplx/alerting/),
   [the registry](https://registry.jennifer-lang.dev/)
 
-First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

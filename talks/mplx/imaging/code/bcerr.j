@@ -1,7 +1,9 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 import "barcode.j" as barcode;
 
-def opts as barcode.Options init barcode.defaults();
+def opts as barcode.Options init barcode.Options{};
 def bad as list of list of string init [
     ["ean13", "4006381333932"],
     ["code128", "Größe 42"],

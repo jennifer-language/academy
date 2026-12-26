@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use fs;
 import "mime.j" as mime;
@@ -10,8 +12,8 @@ def struct Mail { from as string, subject as string, extra as string,
 func build(m as Mail) {
     def p as mime.Part init mime.text("text/plain", $m.body);
     if ($m.pdf != "") {
-        $p = mime.multipart("mixed", "b-1", [$p, mime.attachmentBytes($m.pdf,
-            "application/pdf", fs.readBytes("invoice-2026-11.pdf"))]);
+        $p = mime.multipartOf("mixed", [$p, mime.attachmentBytes($m.pdf,
+            "application/pdf", fs.readBytes("invoice-2026-11.pdf"))], "b-1");
     }
     $p = mime.withHeader($p, "From", $m.from);
     $p = mime.withHeader($p, "To", "ada@example.org");

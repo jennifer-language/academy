@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 import "ldap.j" as ldap;
 import "transport.j" as transport;
 use fs;
@@ -14,7 +16,7 @@ def s as ldap.Conn init ldap.connect(HOST + ":10389",
     transport.Security.Starttls);
 def o as net.TLSOptions;
 $o.caCert = fs.readBytes("lab-ca.pem");
-def t as ldap.Conn init ldap.connectWith(HOST + ":10636", LDAPS, $o);
+def t as ldap.Conn init ldap.connect(HOST + ":10636", LDAPS, $o);
 def p as ldap.Conn init ldap.connect(HOST + ":10389", PLAIN);
 $p.allowInsecureAuth = true; # only to show what the server does
 def codes as list of int;

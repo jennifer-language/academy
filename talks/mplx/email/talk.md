@@ -12,7 +12,7 @@ Composing, sending, reading and filtering mail with the modules that ship
 with the interpreter: `mime`, `smtp`, `imap` and `pop`.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk walks through email end to end: build a message, hand it to a
@@ -22,8 +22,8 @@ the released Jennifer 0.27.0 and its bundled modules against local
 containers: GreenMail 2.1.2 for SMTP, IMAP and POP3, Dovecot™ 2.3.21 for
 STARTTLS and XOAUTH2, and Mailpit 1.21 for a STARTTLS submission server. All
 addresses are example.com or example.org, and every password is a
-placeholder. The rebase on 0.29.0 changed one call, appendWith to
-appendFlagged.
+placeholder. The rebase on 0.31.0 changed one call, mime.multipart to
+mime.multipartOf.
 -->
 
 ---
@@ -119,12 +119,12 @@ refresh and retry.
 ## Composing: a tree of parts
 
 ```jennifer excerpt
-def alt as mime.Part init mime.multipart("alternative", "alt-7f3a", [
+def alt as mime.Part init mime.multipartOf("alternative", [
     mime.text("text/plain", "The invoice for November is attached."),
-    mime.text("text/html", "<p>The invoice for <b>November</b>.</p>")]);
+    mime.text("text/html", "<p>The invoice for <b>November</b>.</p>")], "alt-7f3a");
 def pdf as mime.Part init mime.attachmentBytes("invoice-2026-11.pdf",
     "application/pdf", fs.readBytes("invoice-2026-11.pdf"));
-def msg as mime.Part init mime.multipart("mixed", "mix-91c2", [$alt, $pdf]);
+def msg as mime.Part init mime.multipartOf("mixed", [$alt, $pdf], "mix-91c2");
 ```
 
 ```text

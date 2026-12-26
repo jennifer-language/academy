@@ -1,7 +1,9 @@
+# pragma-jennifer-version: >=0.31.0
+
 use fs;
 import "barcode.j" as barcode;
 
-def o as barcode.Options init barcode.defaults();
+def o as barcode.Options init barcode.Options{};
 $o.scale = 3;
 def jobs as list of list of string init [
     ["code128", "JN-2026-0042"],

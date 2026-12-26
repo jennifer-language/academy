@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use encoding;
 use io;
 use os;
@@ -6,7 +8,7 @@ import "webdav.j" as webdav;
 func save(cArg as webdav.Client, pArg as string, s as string, t as string) {
     def o as webdav.PutOptions;
     $o.ifMatch = $t; # only if nobody changed it
-    webdav.putWith($cArg, $pArg, encoding.encode("utf-8", $s), $o);
+    webdav.put($cArg, $pArg, encoding.encode("utf-8", $s), $o);
 }
 
 def c as webdav.Client init webdav.connect(os.getEnv("DAV_URL"));

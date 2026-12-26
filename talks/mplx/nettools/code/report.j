@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 import "ipnet.j" as ipnet;
 import "ldap.j" as ldap;
 import "ntp.j" as ntp;
@@ -41,7 +43,7 @@ func inMgmt(ip as string) {
 
 func checkNtp(host as string, port as int) {
     def server as string init "{$host}:{$port}";
-    def r as ntp.Result init ntp.queryWith($host, ntp.Options{port: $port, timeoutMs: 2000});
+    def r as ntp.Result init ntp.query($host, ntp.Options{port: $port, timeoutMs: 2000});
     def ms as int init time.milliseconds($r.offset);
     def rtt as int init time.milliseconds($r.delay);
     def level as string init "ok  ";
@@ -64,7 +66,7 @@ func checkSnmp(host as string, port as int, ifIndex as string) {
     if (not inMgmt($host)) {
         return ["WARN snmp {$addr}: not a management address, skipped"];
     }
-    def c as snmp.Client init snmp.clientWith($host, os.getEnv("SNMP_COMMUNITY"),
+    def c as snmp.Client init snmp.client($host, os.getEnv("SNMP_COMMUNITY"),
         snmp.Options{port: $port, timeoutMs: 1000, attempts: 2});
     def a as list of snmp.Varbind init sample($c, $ifIndex);
     time.sleep(time.fromSeconds(2));

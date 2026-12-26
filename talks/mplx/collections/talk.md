@@ -289,7 +289,7 @@ heap, which you store back into the variable.
 | Good at | Bad at |
 | --- | --- |
 | adding while taking out, in key order | finding or removing one particular item |
-| "largest first": `heap.newWith(fn, heap.Options{order: "max"})` | walking all items in order without taking them out |
+| "largest first": `heap.new(fn, heap.Options{order: "max"})` | walking all items in order without taking them out |
 | ties: equal keys leave in arrival order | |
 
 All the data first, then everything in order? Sort a list once.

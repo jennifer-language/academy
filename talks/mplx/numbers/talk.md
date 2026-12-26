@@ -13,7 +13,7 @@ Money that adds up, statistics, a regression three ways, charts and graphs:
 `@deckyard/money` deck.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 The talk on CSV and spreadsheets ended with a float that printed as
@@ -22,7 +22,7 @@ invented ice cream kiosk: first the money, done exactly with decimal and then
 with the money deck, then the sales described with statistics, explained with
 a regression, drawn as charts, and finally a graph of an invoice's life.
 Everything but the money deck ships with the interpreter; every output on
-these slides is from a real run of Jennifer 0.26.0, rerun on 0.29.0 where the
+these slides is from a real run of Jennifer 0.26.0, rerun on 0.31.0 where the
 rebase changed the code.
 -->
 
@@ -65,15 +65,15 @@ io.printf("%f|prec=2 %f|prec=2\n", 2.675, 1.005);
 ```text
 0.30000000000000004 false
 net 75.86999999999999, VAT 15.174
-2.67 1.00
+2.68 1.00
 ```
 
 <!-- notes:
 A float is binary. Most decimal fractions, 0.1 among them, have no exact
 binary form, so they are stored as the nearest binary number and the errors
 add up. Three items at three prices give a net that is a hair below 75.87.
-Worse is rounding: 2.675 is really 2.67499 and something, so printing it with
-two places rounds down, and 1.005 becomes 1.00. For measurements that is
+Worse is rounding: a tie goes to the even digit, so 2.675 prints as 2.68, but
+1.005 as 1.00. For measurements that is
 noise; on an invoice it is a cent that an auditor will find.
 -->
 
@@ -114,9 +114,9 @@ scale is kept for display.
 ```jennifer excerpt
 for (def m in ["half-even", "half-up", "down"]) {
     io.printf("%s|pad=10 %v %v %v\n", $m,
-        decimal.roundWith("2.345", 2, decimal.RoundOptions{mode: $m}),
-        decimal.roundWith("-2.345", 2, decimal.RoundOptions{mode: $m}),
-        decimal.roundWith("2.355", 2, decimal.RoundOptions{mode: $m}));
+        decimal.round("2.345", 2, decimal.RoundOptions{mode: $m}),
+        decimal.round("-2.345", 2, decimal.RoundOptions{mode: $m}),
+        decimal.round("2.355", 2, decimal.RoundOptions{mode: $m}));
 }
 io.printf("%v %v\n", decimal.div(100, 8), decimal.divRound(100, 3, 2));
 try { decimal.div(100, 3); } catch (e) { show($e); }
@@ -137,8 +137,8 @@ many tax offices prescribe. Seven modes exist; the table in the decimal docs
 shows them all. Division is the one inexact operation: without a scale it
 returns the exact quotient or throws an error of kind "decimal", so one third
 never gets silently cut off. divRound takes a scale: you have decided. A mode
-other than half-even goes into a RoundOptions, for roundWith and divRoundWith
-alike.
+other than half-even goes into a RoundOptions, the last argument of round and
+divRound alike.
 -->
 
 ---
@@ -147,12 +147,12 @@ alike.
 
 ```jennifer excerpt
 for (def n in $lines) {
-    $perLine[] = decimal.roundWith(decimal.mul($n, "0.19"), 2,
+    $perLine[] = decimal.round(decimal.mul($n, "0.19"), 2,
         decimal.RoundOptions{mode: "half-up"});
 }
 def onTotal as decimal.Decimal init
     decimal.mul(decimal.sum($lines), "0.19");
-def share as decimal.Decimal init decimal.divRoundWith(100, 3, 2,
+def share as decimal.Decimal init decimal.divRound(100, 3, 2,
     decimal.RoundOptions{mode: "down"});
 def last as decimal.Decimal init
     decimal.sub(100, decimal.mul($share, 2));
@@ -472,13 +472,13 @@ trained on them then places a new customer: a big, rare shopper.
 ## plot: a chart as an SVG string
 
 ```jennifer excerpt
-def opts as plot.Options init plot.defaults();
+def opts as plot.Options init plot.Options{};
 $opts.title = "Cones sold by temperature";
 $opts.legendPos = "top-left";
 def days as plot.Series init plot.points("days", $temp, $cones);
 def line as plot.Series init plot.series("fit", $xs, $ys);
 $line.dash = true;
-plot.save(plot.chart([$days, $line], $opts), "cones.svg");
+plot.writeFile("cones.svg", plot.chart([$days, $line], $opts));
 ```
 
 ```text
@@ -515,7 +515,7 @@ Every mark carries a native hover tooltip in the SVG.
 ```jennifer excerpt
 $opts.barLabels = true;
 $opts.refLines = [plot.hline(124.5, "")];
-plot.save(plot.bars($days, [$w1, $w2], $opts), "week.svg");
+plot.writeFile("week.svg", plot.bars($days, [$w1, $w2], $opts));
 ```
 
 ![Cones sold per day, two weeks side by side](week.png)
@@ -574,7 +574,7 @@ io.printf("%v\n", decimal.pow(2, 64));
 ```text
 runtime: integer overflow: 9223372036854775807 + 1
 runtime: float overflow: 1e+308 * 10 produced a non-finite result
-runtime: sqrt(): undefined for negative input -1.0
+runtime: math.sqrt: undefined for negative input -1.0
 runtime: stats.mean: list is empty
 18446744073709551616
 ```
@@ -627,7 +627,7 @@ into pictures that a report, a web page or a slide can carry.
 - Before this talk: [CSV and spreadsheets](https://academy.jennifer-lang.dev/talks/mplx/csv-sheets/)
 - More talks: the [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.29.0,
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use strings;
 use fs;
@@ -13,12 +15,12 @@ func messageId() {
     return "<{$r}@example.org>";
 }
 
-def alt as mime.Part init mime.multipart("alternative", "alt-7f3a", [
+def alt as mime.Part init mime.multipartOf("alternative", [
     mime.text("text/plain", "The invoice for November is attached."),
-    mime.text("text/html", "<p>The invoice for <b>November</b>.</p>")]);
+    mime.text("text/html", "<p>The invoice for <b>November</b>.</p>")], "alt-7f3a");
 def pdf as mime.Part init mime.attachmentBytes("invoice-2026-11.pdf",
     "application/pdf", fs.readBytes("invoice-2026-11.pdf"));
-def msg as mime.Part init mime.multipart("mixed", "mix-91c2", [$alt, $pdf]);
+def msg as mime.Part init mime.multipartOf("mixed", [$alt, $pdf], "mix-91c2");
 $msg = mime.withHeader($msg, "From",
     mime.address("Ada Müller", "ada@example.org"));
 $msg = mime.withHeader($msg, "To", "bob@example.com");

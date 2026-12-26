@@ -59,8 +59,9 @@ def const LIST as string init '{{ define "main" }}
 func page(main as string, data as json.Value) {
     def set as tengine.Set init tengine.newSet();
     $set = tengine.add($set, "layout", LAYOUT);
-    $set = tengine.add($set, "add", ADD);
-    $set = tengine.add($set, "main", $main);
+    # not "add" and "main": a source replaces the define of its own name
+    $set = tengine.add($set, "add-source", ADD);
+    $set = tengine.add($set, "main-source", $main);
     return tengine.render($set, "layout", $data);
 }
 

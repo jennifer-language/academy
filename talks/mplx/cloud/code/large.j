@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use fs;
 use io;
 use os;
@@ -10,7 +12,7 @@ $d = webdav.withBasicAuth($d, os.getEnv("DAV_USER"),
     os.getEnv("DAV_PASSWORD"));
 webdav.put($d, "/big.bin", $big);
 try {
-    webdav.getWith($d, "/big.bin",
+    webdav.get($d, "/big.bin",
         webdav.GetOptions{maxBytes: 1024 * 1024});    # at most 1 MiB
 } catch (e) {
     io.printf("[%s] %s\n", $e.kind, $e.message);

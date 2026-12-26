@@ -14,7 +14,7 @@ unprivileged user, carries no secrets, says when it is healthy and stops
 cleanly.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.30.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 We package Shelf, the book club reading list from the talk "A web app in
@@ -31,10 +31,10 @@ Docker™ on Linux™.
 
 | Tag | Base | Size | Use |
 | --- | --- | --- | --- |
-| `jennifer:0.30.0` | Debian™ trixie-slim | 168 MB | default; shell, apt, `jvc` |
-| `jennifer:0.30.0-alpine` | Alpine | 60 MB | small, still a build base |
-| `jennifer:0.30.0-static` | distroless | 51 MB | no shell: runtime only |
-| `jennifer:dev` | Debian | ~170 MB | every push to `main` |
+| `jennifer:0.31.0` | Debian™ trixie-slim | 183 MB | default; shell, apt, `jvc` |
+| `jennifer:0.31.0-alpine` | Alpine | 95 MB | small, still a build base |
+| `jennifer:0.31.0-static` | distroless | 65 MB | no shell: runtime only |
+| `jennifer:dev` | Debian | ~185 MB | every push to `main` |
 
 All under `ghcr.io/jennifer-language/`, for amd64 and arm64.
 `ENTRYPOINT ["jennifer"]`, `WORKDIR /work`, a non-root user.
@@ -44,7 +44,7 @@ The interpreter image is published for every release. The slim variant is
 the default and the most compatible: it has a shell and apt, CA certificates
 for TLS, and jvc for decks. Alpine is the small one you can still build on.
 Static is distroless: the interpreter, the modules and nothing else, about
-a third of the size on disk. The tags :latest, :0.30 and :alpine float; a
+a third of the size on disk. The tags :latest, :0.31 and :alpine float; a
 deployment should pin the exact release, so the interpreter changes only
 when you change the line that names it.
 -->
@@ -55,7 +55,7 @@ when you change the line that names it.
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 -v "$PWD:/work:ro" \
-    ghcr.io/jennifer-language/jennifer:0.30.0 run hello.j
+    ghcr.io/jennifer-language/jennifer:0.31.0 run hello.j
 ```
 
 ```text
@@ -135,7 +135,7 @@ succeeds, it just carries something it should not.
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-ARG JENNIFER_IMAGE=ghcr.io/jennifer-language/jennifer:0.30.0
+ARG JENNIFER_IMAGE=ghcr.io/jennifer-language/jennifer:0.31.0
 ARG GRIMOIRE_IMAGE=ghcr.io/jennifer-language/grimoire:0.12.0
 
 FROM ${GRIMOIRE_IMAGE} AS docs
@@ -427,12 +427,12 @@ live in the app process, so a restart signs everyone out.
 
 ```sh
 docker build --build-arg \
-    JENNIFER_IMAGE=ghcr.io/jennifer-language/jennifer:0.30.0-static \
+    JENNIFER_IMAGE=ghcr.io/jennifer-language/jennifer:0.31.0-static \
     -t shelf:static .
 ```
 
 ```text
-shelf:latest   168 MB      shelf:static   50.6 MB
+shelf:latest   183 MB      shelf:static   65.5 MB
 $ docker run --rm --entrypoint sh shelf:static
 docker: Error response from daemon: ... exec: "sh":
 executable file not found in $PATH
@@ -461,7 +461,7 @@ start there, so an app that shells out to a tool stays on slim.
 - Images: [packaging/docker](https://github.com/jennifer-language/jennifer/tree/main/packaging/docker),
   Grimoire: [grimoire.jennifer-lang.dev](https://grimoire.jennifer-lang.dev/)
 
-First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.30.0,
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

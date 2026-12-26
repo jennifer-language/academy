@@ -50,7 +50,7 @@ try {
 def opts as statfiles.Options init statfiles.options();
 $opts.maxCells = 20;
 try {
-    statfiles.readWith(fs.readBytes("data/study.dta"), $opts);
+    statfiles.read(fs.readBytes("data/study.dta"), $opts);
 } catch (e) {
     show("maxCells 20", $e);
 }

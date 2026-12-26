@@ -2,7 +2,7 @@
 
 # "Your own caps: the input's size, not the machine's": each capped call
 # with a cap chosen for the input, on small local inputs (a loopback server
-# in a task stands in for the network), then json.decodeWith refusing fifty
+# in a task stands in for the network), then json.decode refusing fifty
 # opening brackets.
 import "http.j" as http;
 use io;

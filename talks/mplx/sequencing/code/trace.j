@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: CC-BY-4.0
+# pragma-jennifer-version: >=0.31.0
+
 # A Sanger trace with @deckyard/abif: metadata, base calls, qualities, and
 # a plot of 20 bases of the analysed signal, written to out/trace.svg.
 #
@@ -59,7 +61,7 @@ for (def d in 1..5) {
     $s.color = $colors[$base];
     $series[] = $s;
 }
-def opts as plot.Options init plot.defaults();
+def opts as plot.Options init plot.Options{};
 $opts.width = 760;
 $opts.height = 300;
 $opts.title = $i.sample + ", bases " + convert.toString($first + 1) + "-" +
@@ -68,5 +70,5 @@ $opts.xLabel = "scan";
 $opts.yLabel = "signal";
 $opts.legendPos = "top-left";
 fs.mkdirAll("out");
-plot.save(plot.chart($series, $opts), "out/trace.svg");
+plot.writeFile("out/trace.svg", plot.chart($series, $opts));
 io.printf("wrote out/trace.svg, scans %d-%d\n", $from, $stop);

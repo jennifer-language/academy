@@ -13,7 +13,7 @@ study tables with four `@deckyard` decks and one `@skiffyard` deck, and one pipe
 together.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk reads the files a sequencing lab produces, one deck per kind of
@@ -31,16 +31,16 @@ public test files or files the code folder generates.
 
 | Deck | Reads | Sample here |
 | --- | --- | --- |
-| `@deckyard/bioinformatics` 0.4.0 | DNA, RNA, protein, FASTA | calls of `3730.ab1` |
-| `@deckyard/abif` 0.1.0 | .ab1, .fsa, .hid | Biopython's test files |
-| `@deckyard/ngs` 0.3.0 | FASTQ, SAM, VCF, BED, GFF | 2000 generated reads |
-| `@skiffyard/mitoleaf` 0.5.0 | mitoLEAF tree XML | the deck's test tree |
-| `@deckyard/statfiles` 0.1.0 | Stata™, SPSS™, SAS™ | a generated `.dta` |
+| `@deckyard/bioinformatics` 0.7.0 | DNA, RNA, protein, FASTA | calls of `3730.ab1` |
+| `@deckyard/abif` 0.3.1 | .ab1, .fsa, .hid | Biopython's test files |
+| `@deckyard/ngs` 0.6.0 | FASTQ, SAM, VCF, BED, GFF | 2000 generated reads |
+| `@skiffyard/mitoleaf` 0.7.0 | mitoLEAF tree XML | the deck's test tree |
+| `@deckyard/statfiles` 0.5.0 | Stata™, SPSS™, SAS™ | a generated `.dta` |
 
-`jvc install` brings `forensicgenetics` 0.5.0 along with mitoleaf.
+`jvc install` brings `forensicgenetics` 0.9.0 along with mitoleaf.
 
 <!-- notes:
-The versions are what the public registry served in November 2026. The two
+The versions are what the public registry served in December 2026. The two
 ABIF files are from Biopython's test suite, under the Biopython License
 Agreement, which allows copying with its notice; deck-abif ships them with
 that licence. The tree is deck-mitoleaf's seven-haplogroup synthetic fixture,
@@ -207,7 +207,7 @@ pipeline trims before it compares anything.
 def ys as list of float init plot.floats(
     abif.analysedTrace($f, $d)[$from..$stop]);   # one per dye
 ...
-plot.save(plot.chart($series, $opts), "out/trace.svg");
+plot.writeFile("out/trace.svg", plot.chart($series, $opts));
 ```
 
 ![Analysed signal of 3730.ab1, bases 101 to 120](trace.png)
@@ -229,7 +229,7 @@ peaks: C T T C A A G G, each base one clean peak.
 FragmentAnalysis36_POP7_1 on a 3100, dye set F, 2004-11-22 11:58:35
 dye 1 5-FAM  530 nm: 8531 scans, 47 peaks over 100
 dye 4 ROX    607 nm: 8531 scans, 21 peaks over 100
-abif: the file has no base calls (PBAS 2); is it a fragment run?
+the file has no base calls (PBAS 2); is it a fragment run?
 ```
 
 ![Raw signal of test.fsa, scans 3000 to 5500](fragments.png)
@@ -488,7 +488,7 @@ Synthetic mtDNA study: dta 114, 8 rows, windows-1252
 north: L0a L0a L0a1 L1
 south: L0b L1a L0 L0a
 mean quality over 7 of 8 rows: 45.2
-statfiles: statfiles: meanq is missing (.) in row 5
+statfiles: meanq is missing (.) in row 5
 ```
 
 <!-- notes:
@@ -514,7 +514,7 @@ to drop missing values. The output leaves out the variable list.
 
 ```text
 fake.ab1: abif
-  abif: not an ABIF file: 26 bytes, the header alone is 128
+  not an ABIF file: 26 bytes, the header alone is 128
 FASTQ: ngs.fastq
   sequence and quality differ in length in read: @r1
 ```
@@ -542,7 +542,7 @@ file made for exactly this check.
 
 ```text
 maxCells 20: limit
-  statfiles: 8 rows of 5 variables is over 20 cells
+  8 rows of 5 variables is over 20 cells
 align 20 kb: limit
   sequence longer than 5000 bases: alignment is O(nm), so a who...
 ```
@@ -568,7 +568,8 @@ parseFastq: they never hold more than one record, whatever the file size.
   more formats: [Healthcare data](https://academy.jennifer-lang.dev/talks/mplx/healthcare-data/)
 - Not validated for diagnostics or casework: research and teaching only
 
-Based on Jennifer 0.27.0, November 2026.
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
+December 2026.
 
 <!-- notes:
 Each deck's manual has a cheatsheet of every function and a design page. The

@@ -13,7 +13,7 @@ addresses and subnets, domain names, interface counters, clocks and
 directories.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.29.0**, December 2026
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 This talk walks through five modules that ship with the interpreter: ipnet,
@@ -215,7 +215,7 @@ refuse invisible characters; the next release rejects both.
 ## SNMP: get and walk
 
 ```jennifer excerpt
-def c as snmp.Client init snmp.clientWith("127.0.0.1", "public",
+def c as snmp.Client init snmp.client("127.0.0.1", "public",
     snmp.Options{port: 16161, timeoutMs: 2000, attempts: 2});
 def v as list of snmp.Varbind init snmp.get($c, ["1.3.6.1.2.1.1.3.0",
     "1.3.6.1.2.1.31.1.1.1.6.2"]);
@@ -346,7 +346,7 @@ believe a number.
 ```jennifer excerpt
 func checkNtp(host as string, port as int) {
     def server as string init "{$host}:{$port}";
-    def r as ntp.Result init ntp.queryWith($host, ntp.Options{port: $port, timeoutMs: 2000});
+    def r as ntp.Result init ntp.query($host, ntp.Options{port: $port, timeoutMs: 2000});
     def ms as int init time.milliseconds($r.offset);
     def rtt as int init time.milliseconds($r.delay);
     def level as string init "ok  ";
@@ -378,7 +378,7 @@ def s as ldap.Conn init ldap.connect(HOST + ":10389",
     transport.Security.Starttls);
 def o as net.TLSOptions;
 $o.caCert = fs.readBytes("lab-ca.pem");
-def t as ldap.Conn init ldap.connectWith(HOST + ":10636", LDAPS, $o);
+def t as ldap.Conn init ldap.connect(HOST + ":10636", LDAPS, $o);
 def p as ldap.Conn init ldap.connect(HOST + ":10389", PLAIN);
 $p.allowInsecureAuth = true; # only to show what the server does
 def codes as list of int;
@@ -399,7 +399,7 @@ anything is sent, an LdapError; allowInsecureAuth on the Conn forces it, here
 only to show what happens then: the OpenLDAP server refused with code 13,
 confidentialityRequired, but only after the password had crossed the wire. Our lab uses its own CA. ldap.connect verifies
 against the system roots, so for StartTLS the CA went into SSL_CERT_FILE; for
-LDAPS, ldap.connectWith takes the CA directly.
+LDAPS, ldap.connect takes the CA in its TLS options.
 -->
 
 ---
@@ -617,7 +617,7 @@ code makes the run fail for cron, systemd or CI.
 - More: [Errors](https://academy.jennifer-lang.dev/talks/mplx/errors/),
   [MikroTik™ as code](https://academy.jennifer-lang.dev/talks/mplx/mikrotik-iac/)
 
-First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.29.0,
+First given on Jennifer 0.27.0, November 2026; rebased on Jennifer 0.31.0,
 December 2026.
 
 <!-- notes:

@@ -130,7 +130,7 @@ func plot(buf as screen.Buffer, c as string, glyph as string) {
 }
 
 func draw(g as Game, bestArg as int) {
-    def buf as screen.Buffer init screen.newScreen(H + 3, W + 2);
+    def buf as screen.Buffer init screen.buffer(W + 2, H + 3);
     $buf = screen.hline($buf, 0, 0, W + 2, "-");
     $buf = screen.hline($buf, 0, H + 1, W + 2, "-");
     $buf = screen.vline($buf, 0, 1, H, "|");

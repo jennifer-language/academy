@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use fs;
 import "label.j" as label;
@@ -21,15 +23,15 @@ func zplLabel(s as Shipment) {
     $l = label.box($l, 3.0, 12.0, 94.0, 50.0, 0.5);
     def y as float init 16.0;
     for (def line in $s.lines) {
-        $l = label.text($l, 7.0, $y, $big, $line);
+        $l = label.textAt($l, $line, 7.0, $y, $big);
         $y = $y + 10.0;
     }
-    $l = label.barcode($l, "code128", 7.0, 70.0, $bar, $s.tracking);
-    return label.barcode($l, "qr", 60.0, 105.0, $qr, $s.url);
+    $l = label.barcodeAt($l, "code128", $s.tracking, 7.0, 70.0, $bar);
+    return label.barcodeAt($l, "qr", $s.url, 60.0, 105.0, $qr);
 }
 
 func embed(name as string, kind as string, data as string, n as int) {
-    def o as barcode.Options init barcode.defaults();
+    def o as barcode.Options init barcode.Options{};
     $o.scale = $n; # pixels (= points) per module
     $o.height = 50; # bar height in modules
     $o.ecLevel = "Q";

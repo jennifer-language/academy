@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 use stats;
 import "plot.j" as plot;
 
@@ -9,7 +11,7 @@ def fit as stats.Regression init stats.linearRegression($temp, $cones);
 def xs as list of float init [15.0, 32.0];
 def ys as list of float init [];
 for (def x in $xs) { $ys[] = $fit.slope * $x + $fit.intercept; }
-def opts as plot.Options init plot.defaults();
+def opts as plot.Options init plot.Options{};
 $opts.title = "Cones sold by temperature";
 $opts.xLabel = "max temperature (C)";
 $opts.yLabel = "cones";
@@ -17,4 +19,4 @@ $opts.legendPos = "top-left";
 def days as plot.Series init plot.points("days", $temp, $cones);
 def line as plot.Series init plot.series("fit", $xs, $ys);
 $line.dash = true;
-plot.save(plot.chart([$days, $line], $opts), "cones.svg");
+plot.writeFile("cones.svg", plot.chart([$days, $line], $opts));

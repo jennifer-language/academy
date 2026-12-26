@@ -12,7 +12,7 @@ A small snake game, one idea at a time: keys, frames, a loop, a ring buffer
 and a high score file you can trust.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Based on **Jennifer 0.27.0**
+Rebased on **Jennifer 0.31.0**, December 2026
 
 <!-- notes:
 Games are a fun way to learn programming, because you see every mistake at
@@ -200,7 +200,7 @@ key silently replacing the first.
 
 ```jennifer excerpt
 func draw(g as Game, best as int) {
-    def buf as screen.Buffer init screen.newScreen(H + 3, W + 2);
+    def buf as screen.Buffer init screen.buffer(W + 2, H + 3);
     $buf = screen.hline($buf, 0, 0, W + 2, "-");
     $buf = screen.vline($buf, 0, 1, H, "|");
     ...
@@ -212,8 +212,8 @@ func draw(g as Game, best as int) {
 ```
 
 <!-- notes:
-A screen.Buffer is a grid of cells, rows and columns, counted from zero at the
-top left. Each drawing call returns the changed buffer, so we assign it back.
+A screen.Buffer is a grid of cells, created with its columns and rows and
+counted from zero at the top left. Each drawing call returns the changed buffer, so we assign it back.
 Inside a function that is cheap: Jennifer changes the grid in place. We draw
 the walls with dashes and bars rather than screen.box, whose box-drawing
 characters look nicer on screen but could not be printed on these slides.

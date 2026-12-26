@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 # build.j - turn posts/*.md into a small static site in public/
 use fs;
 use io;
@@ -178,7 +180,7 @@ func main() {
     def f as feed.Feed init buildFeed($posts, $site["title"], $site["url"], $site["author"]);
     writeFile("public/feed.xml", feed.build("rss", $f));
     writeFile("public/atom.xml", feed.build("atom", $f));
-    def cal as ical.Calendar init ical.calendar();
+    def cal as ical.Calendar init ical.Calendar{};
     for (def ev in $events) {
         $cal = ical.add($cal, $ev);
     }

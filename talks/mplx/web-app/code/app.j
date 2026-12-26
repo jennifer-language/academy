@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 # Shelf: a reading list for a book club.
 # Run: SHELF_DB_DSN='shelf:PASSWORD@tcp(127.0.0.1:3306)/shelf' \
 #      SHELF_CSRF_SECRET=$(openssl rand -hex 32) jennifer run app.j
@@ -50,7 +52,7 @@ def sessions as kvstore.Store init kvstore.inProcessStore();
 # --- sessions ----------------------------------------------------------
 
 func cookieOptions(maxAge as int) {
-    return web.CookieOptions{path: "/", domain: "", maxAge: $maxAge,
+    return web.CookieOptions{path: "/", domain: "", maxAgeSec: $maxAge,
         httpOnly: true, sameSite: "Lax",
         secure: os.getEnv("JENNIFER_WEB_INSECURE_COOKIES") == ""};
 }

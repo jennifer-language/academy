@@ -1,8 +1,10 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 use fs;
 import "barcode.j" as barcode;
 
-def opts as barcode.Options init barcode.defaults();
+def opts as barcode.Options init barcode.Options{};
 $opts.scale = 4;
 for (def ec in ["L", "M", "Q", "H"]) {
     $opts.ecLevel = $ec;

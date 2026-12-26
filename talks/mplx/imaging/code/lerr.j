@@ -1,10 +1,12 @@
+# pragma-jennifer-version: >=0.31.0
+
 use io;
 import "label.j" as label;
 
 def o as label.BarcodeOptions;
 def l as label.Label init label.new(50.0, 30.0);
 try {
-    label.barcode($l, "ean13", 2.0, 2.0, $o, "40063813339^XZ");
+    label.barcodeAt($l, "ean13", "40063813339^XZ", 2.0, 2.0, $o);
 } catch (e) {
     io.printf("%s: %s\n", $e.kind, $e.message);
 }

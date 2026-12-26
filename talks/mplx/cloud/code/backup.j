@@ -1,3 +1,5 @@
+# pragma-jennifer-version: >=0.31.0
+
 # Mirror a local folder to an S3 bucket and a WebDAV folder.
 # usage: jennifer run backup.j <folder>
 use encoding;
@@ -84,7 +86,7 @@ func readRemote(t as Target) {
 
 func upload(t as Target, rel as string, data as bytes) {
     if ($t.name == "s3") {
-        checked(s3.putBytesWith(
+        checked(s3.putBytes(
             $t.s3c,
             $t.bucket,
             $rel,
