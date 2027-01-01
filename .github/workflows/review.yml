@@ -28,7 +28,7 @@ env:
   # checksummed .deb) or a commit of Jennifer's main branch (built with Go).
   # The same release as in ci.yml. Not named JENNIFER: the tools read that as
   # the interpreter's path.
-  JENNIFER_REF: "0.31.0"
+  JENNIFER_REF: "0.31.1"
 
 jobs:
   # Non-English talk content needs a maintainer's approving review with the

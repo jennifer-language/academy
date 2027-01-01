@@ -22,16 +22,16 @@ concurrency:
 env:
   # The interpreter CI runs against: a release (X.Y.Z, installed from its
   # checksummed .deb) or a commit of Jennifer's main branch (built with Go).
-  # The tools need 0.29.0 and cantrip 0.14.0 needs 0.31.0; a talk's code may
+  # The tools need 0.29.0 and cantrip 0.15.0 needs 0.31.1; a talk's code may
   # need the newest release (lint enforces its pragma floor), so this follows
   # the releases. Not named JENNIFER: the tools read that as the interpreter's
   # path.
-  JENNIFER_REF: "0.31.0"
+  JENNIFER_REF: "0.31.1"
   # The cantrip release the talks are built with; from 0.13.0 on it ships
   # the plugins a talk may name in cantrip.toml (PLUGINS in tools/rules.j),
   # from @jennifer/plugins, and it takes its themes from @jennifer/themes (both
   # vendored below, as its camcorder.lock pins).
-  CANTRIP_REF: "0.14.0"
+  CANTRIP_REF: "0.15.0"
   # The programs those plugins run, the versions Grimoire's manual names.
   MERMAN_REF: "v0.10.0"
   KATEX_REF: "0.19.1"
