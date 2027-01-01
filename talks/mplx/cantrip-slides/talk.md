@@ -11,7 +11,7 @@ transition: zoom
 One Markdown file in, a browser slideshow and a PDF out.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.31.0** and Cantrip 0.14.0, December 2026
+Rebased on **Jennifer 0.31.1** and Cantrip 0.15.0, January 2027
 
 <!-- notes:
 Cantrip is the slide tool of the Jennifer project, a program written in
@@ -19,7 +19,7 @@ Jennifer. Every talk in this academy, this one included, is a Cantrip deck.
 We go through the whole format: slides, front matter, notes, themes, code and
 pictures, then the keys for presenting, the PDF, and how the academy builds
 and checks its talks with it. The outputs shown come from real runs of
-Cantrip 0.14.0.
+Cantrip 0.15.0.
 -->
 
 ---
@@ -28,7 +28,7 @@ Cantrip 0.14.0.
 
 ```text
 $ cantrip build talk.md -v
-wrote talk.html (4 slide(s), 42728 bytes)
+wrote talk.html (4 slide(s), 59418 bytes)
 wrote talk.pdf (4 slide(s), 3199 bytes)
 ```
 
@@ -37,7 +37,7 @@ wrote talk.pdf (4 slide(s), 3199 bytes)
 - **PDF**: one page per slide at the deck's ratio, bookmarks, running footer
 
 <!-- notes:
-The slideshow is a single HTML file of about forty kilobytes for a small deck.
+The slideshow is a single HTML file of about sixty kilobytes for a small deck.
 It loads no fonts, no scripts and no styles from anywhere, so it opens the same
 on a conference laptop with no Wi-Fi. The PDF is the handout: one page per
 slide, the size of the slide rather than a sheet of paper, so a viewer shows
@@ -61,7 +61,7 @@ git clone https://github.com/jennifer-language/cantrip
 ./cantrip/bin/cantrip build talk.md
 ```
 
-Needs Jennifer 0.31.0 or newer. Builds decks on `jennifer-tiny` too; the
+Needs Jennifer 0.31.1 or newer. Builds decks on `jennifer-tiny` too; the
 `serve` preview and plugins that are programs need the default binary.
 
 <!-- notes:
@@ -119,7 +119,7 @@ transition: slide
 ````
 
 Also: `date`, `description`, `subject`, `keywords`, `lang`, `notes`,
-`slide`, `overview`.
+`slide`, `overview`, `reveal` (list items one at a time), `pdf-font`.
 
 <!-- notes:
 Front matter is recognised only when the very first line of the file is three
@@ -127,7 +127,8 @@ dashes, and it ends at the next line of dashes. One name and value per line,
 quoted or not. title and author go into the HTML meta tags and the PDF
 properties; without a title, the first heading is used. Unknown keys are kept
 and ignored, so other tools can store their own settings there. A flag on the
-command line beats the file.
+command line beats the file. With reveal set to true, each press of the next key
+shows one more list item; a reveal comment changes that for one slide or one list.
 -->
 
 ---
@@ -276,6 +277,7 @@ script into your page. Wrap an address in angle brackets to make it a link.
 | <kbd>o</kbd> | overview |
 | <kbd>s</kbd> / <kbd>m</kbd> / <kbd>f</kbd> | notes / mode / fullscreen |
 | <kbd>b</kbd> / <kbd>t</kbd> | black screen / restart the talk clock |
+| <kbd>w</kbd> | presenter window for a second screen |
 | <kbd>?</kbd> | all shortcuts |
 
 The slide number is in the URL: `talk.html#4`; `?notes=1` opens the notes.
@@ -285,7 +287,9 @@ The arrow keys, Home and End work too. On a phone or tablet, swipe or tap the le
 right third of the screen; a small button bar stands in for the keys. Because
 the current slide is in the address, a reload keeps your place and you can
 send a link to slide four. While the notes panel is open the slide is scaled
-into the space above it, so the notes never cover it.
+into the space above it, so the notes never cover it. With a projector, press w:
+a second window shows you the notes, the clock and the next slide, while the
+room sees only the slides.
 -->
 
 ---
@@ -374,8 +378,8 @@ The catalogue data is written once, in academy.toml, and injected into the
 front matter of a copy before Cantrip runs, so the slideshow and the PDF carry
 it. That is also why every academy talk opens with its notes visible. The
 checker turns Cantrip's overflow warning into an error, and adds rules of its
-own: at least forty words of notes per slide, only Windows-1252 characters
-because of the PDF fonts, and Jennifer code that parses.
+own: at least forty words of notes per slide, only Windows-1252
+characters, and Jennifer code that parses.
 -->
 
 ---
@@ -387,8 +391,8 @@ because of the PDF fonts, and Jennifer code that parses.
 - A deck that explains the format by being it: [sample](https://cantrip.jennifer-lang.dev/sample.html)
 - Write a talk yourself: [Jennifer Academy](https://academy.jennifer-lang.dev/)
 
-First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.0,
-December 2026.
+First given on Jennifer 0.26.0, November 2026; rebased on Jennifer 0.31.1,
+January 2027.
 
 <!-- notes:
 The manual is a Grimoire book and covers every flag and key shown here in more

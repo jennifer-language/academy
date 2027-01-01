@@ -1,7 +1,7 @@
 # Writing plugins for Grimoire and Cantrip: the code
 
 `grimoire-shout`, the skeleton preprocessor from the slides, for Jennifer
-0.31.0 (it runs on 0.27.0 and later). It hands the text of every `shout` fence to `awk`, which upper-cases
+0.31.1 (it runs on 0.27.0 and later). It hands the text of every `shout` fence to `awk`, which upper-cases
 it, and puts the output back as a `text` fence. It speaks the plugin contract
 (api 1) without the plugin kit, so every step is in one file. It needs
 the default `jennifer` binary (it starts a process) and `awk`; nothing else, no

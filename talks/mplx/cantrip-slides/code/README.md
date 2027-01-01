@@ -1,9 +1,9 @@
 # Slides with Cantrip: the code
 
 Sample decks for every command the slides run, built and checked with
-Cantrip 0.14.0 on Jennifer 0.31.0. Install Cantrip with
+Cantrip 0.15.0 on Jennifer 0.31.1. Install Cantrip with
 `jvc app install https://github.com/jennifer-language/cantrip`, or clone it
-(`git clone --branch 0.14.0 https://github.com/jennifer-language/cantrip`),
+(`git clone --branch 0.15.0 https://github.com/jennifer-language/cantrip`),
 run `./cantrip/scripts/vendor.sh` once and `./cantrip/bin/cantrip` instead of
 `cantrip`. Run every command from
 this folder; Cantrip writes its output beside the deck (`*.html`, `*.pdf`,

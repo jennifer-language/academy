@@ -13,7 +13,7 @@ book and a slide deck, with the Mermaid and KaTeX plugins as the worked
 examples.
 
 November 2026, by [@mplx](https://github.com/mplx).\
-Rebased on **Jennifer 0.31.0**, Grimoire 0.12.0 and Cantrip 0.14.0, December 2026
+Rebased on **Jennifer 0.31.1**, Grimoire 0.12.0 and Cantrip 0.15.0, January 2027
 
 <!-- notes:
 Grimoire builds books, Cantrip builds slide decks, and neither draws diagrams or
@@ -121,7 +121,7 @@ directory in Grimoire, to the deck's directory in Cantrip.
 ```
 
 <!-- notes:
-This was captured from Cantrip 0.14.0 with a three-line shell plugin that saved
+This was captured from Cantrip 0.15.0 with a three-line shell plugin that saved
 its stdin, then shortened. The settings carry the whole table, the host's own
 command included, so a plugin has to accept the host's keys. A deck is a book
 of one chapter per input file, front matter included. entries is the outline, chapters the text. plugin.files is an empty
@@ -451,7 +451,7 @@ cantrip: preprocessor mermaid: unknown setting `bogus`; the settings
 ```
 
 <!-- notes:
-These are real runs of Cantrip 0.14.0, wrapped to fit. The host prefixes its
+These are real runs of Cantrip 0.15.0, wrapped to fit. The host prefixes its
 own words, then the plugin's message: the chapter and the line of the fence,
 then the renderer's first message line, and where the error was thrown. KaTeX
 prints a Node™ stack trace; the plugin keeps only the ParseError line. That
@@ -522,7 +522,7 @@ before.
 - Others: [topic grimoire-plugin](https://github.com/topics/grimoire-plugin)
 - The skeleton: this talk's code folder
 
-Based on Jennifer 0.31.0, Grimoire 0.12.0, Cantrip 0.14.0, December 2026.
+Based on Jennifer 0.31.1, Grimoire 0.12.0, Cantrip 0.15.0, January 2027.
 
 <!-- notes:
 Both manuals document the same contract; Grimoire's has the full field list,
